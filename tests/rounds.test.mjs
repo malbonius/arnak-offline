@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {start,step,actions,targets,payments} from '../engine/field.mjs'
+import {finalResults} from '../engine/scoring.mjs'
+import {researchPoints} from '../engine/research.mjs'
 import {catalogue} from '../engine/catalogue.mjs'
 function verify(g){
  const owners=g.players.flatMap(p=>p.hand.concat(p.play,p.deck))
@@ -44,5 +46,23 @@ for(const n of [2,3,4])test('Market and field actions over five rounds · '+n+' 
      verify(g)
    }
    assert.equal(g.done,true)
+   const result=finalResults(g)
+   assert.deepEqual(result,finalResults(JSON.parse(JSON.stringify(g))))
+   assert.equal(result.ranked.length,n)
+   assert.ok(result.winners.length>0)
+   assert.equal(g.round,5)
+   assert.equal(g.staff,5)
+   assert.ok(g.players.every(p=>p.archaeologists===2))
+   assert.deepEqual(actions(g),[])
+   for(const s of result.ranked){
+     const p=g.players[s.seat-1]
+     const held=[...p.hand,...p.play,...p.deck]
+     const cardScore=held.reduce((sum,c)=>sum+(c.type==='fear'?-1:catalogue[c.id]?.points||0),0)
+     const idols=p.idols+p.slots.filter(Boolean).length
+     const unspent=10-p.slots.reduce((sum,x,i)=>sum+(x?i+1:0),0)
+     const expected=researchPoints(p)+3*idols+unspent+5*p.won.length+cardScore-2*p.fearTiles
+     assert.equal(s.total,expected)
+     assert.ok(s.total<=result.winners[0].total)
+   }
  }
 })
