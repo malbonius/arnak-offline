@@ -125,3 +125,34 @@ main{margin-top:4px}
 .route .shortfall{color:#ffb6a0;font-size:13px}
 .route:not(:disabled) .flag{font-weight:600;margin-top:3px}
 .bonusPreview{display:inline-block;width:52px;vertical-align:middle;margin-right:10px}
+#results{width:min(97vw,680px);max-width:97vw;max-height:94dvh;padding:clamp(12px,3vw,24px);font-variant-numeric:tabular-nums;background:linear-gradient(145deg,#16463d,#0b2523 280px)}
+#results h2{color:#ffdc9b;font-size:clamp(23px,5vw,32px);margin:7px 0}
+#results h3{margin-top:20px}
+#results .decision{font-size:14px;margin:6px 0 16px}
+#results [data-close]{margin:14px 0 0}
+.scoreTable{border-collapse:collapse;table-layout:fixed;width:100%;font-size:15px}
+.scoreTable th:first-child{width:32%;text-align:left}
+.scoreTable th,.scoreTable td{padding:5px;text-align:center;border-bottom:1px solid #ffffff14}
+.scoreTable tbody th{font-weight:400;color:#dce7dc}
+.scoreTable tbody tr:nth-child(odd){background:#ffffff07}
+.scoreTable thead th{vertical-align:bottom;color:var(--seat,#dce7dc);font-size:14px}
+.scoreTable thead span{display:block;color:var(--seat);font-size:18px}
+.scoreTable .zero{color:#9db7ac}
+.scoreTable tfoot{background:#204b40;font-weight:bold;font-size:17px}
+.scoreTable tfoot .winner{color:#0b2523;background:var(--gold)}
+.negative{color:#ffb8a4}
+.scoreDetail{border-top:1px solid var(--line);margin:4px 0}
+.scoreDetail summary{padding:12px 4px;cursor:pointer;color:var(--seat);font-weight:bold}
+.scoreDetail[open]{margin-bottom:14px}
+.scoreLine,.scorePiece{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;padding:8px 4px}
+.scoreLine strong,.scorePiece b{white-space:nowrap}
+.scorePiece{width:100%;padding:6px 10px;text-align:left;margin-bottom:5px}
+.scorePiece span{display:block;flex:1}
+.scorePiece img{width:40px;height:53px;object-fit:contain}
+@media(max-width:500px){
+ .scoreTable{font-size:13px}
+ .scoreTable th,.scoreTable td{padding:4px 1px}
+ .scoreTable thead th{font-size:clamp(11px,3.3vw,13px)}
+ .scoreTable tfoot{font-size:15px}
+ #results .decision{font-size:13px}
+}

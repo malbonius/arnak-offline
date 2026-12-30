@@ -1,7 +1,9 @@
+import {showResults,headline} from './results.mjs'
+import {finalResults} from './engine/scoring.mjs'
 import {catalogue,price} from './engine/catalogue.mjs'
 import {migrate} from './engine/effects.mjs'
 import {assistantText,researchRoutes,researchPoints,arrivals,rewardName,spaceInfo,stackInfo} from './engine/research.mjs'
-import {start,active,artId,cardName,guardian,actions,step,targets,target,payments,describe,roman} from './engine/field.mjs'
+import {start,active,guardianReturns,artId,cardName,guardian,actions,step,targets,target,payments,describe,roman} from './engine/field.mjs'
 import {setup,colours,idolNames,bonusNames} from './engine/setup.mjs'
 import {cards} from './engine/cards.mjs'
 import {initArt,art} from './artwork.mjs'
@@ -40,26 +42,26 @@ function tile(id,label,note='',caption=false){
 }
 let state={n:2,s:42,i:0,order:colours.slice(0,2),view:'Board'},game,zoom=false
 try{
-  const saved=JSON.parse(localStorage.getItem(key+'-research')||localStorage.getItem(key+'-cards')||localStorage.getItem(key+'-field')||localStorage.getItem(key))
+  const saved=JSON.parse(localStorage.getItem(key+'-scoring')||localStorage.getItem(key+'-research')||localStorage.getItem(key+'-cards')||localStorage.getItem(key+'-field')||localStorage.getItem(key))
   if(saved&&Number.isInteger(saved.i)&&saved.i>=0&&saved.i<saved.n){
     const order=saved.order||colours.slice(0,saved.n)
     setup(saved.n,saved.s,order)
-    if([4,5,6].includes(saved.game?.version))game=migrate(saved.game)
+    if([4,5,6,7].includes(saved.game?.version))game=migrate(saved.game)
     state={n:saved.n,s:saved.s,i:saved.i,order,view:views.includes(saved.view)?saved.view:'Board'}
   }
 }catch{}
 game??=start(state.n,state.s,state.order)
 function save(){
-  try{localStorage.setItem(key+'-research',JSON.stringify({...state,game}))}
+  try{localStorage.setItem(key+'-scoring',JSON.stringify({...state,game}))}
   catch{$('#network').textContent='Setup cannot be saved'}
 }
 function render(){
   save()
   $('#banner').hidden=!!art.board
-  $('#active').textContent='Round '+roman[game.round]+' · '+(game.done?'Finished':active(game).colour)
-  $('#meta').textContent=game.done?'Five rounds complete':game.pending?.kind==='keep'?'Round upkeep':game.pending?'Resolve effect':game.forcePass?'Passing this round':game.main?'Free actions':'Main action available'
+  $('#active').textContent='Round '+roman[game.round]+' · '+(game.done?'Finished':game.pending?.kind==='returnFear'?'Returns':active(game).colour)
+  $('#meta').textContent=game.done?headline(finalResults(game)):['keep','returnFear'].includes(game.pending?.kind)?'Round upkeep':game.pending?'Resolve effect':game.forcePass?'Passing this round':game.main?'Free actions':'Main action available'
   $('#turn').textContent=game.done?'Results':game.pending?'Resolve':game.main?'Finish turn':'Actions'
-  $('#latest').textContent=game.log.at(-1)||'Tap a camp or idol on the island, or choose Actions.'
+  $('#latest').textContent=game.done?'All archaeologists have returned. Open Results to check the final scores.':game.log.at(-1)||'Tap a camp or idol on the island, or choose Actions.'
   $('#views').replaceChildren(...views.map(v=>{
     const b=button(v,()=>{state.view=v;zoom=false;render();focusView()})
     b.setAttribute('aria-pressed',state.view===v)
@@ -128,9 +130,13 @@ function renderPlayer(){
     }
     e.append(mat)
   }
-  const mine=state.i===game.active&&!game.done
+  const mine=state.i===game.active&&!game.done&&!['keep','returnFear'].includes(game.pending?.kind)
   const tags=[p.flight?'All travel counts as planes':'',p.mask?'Protected from guardian Fear':'',...p.travelPool]
   if(tags.some(Boolean))e.append(make('p','flag',tags.filter(Boolean).join(' · ')))
+  if(game.done){
+    const score=finalResults(game).ranked.find(s=>s.seat===p.seat)
+    e.append(button('Place '+score.rank+' · '+score.total+' VP · View results',()=>menu(),'wide'))
+  }
   if(p.glass||p.book)e.append(make('p','sub','Research · Glass '+p.glass+' / Notebook '+p.book+' · '+researchPoints(p)+' VP'))
   if(p.templeTiles.length)e.append(make('p','sub','Temple tiles · '+p.templeTiles.join(' + ')+' VP'))
   if(p.assistants.length){
@@ -291,8 +297,8 @@ function listing(view,surface){
   if(view==='Board'||view==='Market'){
     title('Round '+roman[game.round]+' · Market')
     const p=active(game)
-    line(p.colour+' · '+p.coin+' coins · '+p.compass+' compasses')
-    line(game.main?'Refill at the end of the turn.':'Tap a card for its price and purchase options.')
+    if(!game.done)line(p.colour+' · '+p.coin+' coins · '+p.compass+' compasses')
+    line(game.done?'Final market · Tap a card to inspect it.':game.main?'Refill at the end of the turn.':'Tap a card for its price and purchase options.')
     const grid=make('div','grid')
     const legal=actions(game)
     for(const id of game.market){
@@ -374,7 +380,7 @@ const move=$('#move'),box=$('#moves')
 const choiceTitle={idolRefresh:'Refresh an assistant',keep:'Keep or discard',discard:'Discard for a jewel',upgrade:'Upgrade a resource',exile:'Exile a card',draw:'Draw a card',choice:'Choose a site reward'}
 function panel(title,subtitle=''){
   const p=active(game)
-  box.replaceChildren(make('small','',p.colour.toUpperCase()+'  /  ROUND '+roman[game.round]),make('h2','',title))
+  box.replaceChildren(make('small','',(game.done?'BIRD TEMPLE':game.pending?.kind==='returnFear'?'ALL EXPEDITIONS':p.colour.toUpperCase())+'  /  ROUND '+roman[game.round]),make('h2','',title))
   if(subtitle)box.append(make('p','sub',subtitle))
   const bar=make('div','stats')
   for(const id of ['coin','compass','tablet','arrowhead','jewel']){
@@ -384,7 +390,7 @@ function panel(title,subtitle=''){
     bar.append(v)
   }
   bar.append(make('span','',p.archaeologists+' in camp'))
-  box.append(bar)
+  if(!game.done&&game.pending?.kind!=='returnFear')box.append(bar)
   if(!move.open)move.showModal()
   move.scrollTop=0
 }
@@ -608,8 +614,14 @@ function freeOptions(back){
 function menu(mode){
   const q=game.pending,p=active(game)
   if(game.done){
-    panel('Five rounds complete','Field results only. Full scoring comes in v0.7.')
-    for(const seat of game.players)box.append(make('p','event',seat.colour+' · '+seat.won.length+' guardians · '+(seat.slots.filter(Boolean).length+seat.idols)+' idols · '+seat.slots.filter(Boolean).length+' slots used'))
+    move.close()
+    showResults(game,hues,inspect)
+    return
+  }
+  if(q?.kind==='returnFear'){
+    panel(q.title,'The archaeologists return together. Choose who takes the next Fear card (−1 VP). Each remaining penalty after the deck runs out is a Fear tile (−2 VP).')
+    box.append(make('p','flag','Cards left · '+game.fear+' / Fear due · '+q.needs.reduce((a,b)=>a+b,0)))
+    for(const a of actions(game))option(a)
     return
   }
   if(q){
@@ -680,8 +692,18 @@ function menu(mode){
   }
 }
 function confirmPass(){
-  panel('Pass for this round?','You will receive no more turns this round. Play any remaining free actions first.')
-  box.append(button('Confirm pass',()=>dispatch('pass'),'gold wide'),button('Back',()=>menu(),'wide'))
+  const final=game.round===5,last=game.passed.length===game.players.length-1
+  panel(final?'Pass in round V?':'Pass for this round?',final?
+    (last?'This ends the game. Archaeologists return and guardian Fear is applied before scoring.':'This is your last turn of the game.')+' Use any remaining free actions before passing.':
+    'You will receive no more turns this round. Play any remaining free actions first.')
+  const risks=guardianReturns(game)
+  for(const [i,n] of risks.entries())if(n&&(last||i===game.active)){
+    const p=game.players[i]
+    box.append(make('p','flag',p.colour+' · '+(p.mask?'War Mask protects against guardian Fear.':n+' Fear on return if the guardians remain.')))
+  }
+  box.append(button('Confirm pass',()=>dispatch('pass'),'gold wide'))
+  if(actions(game).some(a=>a.free))box.append(button('Free actions',()=>menu('free'),'wide'))
+  box.append(button('Back',()=>menu(),'wide'))
 }
 function locationMenu(type,i){
   const camp=type==='camp'||type==='campGuard',s=game.sites[i],again=()=>locationMenu(type,i)
