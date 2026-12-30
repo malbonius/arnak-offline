@@ -125,7 +125,7 @@ export function cardActions(g,api,add){
        if(!free)begin(g)
        a.used=true
        interrupt(g,power)
-     },a.id,free)
+     },a.id,free,a.gold)
    }
  })
 }
@@ -174,10 +174,10 @@ export function effectChoices(g,api,add){
  const p=api.active(g),q=g.pending,op=q.op
  let index=0,required=false
  const more=(...ops)=>push(g,...ops)
- const option=(label,fn,image)=>add('resolve:'+op+':'+index++,label,()=>{
+ const option=(label,fn,image,goldFace=false)=>add('resolve:'+op+':'+index++,label,()=>{
    g.pending=null
    fn()
- },image)
+ },image,false,goldFace)
  const spend=(key,amount=1)=>api.change(g,key,-amount)
  const cardOption=(c,label,fn)=>option(label+api.cardName(c),fn,api.artId(p,c))
  const trade=(a,b)=>{if(p[a])option('Pay 1 '+a+' · gain '+api.describe(b),()=>{spend(a);put(g,b)})}
@@ -353,10 +353,10 @@ export function effectChoices(g,api,add){
      else if(op==='horn'){
        for(const a of p.assistants)option('Replace '+assistantText(a.id,a.gold)+' with '+assistantText(id,a.gold),()=>{
          stack[0]=a.id;a.id=id;a.used=false
-       },id)
+       },id,a.gold)
      }else{
        const power=assistantPower(id,op==='wine')
-       option('Copy · '+assistantText(id,op==='wine'),()=>put(g,power),id)
+       option('Copy · '+assistantText(id,op==='wine'),()=>put(g,power),id,op==='wine')
      }
    }
    required=op==='recruit'
@@ -364,7 +364,7 @@ export function effectChoices(g,api,add){
    for(const a of p.assistants)if(op==='promote'?!a.gold:a.used)option(op==='promote'?'Upgrade to gold · '+assistantText(a.id,true)+(a.used?' · Refresh':''):'Refresh · '+assistantText(a.id,a.gold),()=>{
      if(op==='promote')a.gold=true
      a.used=false
-   },a.id)
+   },a.id,op==='promote'||a.gold)
    required=op==='promote'
  }else if(op==='bootTrade'){
    for(const pay of api.payments(g,{cost:'boot'})){

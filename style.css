@@ -424,3 +424,10 @@ aside{top:64px}
 @media(max-width:739px){
  #order input,#order select{margin-bottom:6px}
 }
+
+#look .flipSide{display:block;margin:7px auto 0;min-height:44px}
+#look.previewing>button:not(.flipSide),#look.previewing>.sub{display:none}
+#look:has(.flipSide) img{max-height:min(44dvh,500px);border-radius:6%}
+@media(max-height:520px) and (min-width:530px){
+  #look:has(.flipSide) img{max-height:62dvh}
+}

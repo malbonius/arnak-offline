@@ -1,3 +1,4 @@
+import {decodeGold} from './gold-art.mjs'
 import {snakeScan} from './snake-art.mjs'
 import {sizes} from './sizes.mjs'
 export const art={}
@@ -39,6 +40,31 @@ export function initArt(key,render){
       tx.oncomplete=()=>resolve(r.result)
       tx.onabort=()=>reject(tx.error)
     })
+  }
+  const gold=document.querySelector('#goldSheet'),goldStatus=document.querySelector('#goldStatus')
+  function showGold(images){
+    for(const [id,blob] of Object.entries(images)){
+      if(art[id])URL.revokeObjectURL(art[id])
+      art[id]=URL.createObjectURL(blob)
+    }
+    goldStatus.textContent='12 gold assistant faces stored on this device.'
+    render()
+  }
+  gold.disabled=true
+  storage(null,'gold-assistants').then(saved=>{
+    if(saved)showGold(saved)
+  }).catch(()=>goldStatus.textContent='Storage unavailable.').finally(()=>gold.disabled=false)
+  gold.onchange=async()=>{
+    const file=gold.files[0]
+    if(!file)return
+    gold.disabled=true
+    goldStatus.textContent='Checking and separating the tiles…'
+    try{
+      const faces=await decodeGold(file)
+      await storage(faces,'gold-assistants')
+      showGold(faces)
+    }catch{goldStatus.textContent='Import failed. Check free space and select the original 1605 × 1506 assistantsGold.webp. Existing artwork unchanged.'}
+    finally{gold.value='';gold.disabled=false}
   }
   function show(images){
     for(const id of Object.keys(images))if(art[id])URL.revokeObjectURL(art[id])

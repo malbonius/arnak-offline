@@ -37,12 +37,37 @@ function img(id,alt=''){
   el.alt=alt
   return el
 }
+function assistantFace(id,gold){
+  return gold&&art['gold-'+id]?'gold-'+id:id
+}
 function inspect(id,label,note=''){
   const look=$('#look')
   look.replaceChildren(Object.assign(make('h2','',label),{id:'lookTitle'}))
   $('#detail').scrollTop=0
-  if(hasArt(id))look.append(img(id,label))
-  look.append(make('p','',note))
+  look.classList.remove('previewing')
+  const description=make('p','',note)
+  const picture=hasArt(id)?img(id,label):null
+  if(picture)look.append(picture)
+  const match=/^(gold-)?(assistant\d+)$/.exec(id)
+  if(match&&picture){
+    const base=match[2],reverse=match[1]?base:'gold-'+base
+    if(art[reverse]){
+      // Looking at the other face never changes the assistant or its legal actions.
+      const side=match[1]?'silver':'gold'
+      const flip=button('View '+side+' side',()=>{
+        const preview=look.classList.toggle('previewing')
+        const title=preview?(side==='gold'?'Gold':'Silver')+' side · Preview':label
+        $('#lookTitle').textContent=title
+        picture.src=art[preview?reverse:id]
+        picture.alt=title
+        description.textContent=preview?assistantText(base,!match[1]):note
+        flip.textContent=preview?'Back to '+(match[1]?'gold':'silver')+' side':'View '+side+' side'
+        flip.setAttribute('aria-pressed',String(preview))
+      },'flipSide')
+      look.append(flip)
+    }
+  }
+  look.append(description)
   $('#detail').showModal()
 }
 function tile(id,label,note='',caption=false){
@@ -307,10 +332,11 @@ function renderPlayer(){
   if(p.assistants.length){
     const assistants=make('div','team')
     for(const [index,a] of p.assistants.entries()){
+      const face=assistantFace(a.id,a.gold)
       const power=assistantText(a.id,a.gold)
       const title=(a.gold?'Gold':'Silver')+' · '+(a.used?'Exhausted':a.id==='assistant9'?'Main action':'Free action')
       const open=()=>{
-        inspect(a.id,title,power+(a.gold?'':' · Gold · '+assistantText(a.id,true)))
+        inspect(face,title,power+(a.gold?'':' · Gold · '+assistantText(a.id,true)))
         if(!mine)return
         const options=actions(game).filter(o=>o.id==='assist:'+a.id||o.id==='refresh:'+a.id||
           (o.image===a.id&&/^resolve:(promote|refresh):/.test(o.id)))
@@ -322,13 +348,13 @@ function renderPlayer(){
         slot.style.top=index?'50.9%':'5.1%'
         slot.title=title+' · '+power
         slot.setAttribute('aria-label','Assistant '+(index+1)+' · '+slot.title)
-        slot.append(img(a.id))
+        slot.append(img(face,title))
         mat.append(slot)
       }
       const b=button('',open,'assistant'+(a.used?' spent':''))
       const info=make('span')
       info.append(make('strong','',title),make('span','',power))
-      if(art[a.id])b.append(img(a.id))
+      if(art[face])b.append(img(face))
       b.append(info)
       assistants.append(b)
     }
@@ -838,9 +864,12 @@ function showExile(){
 }
 function option(a,back){
   const b=button(nice(a.label),()=>dispatch(a.id,back),'option')
-  if(a.image&&hasArt(a.image)&&game.pending?.op!=='first'&&game.pending?.op!=='fromStack'){
+  const face=assistantFace(a.image,a.goldFace)
+  if(face&&hasArt(face)&&(a.free||!['first','fromStack'].includes(game.pending?.op))){
     const pair=make('div','actionPair')
-    const view=tile(a.image,a.id==='slot:pair'?'Coin and compass':labels[a.image]||'Inspect',a.label)
+    const title=/^assistant\d+$/.test(a.image)?(a.goldFace?'Gold':'Silver')+' assistant':
+      a.id==='slot:pair'?'Coin and compass':labels[a.image]||'Inspect'
+    const view=tile(face,title,a.label)
     view.classList.add('inspectSmall')
     pair.append(view,b)
     box.append(pair)

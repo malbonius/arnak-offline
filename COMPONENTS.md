@@ -10,7 +10,7 @@ Checked against the supplied English rulebook, pp. 2, 4–7 and 19, and the base
 | Idols | 16 | Three each of coin, compass, tablet and exile. Two each of upgrade and refresh. The Fear + arrowhead face belongs to Twisted Paths and is excluded. |
 | Research bonuses | 18 | Three each of exile, compass, draw, resource upgrade, coin and tablet |
 | Temple tiles | 24 | One 11-point stack, two 6-point stacks and three 2-point stacks. Each has one tile per player. |
-| Assistants | 12 | Bird uses three stacks of four. See below for Snake. Gold effects appear in the small printed strip. Separate reverse scans were not identified. |
+| Assistants | 12 | Bird uses three stacks of four. See below for Snake. The 1605 × 1506 assistantsGold.webp sheet contains the 12 reverse faces in the same order as the silver sides, four per row. Each pair represents one tile. |
 | Level I / II site tiles | 10 / 6 | Two shuffled stacks. The island has eight level I and four level II discovery positions. |
 | Guardians | 15 | One shuffled stack. Back images on the source sheets do not count as extra faces. |
 | Blocking tiles | 5 | Each corresponds to one camp. Only the wave side is displayed. |

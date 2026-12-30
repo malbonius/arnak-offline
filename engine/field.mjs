@@ -290,7 +290,7 @@ export function targets(g){
 // The same choices drive the interface and validate replayed commands.
 function choices(g){
  const p=active(g),q=g.pending,list=[]
- const add=(id,label,run,image=null,free=false)=>list.push({id,label,run,image,free})
+ const add=(id,label,run,image=null,free=false,goldFace=false)=>list.push({id,label,run,image,free,goldFace})
  if(g.done)return list
  if(q?.kind==='returnFear'){
    q.needs.forEach((n,i)=>{
@@ -331,7 +331,7 @@ function choices(g){
    effectChoices(g,api,add)
    if(['keepOne','putBack','mustDiscard'].includes(q.op))return list
  }else if(q){
-   if(q.kind==='idolRefresh')for(const a of p.assistants)if(a.used)add('refresh:'+a.id,'Refresh assistant',()=>{a.used=false;finish()},a.id)
+   if(q.kind==='idolRefresh')for(const a of p.assistants)if(a.used)add('refresh:'+a.id,'Refresh assistant',()=>{a.used=false;finish()},a.id,false,a.gold)
    if(q.kind==='exile')exile('exile:',finish,false)
    if(q.kind==='upgrade')trades('trade:',finish,false)
    if(q.kind==='discard')for(const c of p.hand)add('discard:'+c.id,'Discard '+cardName(c)+' for 1 jewel',()=>{
