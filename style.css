@@ -105,3 +105,23 @@ main{margin-top:4px}
 .flag{color:var(--gold)}
 #look .gold.wide{display:block;margin:6px auto}
 #look img{max-height:54dvh}
+.piece.decoration{pointer-events:none}
+.piece.readyRoute,.piece.nextRoute{outline-offset:-1px;border-radius:8px;box-shadow:0 0 0 2px #0b2925cc}
+.piece.readyRoute{outline:3px solid #ffdc72;background:#ffca531a}
+.piece.nextRoute{outline:2px dashed #fff8df;background:#173a351c}
+.piece.hot:focus-visible,.piece.hot:hover{background:#ffde8255;outline:3px solid #fff3bd}
+.team{display:grid;gap:7px;margin:12px 0}
+.assistant{display:flex;align-items:center;text-align:left;gap:14px}
+.assistant img{width:53px;border-radius:6px}
+.spent img{transform:rotate(90deg);opacity:.7}
+.assistant strong,.assistant span,.route strong,.route span{display:block}
+.assistant strong{font-size:13px;color:var(--gold)}
+.spent strong{color:#c3d7c9}
+.routeHead{display:flex;align-items:center;gap:10px}
+.routeHead img{width:32px;height:32px;object-fit:contain}
+.route{padding:10px 14px}
+.route:disabled{opacity:1;background:#0d2b27;cursor:default;color:#c3d7c9}
+.route:disabled .flag{color:inherit}
+.route .shortfall{color:#ffb6a0;font-size:13px}
+.route:not(:disabled) .flag{font-weight:600;margin-top:3px}
+.bonusPreview{display:inline-block;width:52px;vertical-align:middle;margin-right:10px}

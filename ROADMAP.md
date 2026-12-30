@@ -11,17 +11,16 @@ One person can set up either temple, play every seat, finish five rounds and ver
 | 0.3 | Delivered | Bird Temple setup | Check blocking tiles, starting resources by seat, idols, research bonuses, assistants, temple stacks, decks and moon staff against pp. 4–7 for every player count. |
 | 0.4 | Delivered | First playable turns | Pay travel, dig, discover both site levels, resolve idols, reveal and overcome guardians, use boons. Cancel before a reveal without spending anything. |
 | 0.5 | Delivered | Deck building | Buy items and artefacts, handle first use and later costs, refill the row, play for travel or effects, exile and resolve nested choices. Verify the destination of every card. |
-| 0.6 | Partly implemented | Research | Enforce paths and notebook limits, resolve bonuses, recruit and upgrade assistants, spend idols and buy temple tiles. Verify contested rewards. |
+| 0.6 | Delivered | Research | Enforce paths and notebook limits, resolve bonuses, recruit and upgrade assistants, spend idols and buy temple tiles. Verify contested rewards. |
 | 0.7 | Partly implemented | Full Bird Temple game | Pass, resolve Fear, return workers, recycle cards, refresh assistants, shift the market and rotate the starting player. End after round five. Audit each scoring category and tie-break. |
 | 0.8 | Planned | Component audit and Snake Temple | Test every distinct effect and interaction. Verify the reverse board’s setup, costs and research rules independently. |
 | 0.9 | Planned | Strategy tools and recovery | Branch a saved position, replay a log, compare score breakdowns and restore a mid-choice save after an update. |
 | 1.0 | Planned | Base release | Finish all six board and seat combinations offline. Verify fresh install, upgrade, touch controls and save recovery across phone, tablet and desktop. No placeholder effects. |
 
-## Current position · 0.5.0
+## Current position · 0.6.0
 
-The deck-building release covers purchases, travel, effect play, alternative costs, first-use artefacts, exile, market refills and nested choices for the 75 base market cards. Update packages contain changed and new files over the named baseline. Keep the separate v2 artwork installed.
+Bird Temple research is available through the board and a labelled route list. The engine checks normal moves, card discounts, order of rewards, assistant recruitment and upgrades, temple arrival order and tile purchases. Research VP are visible per expedition. Update packages contain changed and new files over the named baseline. Keep the separate v2 artwork installed.
 
-- **0.6** will add standalone research and direct selection of legal paths, bonuses, assistant actions and temple stacks on the board. The card-granted research, assistant and idol effects already have engine support. Check contested spaces and each bridge against the board.
 - **0.7** already includes passing, a five-round cycle, Fear and end-of-round market changes. Complete the scoring and tie-break, integrate all actions and verify end-of-game handling.
 - **0.8** will check each component and effect interaction, including unusual combinations, before adding the Snake Temple.
 

@@ -1,11 +1,11 @@
 import {catalogue,price} from './engine/catalogue.mjs'
 import {migrate} from './engine/effects.mjs'
-import {assistantPower} from './engine/research.mjs'
+import {assistantText,researchRoutes,researchPoints,arrivals,rewardName,spaceInfo,stackInfo} from './engine/research.mjs'
 import {start,active,artId,cardName,guardian,actions,step,targets,target,payments,describe,roman} from './engine/field.mjs'
 import {setup,colours,idolNames,bonusNames} from './engine/setup.mjs'
 import {cards} from './engine/cards.mjs'
 import {initArt,art} from './artwork.mjs'
-import {views,regions,market,sites,camps,temple,research,resources} from './layout.mjs'
+import {views,regions,market,sites,camps,temple,research,resources,researchAreas,footprints} from './layout.mjs'
 const $=s=>document.querySelector(s)
 const key=location.pathname.replace(/index\.html$/,'')+'arnak-opening'
 const hues={Blue:'#599cde',Green:'#7aba79',Yellow:'#efd05b',Red:'#e46f65'}
@@ -40,17 +40,17 @@ function tile(id,label,note='',caption=false){
 }
 let state={n:2,s:42,i:0,order:colours.slice(0,2),view:'Board'},game,zoom=false
 try{
-  const saved=JSON.parse(localStorage.getItem(key+'-cards')||localStorage.getItem(key+'-field')||localStorage.getItem(key))
+  const saved=JSON.parse(localStorage.getItem(key+'-research')||localStorage.getItem(key+'-cards')||localStorage.getItem(key+'-field')||localStorage.getItem(key))
   if(saved&&Number.isInteger(saved.i)&&saved.i>=0&&saved.i<saved.n){
     const order=saved.order||colours.slice(0,saved.n)
     setup(saved.n,saved.s,order)
-    if([4,5].includes(saved.game?.version))game=migrate(saved.game)
+    if([4,5,6].includes(saved.game?.version))game=migrate(saved.game)
     state={n:saved.n,s:saved.s,i:saved.i,order,view:views.includes(saved.view)?saved.view:'Board'}
   }
 }catch{}
 game??=start(state.n,state.s,state.order)
 function save(){
-  try{localStorage.setItem(key+'-cards',JSON.stringify({...state,game}))}
+  try{localStorage.setItem(key+'-research',JSON.stringify({...state,game}))}
   catch{$('#network').textContent='Setup cannot be saved'}
 }
 function render(){
@@ -61,7 +61,7 @@ function render(){
   $('#turn').textContent=game.done?'Results':game.pending?'Resolve':game.main?'Finish turn':'Actions'
   $('#latest').textContent=game.log.at(-1)||'Tap a camp or idol on the island, or choose Actions.'
   $('#views').replaceChildren(...views.map(v=>{
-    const b=button(v,()=>{state.view=v;zoom=false;render();$('#surface').scrollTo(0,0)})
+    const b=button(v,()=>{state.view=v;zoom=false;render();focusView()})
     b.setAttribute('aria-pressed',state.view===v)
     return b
   }))
@@ -72,6 +72,12 @@ function render(){
   }))
   renderPlayer()
   renderSurface()
+}
+function focusView(){
+  const surface=$('#surface')
+  const target=surface.querySelector('.readyRoute')||surface.querySelector('.nextRoute')||surface.querySelector('.currentRow')
+  const y=state.view==='Research'&&target?target.offsetTop-surface.clientHeight/2:0
+  surface.scrollTo(0,y)
 }
 function renderPlayer(){
   const p=game.players[state.i],e=$('#expedition')
@@ -125,15 +131,25 @@ function renderPlayer(){
   const mine=state.i===game.active&&!game.done
   const tags=[p.flight?'All travel counts as planes':'',p.mask?'Protected from guardian Fear':'',...p.travelPool]
   if(tags.some(Boolean))e.append(make('p','flag',tags.filter(Boolean).join(' · ')))
-  if(p.glass||p.book)e.append(make('p','sub','Research · Glass '+p.glass+' / Notebook '+p.book))
+  if(p.glass||p.book)e.append(make('p','sub','Research · Glass '+p.glass+' / Notebook '+p.book+' · '+researchPoints(p)+' VP'))
+  if(p.templeTiles.length)e.append(make('p','sub','Temple tiles · '+p.templeTiles.join(' + ')+' VP'))
   if(p.assistants.length){
-    const assistants=make('div','grid')
+    const assistants=make('div','team')
     for(const a of p.assistants){
-      const b=tile(a.id,(a.gold?'Gold':'Silver')+(a.used?' · Used':''),assistantPower(a.id,a.gold),true)
-      b.onclick=()=>{
-        inspect(a.id,a.gold?'Gold assistant':'Silver assistant',nice(assistantPower(a.id,a.gold)))
-        if(mine)for(const opt of actions(game).filter(o=>o.id==='assist:'+a.id))detailAction(opt)
-      }
+      const power=assistantText(a.id,a.gold)
+      const title=(a.gold?'Gold':'Silver')+' · '+(a.used?'Exhausted':a.id==='assistant9'?'Main action':'Free action')
+      const b=button('',()=>{
+        inspect(a.id,title,power+(a.gold?'':' · Gold · '+assistantText(a.id,true)))
+        if(mine&&!a.used){
+          const opt=actions(game).find(o=>o.id==='assist:'+a.id)
+          if(opt)detailAction(opt)
+          else $('#look').append(make('p','sub','No eligible action or payment available now.'))
+        }
+      },'assistant'+(a.used?' spent':''))
+      const info=make('span')
+      info.append(make('strong','',title),make('span','',power))
+      if(art[a.id])b.append(img(a.id))
+      b.append(info)
       assistants.append(b)
     }
     e.append(assistants)
@@ -242,27 +258,8 @@ function renderSurface(){
     })
   }
   if(view==='Board'||view==='Research'){
-    game.temple.forEach(({points,count},i)=>{
-      if(!count)return
-      const id=points===11?'templeGold':points===6?'templeSilver':'templeStone'
-      piece(id,points+' points · '+count+' tiles',...temple[i],57,'Temple stack',count)
-    })
-    piece('', 'Lost Temple bonuses',672,458,34,game.templeBonuses.length+' tiles remaining.',game.templeBonuses.length,35)
-    const levels=[[],[[520,937],[615,937]],research.slice(0,2),[research[2]],research.slice(3,6),[research[6]],research.slice(7,9),research.slice(9)]
-    for(const [j,p] of game.players.entries()){
-      for(const token of ['book','glass']){
-        const row=p[token]
-        if(!row)continue
-        const atTemple=row===8
-        const [x,y]=atTemple?[[493,456],[533,456],[573,456],[613,456]][[23,21,20,19].indexOf(p.templeScore)]:levels[row][p[token+'Col']]
-        const offset=atTemple?0:((j%2)-.5)*21
-        const mark=piece(token+p.colour,p.colour+' '+(token==='glass'?'magnifying glass':'notebook'),x+offset,y+(atTemple?0:(j<2?-10:10))+(token==='book'?4:0),18,'Row '+row+' · '+(atTemple?p.templeScore+' points':'Space '+(p[token+'Col']+1)))
-        mark.style.zIndex=1
-      }
-    }
-    game.research.forEach((slot,i)=>{
-      if(slot)piece(slot.face,bonusNames[Number(slot.face.slice(-1))]+' bonus',...research[i],34,'Research bonus · First arrival only.')
-    })
+    researchBoard(piece)
+    if(view==='Research')hint.append(button('View routes',()=>researchMenu(),'gold'))
   }
   if(view==='Supply'){
     for(const [id,pos] of Object.entries(resources)){
@@ -271,7 +268,9 @@ function renderSurface(){
     }
     for(const [id,x,label,n] of [['siteTileLevel1Back',366,'Level I sites',game.siteDecks[0].length],['guardianBack',468,'Guardians',game.guardians.length],['siteTileLevel2Back',580,'Level II sites',game.siteDecks[1].length]])
       piece(id,label+' · '+n,x,181,80,'Face-down stack',n)
-    game.assistants.forEach((stack,i)=>stack.length&&piece(stack[0],'Assistant stack '+(i+1),475+i*74,75,56,'Silver side up',stack.length))
+    game.assistants.forEach((stack,i)=>{
+      if(stack.length)piece(stack[0],'Assistant stack '+(i+1),475+i*74,75,56,'',stack.length).onclick=()=>supplyAssistant(stack[0])
+    })
     game.players.forEach(({colour},i)=>{
       if(game.players[i].book)return
       const x=473+i*50
@@ -282,7 +281,7 @@ function renderSurface(){
     })
   }
   surface.append(scene)
-  const descriptions={Board:'Tap a card or tile to inspect it.',Island:game.camps.filter(c=>c.blocked).length+' double-boot spaces blocked',Research:game.research.filter(Boolean).length+' visible bonuses · '+game.templeBonuses.length+' face down',Supply:game.assistants.flat().length+' assistants remaining'}
+  const descriptions={Board:'Tap a card or tile to inspect it.',Island:game.camps.filter(c=>c.blocked).length+' double-boot spaces blocked',Research:'Gold · affordable. Dashed · missing resources.',Supply:game.assistants.flat().length+' assistants remaining'}
   hint.append(make('span','',descriptions[view]),button(zoom?'Fit width':'Zoom in',()=>{zoom=!zoom;renderSurface()}))
 }
 function listing(view,surface){
@@ -314,6 +313,7 @@ function listing(view,surface){
   }
   if(view==='Board'||view==='Research'){
     title('Research')
+    pad.append(button('View routes',()=>researchMenu(),'gold wide'))
     line(game.research.filter(Boolean).map(s=>bonusNames[Number(s.face.slice(-1))]).join(' · '))
     line(game.templeBonuses.length+' face-down bonuses at the Lost Temple. Stacks · '+game.temple.map(t=>t.count).join(' / '))
   }
@@ -322,6 +322,7 @@ function listing(view,surface){
     line(Object.entries(game.supply).map(([id,n])=>labels[id]+' '+n).join(' · '))
     line(game.siteDecks[0].length+' level I · '+game.siteDecks[1].length+' level II · '+game.guardians.length+' guardians')
     line(game.assistants.flat().length+' assistants · Silver side up')
+    for(const stack of game.assistants)if(stack.length)pad.append(button(assistantText(stack[0],false),()=>supplyAssistant(stack[0]),'wide'))
   }
   surface.append(pad)
 }
@@ -363,7 +364,7 @@ $('#options').onsubmit=e=>{
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close())
 $('#art').onclick=$('#load').onclick=()=>$('#import').showModal()
 render()
-initArt(key,render)
+initArt(key,()=>{render();focusView()})
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('#network').textContent='Offline ready').catch(()=>$('#network').textContent='Offline setup failed')
 }else $('#network').textContent='Offline unavailable'
@@ -398,6 +399,137 @@ function nice(text){
 }
 function detailAction(a){
   $('#look').append(button(nice(a.label),()=>dispatch(a.id),'gold wide'))
+}
+// Research previews use the same paths and discounts as the command validator.
+function previewRoutes(){
+  const op=game.pending?.op
+  const card=['journal','blade','idolResearch'].includes(op)
+  if(game.done||(!card&&(game.pending||game.main)))return []
+  const routes=researchRoutes(game,card?op:'standard')
+  if(card){
+    const choices=actions(game).filter(a=>a.id.startsWith('resolve:'+op+':'))
+    let i=0
+    for(const r of routes)if(!r.missing.length)r.id=choices[i++].id
+  }
+  return routes
+}
+function atSpace(r,s){
+  return r.col===s.col&&r.row===s.row
+}
+function locationName(r){
+  return r.stack?r.points+' VP · Stack '+(r.col+1):r.row===8?'Lost Temple':'Row '+r.row+' · Space '+(r.col+1)
+}
+function researchBoard(piece){
+  const routes=previewRoutes()
+  function target(b,s){
+    const options=routes.filter(r=>atSpace(r,s))
+    b.onclick=()=>researchMenu(s)
+    if(options.length)b.classList.add(options.some(r=>!r.missing.length)?'readyRoute':'nextRoute')
+  }
+  function decoration(b){
+    b.tabIndex=-1
+    b.classList.add('decoration')
+    b.setAttribute('aria-hidden','true')
+  }
+  for(const [col,t] of game.temple.entries()){
+    const s=stackInfo(game,col),label=locationName(s)+' · '+t.count+' left'
+    target(piece(t.count?templeArt(s):'',label,...temple[col],56,'',String(t.count),27),s)
+  }
+  piece('','Lost Temple bonuses',672,458,34,game.templeBonuses.length+' tiles remaining.',String(game.templeBonuses.length),35)
+  for(const [row,areas] of researchAreas.entries())areas.forEach(([x,y,w,h],col)=>{
+    const s=spaceInfo(game,row,col)
+    if(s.face)decoration(piece(s.face,'',...research[s.index],34))
+    const occupants=[]
+    for(const p of game.players)for(const token of ['glass','book']){
+      if(p[token]!==row||p[token+'Col']!==col)continue
+      occupants.push({p,token})
+    }
+    const size=Math.min(18,(w-4)/Math.min(4,occupants.length))
+    occupants.forEach(({p,token},i)=>{
+      const across=Math.min(4,occupants.length-4*Math.floor(i/4))
+      const [mx,my]=row===8?footprints[arrivals.indexOf(p.templeScore)]:
+        [x+(i%4-(across-1)/2)*size,y+(occupants.length>4?(i<4?-10:10):0)]
+      decoration(piece(token+p.colour,'',mx,my,row===8?20:size))
+    })
+    const label=locationName(s)+(s.face?' · '+rewardName(s.bonus):'')
+    const area=piece('',label,x,y,w,'','',h)
+    if(occupants.some(o=>o.p===active(game)))area.classList.add('currentRow')
+    target(area,s)
+  })
+}
+function templeArt(s){
+  return s.points===11?'templeGold':s.points===6?'templeSilver':'templeStone'
+}
+function resourceList(keys){
+  return [...new Set(keys)].map(k=>{
+    const n=keys.filter(x=>x===k).length
+    return n+' '+k+(n===1?'':k==='compass'?'es':'s')
+  }).join(' + ')
+}
+function researchMenu(spot){
+  const p=active(game),routes=previewRoutes().filter(r=>!spot||atSpace(r,spot))
+  const status='Glass '+p.glass+' · Notebook '+p.book+' · '+researchPoints(p)+' research VP'
+  panel(spot?locationName(spot):'Research',status)
+  if(spot){
+    if(spot.stack){
+      showPiece(templeArt(spot),spot.points+' VP')
+      box.append(make('p','',spot.count+' left · '+resourceList(spot.cost.split(' '))))
+    }else{
+      const names=[]
+      for(const player of game.players)for(const t of ['glass','book']){
+        if(player[t]===spot.row&&player[t+'Col']===spot.col)names.push(player.colour+(t==='glass'?' glass':' notebook')+(spot.row===8?' · '+player.templeScore+' VP':''))
+      }
+      if(names.length)box.append(make('p','sub',names.join(' / ')))
+      if(spot.face){
+        const b=tile(spot.face,rewardName(spot.bonus),'First arrival only')
+        b.classList.add('bonusPreview')
+        box.append(b,make('span','flag','First arrival · '+rewardName(spot.bonus)))
+      }
+      if(!routes.length){
+        box.append(make('p','','Bridge · '+resourceList(spot.cost.split(' '))))
+        if(spot.glassVP!=null)box.append(make('p','','Glass · '+rewardName(spot.glass)+' · '+spot.glassVP+' VP'))
+        if(spot.book)box.append(make('p','','Notebook · '+rewardName(spot.book)+' · '+spot.bookVP+' VP'))
+      }
+    }
+  }
+  if(!routes.length){
+    const why=game.done?'Game complete.':game.pending?'Resolve the pending choice first.':game.main?'Main action already used.':
+      spot?.stack?(spot.count?'Reach the Lost Temple with your glass first.':'This stack is empty.'):
+      spot?'No open path here from your current positions.':'No research moves available.'
+    box.append(make('p','sub',why))
+  }
+  for(const token of ['glass','book']){
+    const group=routes.filter(r=>r.token===token)
+    if(group.length){
+      const h=make('h3','routeHead',token==='book'?'Notebook':group[0].stack?'Temple tiles':'Magnifying glass')
+      if(art[token+p.colour])h.prepend(img(token+p.colour))
+      box.append(h)
+      for(const r of group){
+        const cost=r.due.length?resourceList(r.due):'free'
+        const gain=r.stack?r.count+(r.count===1?' tile left':' tiles left'):rewardName(r[token])+' · '+r[token+'VP']+' VP'
+        const extra=r.bonus&&!spot?' + bonus · '+rewardName(r.bonus):''
+        const b=button('',()=>dispatch(r.id),'place route')
+        if(!spot)b.append(make('strong','',locationName(r)))
+        b.append(make('span','',gain+extra),make('span','flag',cost==='free'?'Move for free':'Pay '+cost))
+        if(r.missing.length){
+          b.disabled=true
+          b.append(make('span','shortfall','Missing · '+resourceList(r.missing)))
+        }
+        box.append(b)
+      }
+    }else if(!spot&&token==='book'&&(p.book>=7||p.book===p.glass)){
+      box.append(make('p','sub',p.book===7?'The notebook stops at row 7.':'Advance the glass before moving the notebook.'))
+    }
+  }
+  if(routes.length)box.append(make('p','sub','Select a payment to commit. Row points replace the previous row’s score.'))
+  if(!game.pending&&!game.main&&!game.done&&routes.some(r=>r.missing.length)&&actions(game).some(a=>a.free))
+    box.append(button('Free actions',()=>menu('free'),'wide'))
+  if(spot)box.append(button('All research routes',()=>researchMenu(),'wide'))
+  if(!game.done)box.append(button(game.pending?'Back to choice':'Back to actions',()=>menu(),'wide'))
+}
+function supplyAssistant(id){
+  inspect(id,'Available assistant','Silver · '+assistantText(id,false)+' / Gold · '+assistantText(id,true))
+  if(game.pending?.op==='recruit')for(const a of actions(game))if(!a.free&&a.image===id)detailAction(a)
 }
 function marketCard(id){
   const d=catalogue[id],p=active(game)
@@ -482,6 +614,8 @@ function menu(mode){
   }
   if(q){
     panel(q.title||choiceTitle[q.kind],q.kind==='keep'?'Discard individual cards, then keep the rest. You will draw back up to five.':'Finish this choice before continuing. You can reopen it with Resolve.')
+    if(['journal','blade','idolResearch'].includes(q.op))box.append(button('View research routes',()=>researchMenu(),'wide'))
+    if(q.op==='templeBonus')box.append(make('p','flag','Lost Temple · '+p.templeScore+' VP. Take one bonus and return the rest.'))
     if(q.op==='first')showPiece(q.id,labels[q.id])
     if(q.op==='rod'||q.op==='precision'){
       const id=(q.op==='rod'?game.items:game.artefacts)[0]
@@ -515,6 +649,7 @@ function menu(mode){
   panel('Choose an action','Play free effects now or choose a destination to review payment.')
   box.append(button('Free actions',()=>menu('free'),'gold wide'),button('Pass for this round',confirmPass,'wide'))
   const opts=actions(game)
+  box.append(button('Research · '+opts.filter(a=>a.id.startsWith('research:')).length+' affordable',()=>researchMenu(),'wide'))
   const buys=opts.filter(a=>a.id.startsWith('buy:'))
   const plays=opts.filter(a=>!a.free&&/^(use|passCard|assist):/.test(a.id))
   box.append(button('Buy a card · '+buys.length+' affordable',()=>{
