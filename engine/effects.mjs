@@ -35,7 +35,7 @@ export function migrate(g){
    g.supply.compass-=3
  }
  if(g.version<6)g.effects=g.effects.flatMap(q=>q.op==='compass compass compass'?Array.from({length:3},()=>({op:'compass'})):q)
- g.version=6
+ g.version=7
  for(const p of g.players){
    p.assistants??=[]
    p.templeTiles??=[]

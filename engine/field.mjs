@@ -45,7 +45,7 @@ export function describe(text){
 }
 export function start(n,seed,order){
  const g=setup(n,seed,order)
- Object.assign(g,{version:6,main:false,passed:[],first:0,pending:null,exile:[],serial:0,log:[],done:false})
+ Object.assign(g,{version:7,main:false,passed:[],first:0,pending:null,exile:[],serial:0,log:[],done:false})
  for(const p of g.players)Object.assign(p,{tablet:0,arrowhead:0,jewel:0,play:[],idols:0,slots:[],won:[],fearTiles:0})
  for(const c of g.camps)c.workers=[null,null]
  for(const s of g.sites)Object.assign(s,{worker:null,tile:null,guardian:null})
@@ -144,22 +144,42 @@ function advance(g,pass){
    do{g.active=(g.active+1)%n}while(g.passed.includes(g.active))
    return
  }
- for(const s of g.sites){
-   if(s.worker!==null&&s.guardian&&!g.players[s.worker].mask){
-     fear(g,g.players[s.worker])
-     g.log.push(roman[g.round]+' · '+g.players[s.worker].colour+' · Gained Fear on return')
-   }
-   s.worker=null
- }
- for(const c of g.camps){
-   if(c.guardian)for(const w of c.workers)if(w!==null&&!g.players[w].mask){
-     fear(g,g.players[w])
-     g.log.push(roman[g.round]+' · '+g.players[w].colour+' · Gained Fear on return')
-   }
-   c.workers=[null,null]
- }
- for(const p of g.players){
+ const needs=guardianReturns(g)
+ g.returns=needs.map((n,i)=>({cards:0,tiles:0,blocked:g.players[i].mask?n:0}))
+ for(const s of g.sites)s.worker=null
+ for(const c of g.camps)c.workers=[null,null]
+ for(const [i,p] of g.players.entries()){
    p.archaeologists=2
+   if(p.mask&&needs[i]){
+     needs[i]=0
+     g.log.push(roman[g.round]+' · '+p.colour+' · War Mask prevented guardian Fear')
+   }
+ }
+ settleReturns(g,needs)
+}
+// A guardian at camp applies to every returning archaeologist there.
+export function guardianReturns(g){
+ const needs=g.players.map(()=>0)
+ for(const s of g.sites)if(s.guardian&&s.worker!==null)needs[s.worker]++
+ for(const c of g.camps)if(c.guardian)for(const i of c.workers)if(i!==null)needs[i]++
+ return needs
+}
+function takeReturnFear(g,needs,i){
+ const p=g.players[i],card=g.fear>0
+ fear(g,p)
+ needs[i]--
+ g.returns[i][card?'cards':'tiles']++
+ g.log.push(roman[g.round]+' · '+p.colour+' · Gained a Fear '+(card?'card':'tile')+' on return')
+}
+function settleReturns(g,needs){
+ // Returns are simultaneous. Ask only if different allocations change who gets a tile.
+ if(g.fear>0&&g.fear<needs.reduce((a,b)=>a+b,0)&&needs.filter(Boolean).length>1){
+   g.pending={kind:'returnFear',needs,title:'Allocate remaining Fear cards'}
+   return
+ }
+ g.pending=null
+ for(const i of needs.keys())while(needs[i])takeReturnFear(g,needs,i)
+ for(const p of g.players){
    p.mask=false
    p.flight=false
    if(g.round<5)p.assistants.forEach(a=>a.used=false)
@@ -285,6 +305,15 @@ function choices(g){
  const p=active(g),q=g.pending,list=[]
  const add=(id,label,run,image=null,free=false)=>list.push({id,label,run,image,free})
  if(g.done)return list
+ if(q?.kind==='returnFear'){
+   q.needs.forEach((n,i)=>{
+     if(n)add('returnFear:'+i,g.players[i].colour+' · '+n+' Fear still due',()=>{
+       takeReturnFear(g,q.needs,i)
+       settleReturns(g,q.needs)
+     })
+   })
+   return list
+ }
  if(q?.kind==='keep'){
    add('keep','Keep remaining cards',()=>{g.active++;cleanup(g)})
    for(const c of p.hand)add('drop:'+c.id,'Discard '+cardName(c),()=>{p.play.push(take(p.hand,c.id));cleanup(g)},artId(p,c))
@@ -370,7 +399,7 @@ export function step(previous,command){
  if(typeof command==='string'){
    const a=choices(g).find(a=>a.id===command)
    check(a)
-   log(g,(command.startsWith('guardian')&&!a.label.startsWith('Boon')?'Guardian boon · ':'')+a.label)
+   if(!command.startsWith('returnFear:'))log(g,(command.startsWith('guardian')&&!a.label.startsWith('Boon')?'Guardian boon · ':'')+a.label)
    a.run()
  }else{
    const {type,i,slot,payment}=command

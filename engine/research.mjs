@@ -28,7 +28,14 @@ function discounted(cost,op){
 }
 export const arrivals=[23,21,20,19]
 const scores={glass:[0,1,2,4,6,9,12,16],book:[0,0,1,2,4,6,8,12]}
-export const researchPoints=p=> (p.templeScore||scores.glass[p.glass])+scores.book[p.book]+p.templeTiles.reduce((a,b)=>a+b,0)
+export function researchBreakdown(p){
+ return {
+   glass:p.templeScore||scores.glass[p.glass],
+   book:scores.book[p.book],
+   temple:p.templeTiles.reduce((a,b)=>a+b,0)
+ }
+}
+export const researchPoints=p=>Object.values(researchBreakdown(p)).reduce((a,b)=>a+b,0)
 export const rewardName=op=>({
  coin:'1 coin',compass:'1 compass',tablet:'1 tablet','compass compass compass':'3 compasses',
  draw:'Draw a card',exile:'Exile a card',upgrade:'Upgrade a resource',recruit:'Recruit a silver assistant',

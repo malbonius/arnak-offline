@@ -1,0 +1,47 @@
+// Base game pp. 11, 17–18 and 23. Scores are derived, never written back to a save.
+import {catalogue} from './catalogue.mjs'
+import {researchBreakdown} from './research.mjs'
+
+export const categories=[
+ ['glass','Glass'],['book','Notebook'],['temple','Temple tiles'],
+ ['idols','Idols'],['empty','Empty slots'],['guardians','Guardians'],
+ ['items','Items'],['artefacts','Artefacts'],['fear','Fear cards'],['tiles','Fear tiles']
+]
+const sum=values=>values.reduce((total,x)=>total+x,0)
+export function scoreExpedition(p){
+ const empty=[1,2,3,4].filter(i=>!p.slots[i-1])
+ const slotted=4-empty.length
+ const cards=[],fearZones={hand:0,play:0,deck:0}
+ for(const zone of Object.keys(fearZones))for(const c of p[zone]){
+   if(c.type==='fear')fearZones[zone]++
+   if(catalogue[c.id]){
+     const {id,name,type,points}=catalogue[c.id]
+     cards.push({id,name,type,zone,points})
+   }
+ }
+ const cardPoints=kind=>sum(cards.filter(c=>c.type===kind).map(c=>c.points))
+ const points={
+   ...researchBreakdown(p),
+   idols:3*(p.idols+slotted),empty:sum(empty),guardians:5*p.won.length,
+   items:cardPoints('item'),artefacts:cardPoints('artefact'),
+   fear:0-sum(Object.values(fearZones)),tiles:0-2*p.fearTiles
+ }
+ const total=sum(Object.values(points))
+ return {colour:p.colour,seat:p.seat,points,total,empty,slotted,cards,fearZones,
+   arrival:p.templeScore||0,research:points.glass+points.book}
+}
+// A higher footprint is an earlier arrival. Only compare the tied expeditions.
+// Never use seat order to break a tie or add temple tiles a second time.
+function compare(a,b){
+ return b.total-a.total||b.arrival-a.arrival||b.research-a.research
+}
+export function finalResults(g){
+ if(!g.done||g.pending||g.round!==5)throw new Error('Finish round V before scoring.')
+ const ranked=g.players.map(scoreExpedition).sort(compare)
+ ranked.forEach((s,i)=>s.rank=i&&compare(s,ranked[i-1])===0?ranked[i-1].rank:i+1)
+ const best=ranked[0],contenders=ranked.filter(s=>s.total===best.total)
+ const winners=ranked.filter(s=>s.rank===1)
+ const reason=contenders.length===1?'points':best.arrival?'arrival':
+   contenders.some(s=>s.research!==best.research)?'research':'shared'
+ return {ranked,winners,contenders,reason}
+}
