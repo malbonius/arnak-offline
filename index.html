@@ -1,11 +1,45 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#103931"><link rel="manifest" href="manifest.webmanifest"><title>Arnak Offline</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:4vw;background:radial-gradient(ellipse at top left,#20584b,#092923 70%) fixed;color:#fff4db;font:16px/1.5 system-ui}header,form,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{justify-content:space-between}small,footer,summary{color:#e6c58e}h1,h2{font:normal clamp(30px,5vw,58px) Georgia;margin:0}h2{font-size:26px;margin:26px 0 14px}form,footer{border-block:1px solid #ffffff36;padding:18px 0;margin:22px 0}form{align-items:end}button,input,select{background:#123d35;border:1px solid #72988c;color:inherit;font:inherit;border-radius:8px;padding:10px;cursor:pointer}input,select{display:block;width:100%}input[type=number]{width:148px}button:hover{border-color:white}button[aria-pressed=true],form button{background:#efc77d;color:#172e28}nav button{flex:1}section{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}section button{padding:0;overflow:hidden;background:#08241f;aspect-ratio:628/876}img{width:100%;display:block}dialog{background:#103931;color:white;padding:8px;border:1px solid tan;border-radius:10px;width:min(94vw,55vh);text-align:center}dialog::backdrop{background:#031310da}dialog button{margin-top:8px}summary{cursor:pointer}footer{font-size:14px}#status{overflow-wrap:anywhere}@media(max-width:750px){section{grid-template-columns:repeat(3,1fr);gap:7px}nav{gap:5px}nav button,section button{font-size:14px;padding-inline:0}nav{position:sticky;top:0;background:#103931;padding-block:6px}}@media(max-width:440px){section{grid-template-columns:1fr 1fr}}
-</style>
-<header><h1>Arnak Offline</h1><small id="network">Checking offline access…</small></header>
-<form><label>Expeditions<select id="count"><option>2</option><option>3</option><option>4</option></select></label><label>Deal seed<input id="seed" required type="number" min="0" max="4294967295"></label><button>Deal</button><button type="button" id="random">Random deal</button></form>
-<nav aria-label="Inspect expedition"></nav><h2></h2><section></section>
-<p id="status" role="status"></p><details><summary>Artwork and installation</summary><p>Choose Arnak-Artwork-Base-v1.json once on this device. To install, open the browser menu and select Install app or Add to Home Screen where available. Wait for Offline ready before disconnecting.</p><input type="file" accept=".json" aria-label="Import artwork"></details>
-<footer><span>Base game · Opening hands · v0.2.0</span><span id="info"></span></footer>
-<dialog><article></article><button>Close</button></dialog>
-<script type="module" src="main.mjs"></script></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#103931">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<title>Arnak Offline · Bird Temple</title>
+</head>
+<body>
+<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 0.3.0</small><h1>Bird Temple</h1></div></div><div class="tools"><span id="network">Checking offline access…</span><button id="art">Artwork</button><button class="gold" id="new">New setup</button></div></header>
+<div id="banner" hidden>Choose <b>Arnak-Artwork-Base-v2.json</b> once to see the board and cards. <button id="load">Import artwork</button></div>
+<div class="bar"><span id="active"></span><span id="meta"></span></div>
+<main>
+<div class="table">
+<nav id="views" aria-label="Board view"></nav>
+<div id="surface"></div>
+<div id="hint"></div>
+</div>
+<aside>
+<nav id="players" aria-label="Inspect expedition"></nav>
+<div id="expedition"></div>
+</aside>
+</main>
+<footer>Base game &nbsp; · &nbsp; Setup preview &nbsp; · &nbsp; Actions begin in v0.4</footer>
+<dialog id="settings">
+<form id="options">
+<small>BIRD TEMPLE</small><h2>New setup</h2>
+<label>Expeditions<select id="count"><option>2</option><option>3</option><option>4</option></select></label>
+<p>Choose colours in clockwise order. The first expedition starts.</p>
+<div id="order"></div>
+<label>Deal seed<input id="seed" required type="number" min="0" max="4294967295"></label>
+<div class="row"><button type="button" id="random">Random seed</button><button type="button" data-close>Cancel</button><button class="gold">Deal</button></div>
+</form>
+</dialog>
+<dialog id="import">
+<small>BASE GAME &nbsp; / &nbsp; V2</small><h2>Artwork</h2>
+<p>Choose Arnak-Artwork-Base-v2.json once per browser profile. This pack includes the opening cards and replaces v1.</p>
+<input type="file" accept=".json" aria-label="Choose artwork pack">
+<p id="status" role="status"></p><button data-close>Close</button>
+</dialog>
+<dialog id="detail"><div id="look"></div><button data-close>Close</button></dialog>
+<script type="module" src="main.mjs"></script>
+</body></html>

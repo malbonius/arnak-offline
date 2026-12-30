@@ -1,15 +1,28 @@
-# Arnak Offline · 0.2.0
+# Arnak Offline · 0.3.0
 
-## Opening hands
-Extract the ZIP into the GitHub Pages publishing directory. Keep the artwork JSON private and outside GitHub. Open the HTTPS project URL, install via the browser menu where supported and launch the app. Under Artwork and installation select Arnak-Artwork-Base-v1.json once per browser profile and device. Clearing site data removes it.
+One person controls two to four expeditions. This release sets up the Bird Temple and lets you inspect the table before the first turn. Travel, digging, buying and other actions start in later releases. See the [roadmap](ROADMAP.md) and [component inventory](COMPONENTS.md).
 
-Choose 2–4 expeditions and deal with a seed from 0 to 4294967295 or use Random deal. Switch colours and tap cards to enlarge them. The last deal and selected colour are restored from local storage. The separate IndexedDB pack covers 16 coloured starters and one shared Fear face. No playable turns or board yet. See [roadmap](ROADMAP.md).
+## Install or update
 
-## Checks
-Run node --test with Node 22+. For local testing serve this directory with python -m http.server 8000 and open http://localhost:8000/. Check all four hands, try importing an invalid file, confirm the previous pictures remain, wait for Offline ready and reopen offline. For updates bump the cache version in sw.js, publish to the same path and close all app windows after the new worker downloads. Reopen and verify the same artwork and seed. Browser installation and offline tests pending.
+1. Extract this complete ZIP. Put its contents directly in the folder served by GitHub Pages, with index.html at the top. Keep the artwork JSON and your scans outside the repository. The suggested Git tag is v0.3.0.
+2. Open the published HTTPS address while online. If v0.2.0 is already installed, allow time for the update to download, close every window and tab for this app, wait a few seconds and reopen. Check for 0.3.0 in the header. Keep the same URL and browser profile to preserve the deal.
+3. Choose **Artwork** and import **Arnak-Artwork-Base-v2.json**. This standalone pack replaces v1. A successful import reports 177 images. The browser checks the IDs, dimensions, format and decoding before replacing stored artwork. A failed import keeps the previous pack. Reimport after clearing site data or changing browser profiles.
+4. Use the browser's install or add-to-home-screen command where available. Wait for **Offline ready** and check that the board is visible before disconnecting. Local testing also works via `python -m http.server 8000` from the extracted directory at http://localhost:8000/. Opening index.html directly cannot install the app.
+
+## Inspect a setup
+
+- **New setup** lets you select two to four seats, their clockwise colour order and a seed. Selecting a colour already in use swaps the seats. The first colour starts. Use **Random seed** then **Deal** for a fresh table. Reusing the same seed, player count and colour order reproduces the setup in this release.
+- **Board** shows the main scan. **Market**, **Island**, **Research** and **Supply** give closer views. Tap a piece for details or use Tab and Enter. Tap **Zoom in** and scroll the board for small areas. Hidden identities stay concealed.
+- **Hand** enlarges the selected expedition. Switching colours inspects another hand without changing the starting player. Your last setup, selected expedition and view are remembered. Storage is local to this browser and site.
+- The v0.2.0 opening deal is retained by seat. The new pack fixes the green and yellow Exploration assignments and includes all base market cards. The app can show a text summary before import.
+
+## Verification
+
+Run `node --test` with Node 22 or later. No build or package installation is required. Tests cover 600 seeded board setups, opening hands, artwork identifiers, pack rejection and the offline file list. For a browser check, import v2, try an invalid pack, close the app and reopen offline. Verify the same seed, colour order and artwork. For a future deployment update the cache version and dependency list in sw.js.
 
 ## Release history
 
-| Version | Summary | Save compatibility |
+| Version | Summary | Compatibility |
 | --- | --- | --- |
-| 0.1.0 | Seeded opening hands and automated tests | No saves yet |
+| 0.2.0 | First delivered release. Installable shell, seeded hands and artwork import | Opening deal retained. Import v2 once. |
+| 0.1.0 | Internal deal prototype only | No installation or saves |
