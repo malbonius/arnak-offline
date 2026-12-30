@@ -16,13 +16,14 @@ One person can set up either temple, play every seat, finish five rounds and ver
 | 0.8 | Delivered | Component audit and Snake Temple | Test every distinct effect and interaction. Verify the reverse board’s setup, costs and research rules independently. |
 | 1.0 | Delivered | Base release and save recovery | Finish all six combinations offline. Check a fresh cache, an upgrade with a choice pending, touch controls and recovery on simulated screen sizes. |
 | 1.0.1 | Delivered | Phone, tablet and desktop interface review | Keep the active resources visible with artwork. Check hand access, zoom, touch targets, interrupted idol choices and final scoring. |
+| 1.0.2 | Delivered | Names, board gestures and component artwork | Check both temple stacks, assistant slots, deployed archaeologists, combined idol reward and names through final scoring. |
 | Expedition Leaders | Awaiting assets | Check the supplied leader scans against the rulebook before implementation | Confirm uncertain quantities with the owner. |
 | Other expansions | Planned | Add the remaining expansion content in stages | Check each component list, keep artwork separate, make content selectable and rerun base game tests. |
 | Strategy tools | Deferred until expansion content is complete | Checkpoints, branching, replay and score comparisons | Restore a position with its chosen modules and compare alternative lines of play. |
 
-## Current position · 1.0.1
+## Current position · 1.0.2
 
-The interface update applies directly to 1.0.0 and preserves the existing artwork and saved position. Expedition Leaders will follow once the owner supplies the scans. Strategy features remain deferred until after the expansion content.
+Apply 1.0.2 to 1.0.1. Load researchTokenBack.webp separately once per device and browser profile. Existing saves and artwork are retained. Expedition Leaders will follow once the owner supplies the scans. Strategy features remain deferred until after the expansion content.
 
 | Release check | Evidence |
 | --- | --- |

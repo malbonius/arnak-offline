@@ -61,6 +61,7 @@ export function validate({n,s,i,order,view,game:g}){
  check(list(g.temple,6)&&g.temple.every((t,j)=>t.points===base.temple[j].points&&int(t.count,n)))
  const owned=[...(g.pending?.drawn||[])],tiles=[]
  for(const [seat,p] of g.players.entries()){
+   if(p.name!==undefined)check(typeof p.name==='string'&&p.name.length<=24&&!/[\u0000-\u001f]/.test(p.name))
    check(p.seat===seat+1&&p.colour===order[seat]&&p.board===g.board)
    check(resource.every(k=>int(p[k]))&&int(p.fearTiles)&&int(p.idols,16)&&int(p.sacrificed??0,16))
    check(int(p.glass,8)&&int(p.book,Math.min(p.glass,7)))

@@ -3,6 +3,8 @@ import {deal} from './deal.mjs'
 import {cards} from './cards.mjs'
 
 export const colours=['Blue','Red','Green','Yellow']
+// The seat and colour remain the stable identifiers for ownership and artwork.
+export const playerLabel=p=>p.name?p.name+' ('+p.colour+')':p.colour
 export const idolNames=['Coin','Compass','Tablet','Exile','Upgrade a resource','Refresh an assistant']
 export const bonusNames=['Exile','Compass','Draw','Upgrade a resource','Coin','Tablet']
 export const starting=[[2,0],[1,1],[2,1],[1,2]]

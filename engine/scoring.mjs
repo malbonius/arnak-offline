@@ -27,7 +27,7 @@ export function scoreExpedition(p){
    fear:0-sum(Object.values(fearZones)),tiles:0-2*p.fearTiles
  }
  const total=sum(Object.values(points))
- return {colour:p.colour,seat:p.seat,points,total,empty,slotted,cards,fearZones,
+ return {...(p.name?{name:p.name}:{}),colour:p.colour,seat:p.seat,points,total,empty,slotted,cards,fearZones,
    arrival:p.templeScore||0,research:points.glass+points.book}
 }
 // A higher footprint is an earlier arrival. Only compare the tied expeditions.

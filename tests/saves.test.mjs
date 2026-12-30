@@ -150,3 +150,26 @@ test('Every app module, style and icon is in the relative offline cache',()=>{
  const version=read('index.html').match(/ARNAK OFFLINE.*?(\d+\.\d+\.\d+)/)[1]
  assert.ok(worker.includes("cache=prefix+'"+version+"'"))
 })
+
+test('Seat names survive backup, log entries and scoring without changing ownership',async()=>{
+ const p=position('snake',4)
+ p.game.players[0].name='Álex'
+ p.game.players[1].name='Álex'
+ p.game=step(p.game,'pass')
+ assert.match(p.game.log.at(-1),/Álex \(Yellow\)/)
+ p.game=step(p.game,'pass')
+ assert.match(p.game.log.at(-1),/Álex \(Green\)/)
+ const copy=await roundTrip(p)
+ assert.deepEqual(copy,p)
+ while(!copy.game.done)copy.game=step(copy.game,copy.game.pending?'dropAll':'pass')
+ const {ranked}=finalResults(copy.game)
+ for(const row of ranked){
+   assert.equal(row.name,p.game.players[row.seat-1].name)
+   assert.equal(row.colour,p.order[row.seat-1])
+ }
+ assert.deepEqual(await roundTrip(copy),copy)
+ for(const name of [23,'a'.repeat(25),'escaped\nentry']){
+   p.game.players[0].name=name
+   assert.throws(()=>validate(p))
+ }
+})

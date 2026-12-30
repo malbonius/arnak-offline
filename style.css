@@ -390,3 +390,37 @@ aside{top:64px}
   .piece.hot:hover:not(:focus-visible):not(.readyRoute):not(.nextRoute):not(.waitingIdol){background:transparent}
   .piece:hover:not(:focus-visible){z-index:auto}
 }
+
+/* Only the interactive scan handles pinching. The rest of the app keeps browser zoom. */
+#surface:has(.scene),.scene{touch-action:pan-x pan-y}
+.scene,.mat{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.scene img,.mat img{-webkit-user-drag:none}
+.matFace,.matAssistant{display:block;border:0;padding:0;min-height:0;background:transparent}
+.matFace{width:100%}
+.matFace img{border-radius:8px}
+.mat>.pile,.mat>.worker,.mat>.marker,.mat>.crate{pointer-events:none}
+.matAssistant{position:absolute;left:81.7%;width:14.8%;aspect-ratio:401/502;border-radius:10%;box-shadow:0 1px 5px #000b}
+.matAssistant img{border-radius:9%}
+.matAssistant.upgraded{box-shadow:0 0 0 2px var(--gold),0 1px 6px #000b}
+.matAssistant.exhausted{transform:rotate(90deg)}
+.matAssistant.exhausted img{filter:brightness(.76)}
+.piece.deployed{overflow:visible;filter:drop-shadow(0 1px 1px #000) drop-shadow(0 0 .7px #fff)}
+.deployed .worker{inset:0;width:100%;pointer-events:none}
+.bonusStack .badge{right:-13%;bottom:-12%;min-width:1.45em;font-size:clamp(9px,1vw,13px)}
+.bonusStack img{border-radius:12%}
+.pairArt{display:block;aspect-ratio:82/39;width:100%;background-size:934.15% auto;background-position:32% 49.5%;background-repeat:no-repeat;border-radius:5px}
+#look .pairArt{width:min(245px,78vw);margin:auto}
+#order{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:0 10px}
+#order label{min-width:0}
+#order input,#order select{min-width:0;font-size:16px;padding-inline:7px}
+#order input::placeholder{color:#aac2b8}
+#players button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#active,#movePlayer,.heading h3,.backSeat,#results,.option,#currentGame,#preview,#look h2,.event{overflow-wrap:anywhere}
+#active,#meta{max-width:100%}
+#players button:focus-visible{outline-offset:0}
+@media(min-width:740px){
+ .turnLabel{max-width:26%}
+}
+@media(max-width:739px){
+ #order input,#order select{margin-bottom:6px}
+}

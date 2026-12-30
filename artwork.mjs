@@ -43,7 +43,7 @@ export function initArt(key,render){
   function show(images){
     for(const id of Object.keys(images))if(art[id])URL.revokeObjectURL(art[id])
     for(const [id,blob] of Object.entries(images))art[id]=URL.createObjectURL(blob)
-    status.textContent='Base v2 · '+Object.keys(art).length+' images stored on this device.'
+    status.textContent='Base v2 · '+Object.keys(images).length+' images stored on this device.'
     render()
   }
   function showSnake(blob){
@@ -51,6 +51,33 @@ export function initArt(key,render){
     art.snake=URL.createObjectURL(blob)
     note.textContent='Snake Temple board stored on this device.'
     render()
+  }
+  const research=document.querySelector('#researchBack'),message=document.querySelector('#researchStatus')
+  function showBack(blob){
+    if(art.researchBack)URL.revokeObjectURL(art.researchBack)
+    art.researchBack=URL.createObjectURL(blob)
+    message.textContent='Research token back stored for both temples.'
+    render()
+  }
+  research.disabled=true
+  storage(null,'research-back').then(saved=>{
+    if(saved)showBack(saved)
+  }).catch(()=>message.textContent='Storage unavailable.').finally(()=>research.disabled=false)
+  research.onchange=async()=>{
+    const file=research.files[0]
+    if(!file)return
+    research.disabled=true
+    try{
+      if(file.size>1000000||await file.slice(0,4).text()!=='RIFF'||await file.slice(8,12).text()!=='WEBP')throw Error()
+      const bitmap=await createImageBitmap(file)
+      const valid=bitmap.width===242&&bitmap.height===242
+      bitmap.close()
+      if(!valid)throw Error()
+      const blob=file.slice(0,file.size,'image/webp')
+      await storage(blob,'research-back')
+      showBack(blob)
+    }catch{message.textContent='Choose the original 242 × 242 researchTokenBack.webp. Existing artwork unchanged.'}
+    finally{research.value='';research.disabled=false}
   }
   board.disabled=true
   storage(null,'snake').then(saved=>{

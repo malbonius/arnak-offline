@@ -5,7 +5,7 @@ import {refill,shiftStaff} from './market.mjs'
 import {cardActions,effectChoices,runEffects,migrate} from './effects.mjs'
 // Inputs are the image IDs of the v2 pack. IDs stay stable when decks are shuffled.
 import {cards} from './cards.mjs'
-import {setup,idolNames} from './setup.mjs'
+import {setup,idolNames,playerLabel} from './setup.mjs'
 export const sites={
  'site1-0':'draw coin tablet','site1-1':'tablet arrowhead','site1-2':'fear tablet jewel',
  'site1-3':'choice','site1-4':'coin arrowhead','site1-5':'fear compass jewel',
@@ -55,7 +55,7 @@ export function start(n,seed,order,board='bird'){
 }
 const check=(v,msg='That action is unavailable')=>{if(!v)throw Error(msg)}
 export const active=g=>g.players[g.active]
-const log=(g,t)=>g.log.push(roman[g.round]+' · '+active(g).colour+' · '+t)
+const log=(g,t)=>g.log.push(roman[g.round]+' · '+playerLabel(active(g))+' · '+t)
 const change=(g,key,n=1)=>{
  const p=active(g)
  check(p[key]+n>=0)
@@ -154,7 +154,7 @@ function advance(g,pass){
    p.archaeologists=2
    if(p.mask&&needs[i]){
      needs[i]=0
-     g.log.push(roman[g.round]+' · '+p.colour+' · War Mask prevented guardian Fear')
+     g.log.push(roman[g.round]+' · '+playerLabel(p)+' · War Mask prevented guardian Fear')
    }
  }
  settleReturns(g,needs)
@@ -171,7 +171,7 @@ function takeReturnFear(g,needs,i){
  fear(g,p)
  needs[i]--
  g.returns[i][card?'cards':'tiles']++
- g.log.push(roman[g.round]+' · '+p.colour+' · Gained a Fear '+(card?'card':'tile')+' on return')
+ g.log.push(roman[g.round]+' · '+playerLabel(p)+' · Gained a Fear '+(card?'card':'tile')+' on return')
 }
 function settleReturns(g,needs){
  // Returns are simultaneous. Ask only if different allocations change who gets a tile.
@@ -199,7 +199,7 @@ export function target(g,type,i,slot=0){
    cost=slot?'boot boot':'boot'
    note=describe(campRewards[i])
    if(slot&&c.blocked)reason='Blocked for this game'
-   else if(c.workers[slot]!==null)reason='Occupied by '+g.players[c.workers[slot]].colour
+   else if(c.workers[slot]!==null)reason='Occupied by '+playerLabel(g.players[c.workers[slot]])
  }else if(type==='campGuard'){
    check(c?.guardian)
    const guard=guardian(c.guardian)
@@ -223,7 +223,7 @@ export function target(g,type,i,slot=0){
    label=(s.tile?'Dig':'Discover')+' · '+roman[s.level]+' · Site '+(i+1)
    note=s.tile?describe(sites[s.tile]):!s.face?'Resolve the idol before revealing the site':idolNames[Number(s.face.slice(-1))]+' idol'+(s.level===2?' + hidden idol':'')
    image=s.tile||s.face
-   if(s.worker!==null)reason='Occupied by '+g.players[s.worker].colour
+   if(s.worker!==null)reason='Occupied by '+playerLabel(g.players[s.worker])
  }
  if(!reason&&type!=='guard'&&type!=='campGuard'&&!p.archaeologists)reason='Both archaeologists are out'
  if(g.done||g.main||g.pending)reason='No main action available'
@@ -294,7 +294,7 @@ function choices(g){
  if(g.done)return list
  if(q?.kind==='returnFear'){
    q.needs.forEach((n,i)=>{
-     if(n)add('returnFear:'+i,g.players[i].colour+' · '+n+' Fear still due',()=>{
+     if(n)add('returnFear:'+i,playerLabel(g.players[i])+' · '+n+' Fear still due',()=>{
        takeReturnFear(g,q.needs,i)
        settleReturns(g,q.needs)
      })
@@ -366,7 +366,7 @@ function choices(g){
    if(p.coin)slot('jewel','Pay 1 coin for 1 jewel',()=>{change(g,'coin',-1);change(g,'jewel')},'jewel')
    slot('arrowhead','Gain 1 arrowhead',()=>change(g,'arrowhead'),'arrowhead')
    slot('tablet','Gain 2 tablets',()=>change(g,'tablet',2),'tablet')
-   slot('pair','Gain 1 coin and 1 compass',()=>{change(g,'coin');change(g,'compass')},'idolTokenBack')
+   slot('pair','Gain 1 coin and 1 compass',()=>{change(g,'coin');change(g,'compass')},'pair-'+p.colour)
    if(p.deck.length)slot('draw','Draw one card',()=>draw(p),'back')
  }
  for(const w of p.won){

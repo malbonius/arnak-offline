@@ -1,3 +1,4 @@
+import {enablePinch} from './pinch.mjs'
 import {trackFor} from './engine/temples.mjs'
 import {showResults,headline} from './results.mjs'
 import {finalResults} from './engine/scoring.mjs'
@@ -5,7 +6,7 @@ import {catalogue,price} from './engine/catalogue.mjs'
 import {openStore,readSave,exportSave} from './saves.mjs'
 import {assistantText,researchRoutes,researchPoints,arrivals,rewardName,spaceInfo,stackInfo} from './engine/research.mjs'
 import {start,active,guardianReturns,artId,cardName,guardian,actions,step,targets,target,payments,describe,roman} from './engine/field.mjs'
-import {colours,idolNames,bonusNames} from './engine/setup.mjs'
+import {colours,idolNames,bonusNames,playerLabel} from './engine/setup.mjs'
 import {cards} from './engine/cards.mjs'
 import {initArt,art} from './artwork.mjs'
 import {views,regions,market,sites,camps,temple,research,resources,researchAreas,footprints,snakeAreas,snakeBonuses} from './layout.mjs'
@@ -19,7 +20,18 @@ function button(label,fn,cls=''){
   b.onclick=fn
   return b
 }
+function hasArt(id){
+  return id?.startsWith('pair-')?art['player'+id.slice(5)]:art[id]
+}
 function img(id,alt=''){
+  // Window onto the fourth printed benefit on the selected player's mat.
+  if(id?.startsWith('pair-')){
+    const crop=make('span','pairArt')
+    crop.setAttribute('role','img')
+    crop.setAttribute('aria-label','Coin and compass')
+    crop.style.backgroundImage='url("'+hasArt(id)+'")'
+    return crop
+  }
   const el=new Image()
   el.src=art[id]
   el.alt=alt
@@ -29,14 +41,14 @@ function inspect(id,label,note=''){
   const look=$('#look')
   look.replaceChildren(Object.assign(make('h2','',label),{id:'lookTitle'}))
   $('#detail').scrollTop=0
-  if(art[id])look.append(img(id,label))
+  if(hasArt(id))look.append(img(id,label))
   look.append(make('p','',note))
   $('#detail').showModal()
 }
 function tile(id,label,note='',caption=false){
   const b=button(label,()=>inspect(id,label,note),'tile')
   b.setAttribute('aria-label',label)
-  if(art[id]){
+  if(hasArt(id)){
     b.replaceChildren(img(id,label))
     if(caption)b.append(make('span','',label))
   }else b.classList.add('fallback')
@@ -66,7 +78,7 @@ window.addEventListener('storage',e=>{
   if(!e.key||e.key===key+'-base-v1')notice('The local save changed. Export this position or reload to use the current game.')
 })
 function summary(g){
-  const turn=g.done?'Final scores':g.pending?.kind==='returnFear'?'Allocate Fear':g.players[g.active].colour+
+  const turn=g.done?'Final scores':g.pending?.kind==='returnFear'?'Allocate Fear':playerLabel(g.players[g.active])+
     (g.pending?' · '+(g.pending.title||choiceTitle[g.pending.kind]||'Resolve choice'):g.main?' · Finish turn':' · Main action')
   return [trackFor(g).name,g.players.length+' expeditions','Round '+roman[g.round],turn,'Seed '+g.seed].join(' · ')
 }
@@ -139,16 +151,25 @@ function panTo({x,y}){
 function changeScale(mode){
   const pos=centre()
   whole=mode==='whole'
-  zoom=mode==='zoom'
+  zoom=mode==='zoom'?1.85:false
   renderSurface()
   panTo(pos)
 }
+enablePinch($('#surface'),scale=>{
+  zoom=scale
+  whole=false
+  const hint=$('#hint')
+  const fit=hint.querySelector('.fitButton')
+  if(fit)fit.textContent='Fit all'
+  const toggle=hint.querySelector('.scaleButton')
+  if(toggle)toggle.textContent=zoom?'Fit width':'Zoom in'
+})
 function switchView(view){
   const s=$('#surface')
   if(!s.hidden)places.set(state.view,{zoom,whole,...centre()})
   const remembered=view!==state.view&&places.get(view)
   state.view=view
-  zoom=!!remembered?.zoom
+  zoom=remembered?.zoom||false
   whole=!!remembered?.whole
   render()
   $('aside').scrollTop=0
@@ -176,7 +197,7 @@ function stockBar(){
   stock.replaceChildren()
   stock.hidden=game.done||game.pending?.kind==='returnFear'||!art.board
   if(!stock.hidden){
-    stock.setAttribute('aria-label',p.colour+' resources')
+    stock.setAttribute('aria-label',playerLabel(p)+' resources')
     for(const k of ['coin','compass','tablet','arrowhead','jewel','idols']){
       const el=make('span'),label=k==='idols'?'Unslotted idols':labels[k]
       el.title=label
@@ -196,15 +217,17 @@ function render(replace=false){
   $('h1').textContent=name
   $('#banner').hidden=!!(art.board&&(!snake||art.snake))
   $('#missingArt').textContent=!art.board?'Load Arnak-Artwork-Base-v2.json for the shared pieces.':'Load base.zip or snake temple.jpg once for the Snake Temple board. List controls are available now.'
-  $('#active').textContent='Round '+roman[game.round]+' · '+(game.done?'Finished':game.pending?.kind==='returnFear'?'Returns':active(game).colour)
+  $('#active').textContent='Round '+roman[game.round]+' · '+(game.done?'Finished':game.pending?.kind==='returnFear'?'Returns':playerLabel(active(game)))
   $('#meta').textContent=game.done?headline(finalResults(game)):['keep','returnFear'].includes(game.pending?.kind)?'Round upkeep':game.pending?'Resolve effect':game.forcePass?'Passing this round':game.main?'Free actions':'Main action available'
   $('#turn').textContent=game.done?'Results':game.pending?'Resolve':game.main?'Finish turn':'Actions'
   $('#latest').textContent=game.done?'All archaeologists have returned. Open Results to check the final scores.':game.log.at(-1)||'Tap a camp or idol on the island, or choose Actions.'
   $('#latest').title=$('#latest').textContent
   stockBar()
   for(const b of $('#views').children)b.setAttribute('aria-pressed',b.textContent===state.view)
-  $('#players').replaceChildren(...game.players.map(({colour},i)=>{
-    const b=button(colour,()=>{state.i=i;renderPlayer();save()})
+  $('#players').replaceChildren(...game.players.map((player,i)=>{
+    const {colour}=player
+    const b=button(player.name||colour,()=>{state.i=i;renderPlayer();save()})
+    b.title=playerLabel(player)
     b.style.setProperty('--colour',hues[colour])
     return b
   }))
@@ -222,8 +245,8 @@ function renderPlayer(){
   Array.from($('#players').children).forEach((el,i)=>el.setAttribute('aria-pressed',i===state.i))
   const heading=make('div','heading')
   const inspecting=state.i!==game.active&&!game.done
-  heading.append(make('h3','',p.colour+' expedition'),make('span','sub',p.seat===game.first+1?'Starting player':'Seat '+p.seat))
-  if(inspecting)heading.append(button('Back to '+active(game).colour,()=>$('#players').children[game.active].click(),'backSeat'))
+  heading.append(make('h3','',playerLabel(p)+' expedition'),make('span','sub',p.seat===game.first+1?'Starting player':'Seat '+p.seat))
+  if(inspecting)heading.append(button('Back to '+(active(game).name||active(game).colour),()=>$('#players').children[game.active].click(),'backSeat'))
   const stats=make('div','stats')
   for(const [id,label] of [['coin','coin'],['compass','compass'],['tablet','tablet'],['arrowhead','arrowhead'],['jewel','jewel']]){
     const t=make('span')
@@ -234,9 +257,12 @@ function renderPlayer(){
   stats.append(make('span','','·  '+p.archaeologists+' in camp'))
   e.replaceChildren(heading,stats)
   stats.hidden=!!art.board&&state.i===game.active&&!$('#stock').hidden
+  let mat
   if(art.board){
-    const mat=tile('player'+p.colour,p.colour+' player board',p.archaeologists+' in camp · '+p.deck.length+' in deck')
-    mat.className='mat'
+    mat=make('div','mat')
+    const face=tile('player'+p.colour,playerLabel(p)+' player board',p.archaeologists+' in camp · '+p.deck.length+' in deck')
+    face.className='matFace'
+    mat.append(face)
     const pile=img('back','Deck')
     pile.className='pile'
     if(p.deck.length)mat.append(pile)
@@ -280,17 +306,26 @@ function renderPlayer(){
   if(p.templeTiles.length)e.append(make('p','sub','Temple tiles · '+p.templeTiles.join(' + ')+' VP'))
   if(p.assistants.length){
     const assistants=make('div','team')
-    for(const a of p.assistants){
+    for(const [index,a] of p.assistants.entries()){
       const power=assistantText(a.id,a.gold)
       const title=(a.gold?'Gold':'Silver')+' · '+(a.used?'Exhausted':a.id==='assistant9'?'Main action':'Free action')
-      const b=button('',()=>{
+      const open=()=>{
         inspect(a.id,title,power+(a.gold?'':' · Gold · '+assistantText(a.id,true)))
-        if(mine&&!a.used){
-          const opt=actions(game).find(o=>o.id==='assist:'+a.id)
-          if(opt)detailAction(opt)
-          else $('#look').append(make('p','sub','No eligible action or payment available now.'))
-        }
-      },'assistant'+(a.used?' spent':''))
+        if(!mine)return
+        const options=actions(game).filter(o=>o.id==='assist:'+a.id||o.id==='refresh:'+a.id||
+          (o.image===a.id&&/^resolve:(promote|refresh):/.test(o.id)))
+        for(const opt of options)detailAction(opt)
+        if(!a.used&&!options.length)$('#look').append(make('p','sub','No eligible action or payment available now.'))
+      }
+      if(mat&&index<2){
+        const slot=button('',open,'matAssistant'+(a.gold?' upgraded':'')+(a.used?' exhausted':''))
+        slot.style.top=index?'50.9%':'5.1%'
+        slot.title=title+' · '+power
+        slot.setAttribute('aria-label','Assistant '+(index+1)+' · '+slot.title)
+        slot.append(img(a.id))
+        mat.append(slot)
+      }
+      const b=button('',open,'assistant'+(a.used?' spent':''))
       const info=make('span')
       info.append(make('strong','',title),make('span','',power))
       if(art[a.id])b.append(img(a.id))
@@ -354,7 +389,7 @@ function renderSurface(){
   const [left,top,w,h]=regions[view]
   const scene=make('div','scene')
   scene.style.aspectRatio=w+'/'+h
-  if(zoom)scene.style.width='185%'
+  if(zoom)scene.style.width=zoom*100+'%'
   if(whole)scene.style.width='min(100%, calc(var(--room) * '+w/h+'))'
   const base=img(view==='Supply'?'supply':game.board==='snake'?'snake':'board',view)
   base.className='base'
@@ -380,11 +415,11 @@ function renderSurface(){
   if(view==='Board'||view==='Island'){
     function mark(seat,x,y,fn){
       if(seat===null)return
-      const colour=game.players[seat].colour
-      const b=piece('',colour+' archaeologist',x,y,24,'',null,24)
-      b.className='piece occupied'
-      b.style.setProperty('--colour',hues[colour])
-      b.textContent=colour[0]
+      const owner=game.players[seat]
+      const b=piece('',playerLabel(owner)+' archaeologist',x,y,32,'',null,32)
+      b.className='piece deployed'
+      b.style.setProperty('--colour',hues[owner.colour])
+      b.append(make('i','worker'))
       b.onclick=fn
     }
     game.sites.forEach(({face,hidden,level,worker,tile,guardian:guard},i)=>{
@@ -431,7 +466,7 @@ function renderSurface(){
     game.players.forEach(({colour},i)=>{
       if(game.players[i].book)return
       const x=473+i*50
-      const b=piece('book'+colour,colour+' research tokens',x,18,29,'Starting position')
+      const b=piece('book'+colour,playerLabel(game.players[i])+' research tokens',x,18,29,'Starting position')
       const glass=img('glass'+colour)
       Object.assign(glass.style,{position:'absolute',width:'84%',top:'-4%',left:'8%'})
       if(!game.players[i].glass)b.append(glass)
@@ -441,9 +476,11 @@ function renderSurface(){
   const descriptions={Board:'Tap a card or tile to inspect it.',Island:game.camps.filter(c=>c.blocked).length+' double-boot spaces blocked',Research:'Gold · affordable. Dashed · missing resources.',Supply:game.assistants.flat().length+' assistants remaining'}
   hint.append(make('span','',descriptions[view]))
   if(['Board','Island','Research'].includes(view)){
-    hint.append(button(whole?'Fit width':'Fit all',()=>changeScale(whole?'width':'whole')))
+    hint.append(button(whole?'Fit width':'Fit all',()=>changeScale(whole?'width':'whole'),'fitButton'))
   }
-  hint.append(button(zoom?'Fit width':'Zoom in',()=>changeScale(zoom?'width':'zoom')))
+  const zoomButton=button(zoom?'Fit width':'Zoom in',()=>changeScale(zoom?'width':'zoom'))
+  zoomButton.className='scaleButton'
+  hint.append(zoomButton)
 }
 function listing(view,surface){
   const pad=make('div',view==='Market'?'pad marketList':'pad')
@@ -452,7 +489,7 @@ function listing(view,surface){
   if(view==='Board'||view==='Market'){
     if(view==='Board')title('Round '+roman[game.round]+' · Market')
     const p=active(game)
-    if(!game.done&&!art.board)line(p.colour+' · '+p.coin+' coins · '+p.compass+' compasses')
+    if(!game.done&&!art.board)line(playerLabel(p)+' · '+p.coin+' coins · '+p.compass+' compasses')
     const legal=actions(game)
     line(game.done?'Final market':game.main?'Refill at the end of the turn.':game.pending?'Resolve the current choice before buying.':legal.some(a=>a.id.startsWith('buy:'))?'Gold outline · affordable now':'No affordable cards at the moment.')
     const grid=make('div','grid')
@@ -495,7 +532,7 @@ matchMedia('(max-height:520px) and (min-width:530px)').addEventListener('change'
   renderPlayer()
   $('aside').scrollTop=0
 })
-let draft=[]
+let draft=[],draftNames=[]
 function boardInfo(){
   const snake=$('#boardChoice').value==='snake'
   $('#boardInfo').textContent=snake?'Mixed travel costs, an assistant rescue and shared research bonuses.'+(!art.snake?' Load the reverse board from Artwork or use the lists.':''):'The original research track. Recommended for your first game.'
@@ -513,10 +550,16 @@ function orderFields(){
       orderFields()
     }
     l.append(select)
-    return l
-  }))
+    const field=make('label','','Name')
+    const input=Object.assign(make('input'),{type:'text',maxLength:24,value:draftNames[i]||'',placeholder:colour,autocomplete:'off'})
+    input.setAttribute('aria-label','Seat '+(i+1)+' name')
+    input.oninput=()=>draftNames[i]=input.value
+    field.append(input)
+    return [l,field]
+  }).flat())
 }
 $('#new').onclick=()=>{
+  draftNames=game.players.map(p=>p.name||'')
   draft=[...state.order,...colours.filter(c=>!state.order.includes(c))]
   $('#boardChoice').value=game.board
   boardInfo()
@@ -531,6 +574,10 @@ $('#options').onsubmit=e=>{
   e.preventDefault()
   const n=+$('#count').value,s=+$('#seed').value,order=draft.slice(0,n)
   game=start(n,s,order,$('#boardChoice').value)
+  game.players.forEach((p,i)=>{
+    const name=draftNames[i]?.trim().replace(/\s+/g,' ')
+    if(name&&name!==p.colour)p.name=name
+  })
   state={n,s,order,i:0,view:'Board'}
   resetViewport()
   $('#settings').close()
@@ -565,7 +612,7 @@ const move=$('#move'),box=$('#moves')
 const choiceTitle={idolRefresh:'Refresh an assistant',keep:'Keep or discard',discard:'Discard for a jewel',upgrade:'Upgrade a resource',exile:'Exile a card',draw:'Draw a card',choice:'Choose a site reward'}
 function panel(title,subtitle=''){
   const p=active(game)
-  $('#movePlayer').textContent=(game.done?trackFor(game).name.toUpperCase():game.pending?.kind==='returnFear'?'ALL EXPEDITIONS':p.colour.toUpperCase())+'  /  ROUND '+roman[game.round]
+  $('#movePlayer').textContent=(game.done?trackFor(game).name.toUpperCase():game.pending?.kind==='returnFear'?'ALL EXPEDITIONS':playerLabel(p).toUpperCase())+'  /  ROUND '+roman[game.round]
   box.replaceChildren(Object.assign(make('h2','',title),{id:'moveTitle',tabIndex:-1}))
   if(subtitle)box.append(make('p','sub',subtitle))
   const bar=make('div','stats')
@@ -641,7 +688,11 @@ function researchBoard(piece){
     const s=stackInfo(game,col),label=locationName(s)+' · '+t.count+' left'
     target(piece(t.count?templeArt(s):'',label,...temple[col],56,'',String(t.count),27),s)
   }
-  piece('','Lost Temple bonuses',672,458,34,game.templeBonuses.length+' tiles remaining.',String(game.templeBonuses.length),35)
+  const left=game.templeBonuses.length
+  const stack=piece(left&&art.researchBack?'researchBack':'','Lost Temple bonuses',672,458,34,
+    left?left+' face-down '+(left===1?'tile':'tiles')+' remaining. Reach the Lost Temple to choose one.':'No bonus tiles remaining.',String(left),34)
+  stack.classList.add('bonusStack')
+  if(left&&game.pending?.op==='templeBonus')stack.onclick=()=>menu()
   for(const [row,areas] of areasByRow.entries())areas.forEach(([x,y,w,h],col)=>{
     const s=spaceInfo(game,row,col)
     if(s.face)decoration(piece(s.face,'',...positions[s.index],34))
@@ -698,7 +749,7 @@ function researchMenu(spot){
     }else{
       const names=[]
       for(const player of game.players)for(const t of ['glass','book']){
-        if(player[t]===spot.row&&player[t+'Col']===spot.col)names.push(player.colour+(t==='glass'?' glass':' notebook')+(spot.row===8?' · '+player.templeScore+' VP':''))
+        if(player[t]===spot.row&&player[t+'Col']===spot.col)names.push(playerLabel(player)+(t==='glass'?' glass':' notebook')+(spot.row===8?' · '+player.templeScore+' VP':''))
       }
       if(names.length)box.append(make('p','sub',names.join(' / ')))
       if(spot.glass==='rescue'){
@@ -771,7 +822,7 @@ function marketCard(id){
   const note=d.type==='item'?'Goes to the bottom of your deck.':'Goes into play. You may use it now without spending a tablet.'
   inspect(id,d.name,price(d)+' · '+d.points+' VP · '+note)
   if(opt)detailAction(opt)
-  else $('#look').append(make('p','sub',game.done?'Game complete':game.pending?'Resolve the pending choice first.':game.main?'Main action already used.':p.colour+' needs '+price(d,d.cost-p[d.currency])+' more.'))
+  else $('#look').append(make('p','sub',game.done?'Game complete':game.pending?'Resolve the pending choice first.':game.main?'Main action already used.':playerLabel(p)+' needs '+price(d,d.cost-p[d.currency])+' more.'))
 }
 function showExile(){
   panel('Exile','Exiled Fear returns to its supply.')
@@ -780,16 +831,16 @@ function showExile(){
     if(catalogue[id])showPiece(id,labels[id])
     else{
       const [seat,n]=id.split('-')
-      const colour=game.players[Number(seat.slice(1))-1]?.colour
-      if(colour)showPiece(colour.toLowerCase()+n,colour+' starter card')
+      const owner=game.players[Number(seat.slice(1))-1]
+      if(owner)showPiece(owner.colour.toLowerCase()+n,playerLabel(owner)+' starter card')
     }
   }
 }
 function option(a,back){
   const b=button(nice(a.label),()=>dispatch(a.id,back),'option')
-  if(a.image&&art[a.image]&&game.pending?.op!=='first'&&game.pending?.op!=='fromStack'){
+  if(a.image&&hasArt(a.image)&&game.pending?.op!=='first'&&game.pending?.op!=='fromStack'){
     const pair=make('div','actionPair')
-    const view=tile(a.image,labels[a.image]||'Inspect',a.label)
+    const view=tile(a.image,a.id==='slot:pair'?'Coin and compass':labels[a.image]||'Inspect',a.label)
     view.classList.add('inspectSmall')
     pair.append(view,b)
     box.append(pair)
@@ -954,7 +1005,7 @@ function confirmPass(){
   const risks=guardianReturns(game)
   for(const [i,n] of risks.entries())if(n&&(last||i===game.active)){
     const p=game.players[i]
-    box.append(make('p','flag',p.colour+' · '+(p.mask?'War Mask protects against guardian Fear.':n+' Fear on return if the guardians remain.')))
+    box.append(make('p','flag',playerLabel(p)+' · '+(p.mask?'War Mask protects against guardian Fear.':n+' Fear on return if the guardians remain.')))
   }
   box.append(button('Confirm pass',()=>dispatch('pass'),'gold wide'))
   if(actions(game).some(a=>a.free))box.append(button('Free actions',()=>menu('free'),'wide'))

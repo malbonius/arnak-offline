@@ -1,5 +1,5 @@
-const prefix='arnak:'+self.registration.scope+':', cache=prefix+'1.0.1'
-self.oninstall=e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(['./','index.html','main.mjs','saves.mjs','results.mjs','engine/scoring.mjs','style.css','layout.mjs','artwork.mjs','snake-art.mjs','engine/temples.mjs','engine/travel.mjs','sizes.mjs','engine/field.mjs','engine/market.mjs','engine/effects.mjs','engine/catalogue.mjs','engine/research.mjs','engine/setup.mjs','engine/cards.mjs','engine/deal.mjs','manifest.webmanifest','icon192.png','icon512.png'].map(path=>new Request(path,{cache:'reload'})))))
+const prefix='arnak:'+self.registration.scope+':', cache=prefix+'1.0.2'
+self.oninstall=e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(['./','index.html','main.mjs','pinch.mjs','saves.mjs','results.mjs','engine/scoring.mjs','style.css','layout.mjs','artwork.mjs','snake-art.mjs','engine/temples.mjs','engine/travel.mjs','sizes.mjs','engine/field.mjs','engine/market.mjs','engine/effects.mjs','engine/catalogue.mjs','engine/research.mjs','engine/setup.mjs','engine/cards.mjs','engine/deal.mjs','manifest.webmanifest','icon192.png','icon512.png'].map(path=>new Request(path,{cache:'reload'})))))
 self.onactivate=e=>e.waitUntil((async()=>{
  for(const key of await caches.keys()) if(key.startsWith(prefix)&&key!==cache) await caches.delete(key)
  await clients.claim()

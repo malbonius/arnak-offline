@@ -200,3 +200,19 @@ test('A collected idol can be inspected before the tile reveal and after a reloa
  assert.equal(result.players[0].idols,1)
  assert.deepEqual(result,step(game,'skip'))
 })
+
+test('The combined idol action uses the player mat and awards both resources for every colour',()=>{
+ const g=start(4,42)
+ for(let i=0;i<4;i++){
+   g.active=i
+   const player=g.players[i]
+   player.idols=1
+   const action=actions(g).find(a=>a.id==='slot:pair')
+   assert.equal(action.image,'pair-'+player.colour)
+   const result=step(g,action.id).players[i]
+   assert.equal(result.coin,player.coin+1)
+   assert.equal(result.compass,player.compass+1)
+   assert.equal(result.idols,0)
+   assert.deepEqual(result.slots,['pair'])
+ }
+})

@@ -1,3 +1,4 @@
+import {playerLabel} from './engine/setup.mjs'
 import {trackFor} from './engine/temples.mjs'
 import {categories,finalResults} from './engine/scoring.mjs'
 import {arrivals} from './engine/research.mjs'
@@ -6,15 +7,15 @@ import {art} from './artwork.mjs'
 const node=(tag,text='',cls='')=>Object.assign(document.createElement(tag),{textContent:text,className:cls})
 const vp=n=>String(n).replace('-','−')
 const zoneName={hand:'Hand',play:'In play',deck:'Deck'}
-const joined=rows=>new Intl.ListFormat('en-GB').format(rows.map(r=>r.colour))
+const joined=rows=>new Intl.ListFormat('en-GB').format(rows.map(playerLabel))
 export function headline({winners}){
  return joined(winners)+(winners.length>1?' share the win':' wins')+' · '+vp(winners[0].total)+' VP'
 }
 function reasonText({contenders,ranked,reason,winners}){
  const best=ranked[0]
  if(reason==='points')return 'Winning margin · '+(best.total-ranked[1].total)+' VP'
- if(reason==='arrival')return 'Tied on points. '+best.colour+' reached the Lost Temple first among the tied expeditions.'
- const scores=contenders.map(s=>s.colour+' '+s.research).join(' · ')
+ if(reason==='arrival')return 'Tied on points. '+playerLabel(best)+' reached the Lost Temple first among the tied expeditions.'
+ const scores=contenders.map(s=>playerLabel(s)+' '+s.research).join(' · ')
  return 'Tied on points. Glass and notebook scores decide the tie. '+scores+'.'+(winners.length>1?' The leaders remain tied.':'')
 }
 function comparison(ranked,hues){
@@ -23,7 +24,8 @@ function comparison(ranked,hues){
  const head=table.createTHead().insertRow()
  head.append(node('th','Place'))
  for(const s of ranked){
-   const th=node('th',s.colour)
+   const th=node('th',s.name||s.colour)
+   th.title=playerLabel(s)
    th.scope='col'
    th.prepend(node('span',String(s.rank)))
    th.style.setProperty('--seat',hues[s.colour])
@@ -46,7 +48,7 @@ function comparison(ranked,hues){
 }
 function breakdown(g,s,hues,inspect){
  const p=g.players[s.seat-1],details=node('details','','scoreDetail')
- const title=node('summary',s.colour+' · '+vp(s.total)+' VP')
+ const title=node('summary',playerLabel(s)+' · '+vp(s.total)+' VP')
  title.style.setProperty('--seat',hues[s.colour])
  details.append(title)
  function part(label,formula,value){

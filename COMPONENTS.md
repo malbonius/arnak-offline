@@ -28,7 +28,7 @@ Checked against the supplied English rulebook, pp. 2, 4–7 and 19, and the base
 | 3 | 3 random | 9 | 3 | 6 | 13 |
 | 4 | 0 | 11 | 4 | 3 | 11 |
 
-All 12 discovery positions receive a visible idol. Each level II position also receives one hidden idol. Research row one has no bonus. The two spaces marked 3+ and two marked 4 follow the printed track. The Lost Temple counter represents a face-down stack because a separate bonus back was not supplied.
+All 12 discovery positions receive a visible idol. Each level II position also receives one hidden idol. Research row one has no bonus. The two spaces marked 3+ and two marked 4 follow the printed track. On both sides, the Lost Temple stack uses the separately supplied researchTokenBack.webp (242 × 242). The count remains visible, and the faces can be examined when choosing the bonus on arrival. The back is shared by all tiles and adds no tiles to the inventory.
 
 ## Snake Temple
 
