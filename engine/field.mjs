@@ -221,7 +221,7 @@ export function target(g,type,i,slot=0){
    const route=trackFor(g).travel[i]
    cost=[...Array(s.tile?0:s.level*3).fill('compass'),route].join(' ')
    label=(s.tile?'Dig':'Discover')+' · '+roman[s.level]+' · Site '+(i+1)
-   note=s.tile?describe(sites[s.tile]):idolNames[Number(s.face.slice(-1))]+' idol'+(s.level===2?' + hidden idol':'')
+   note=s.tile?describe(sites[s.tile]):!s.face?'Resolve the idol before revealing the site':idolNames[Number(s.face.slice(-1))]+' idol'+(s.level===2?' + hidden idol':'')
    image=s.tile||s.face
    if(s.worker!==null)reason='Occupied by '+g.players[s.worker].colour
  }
