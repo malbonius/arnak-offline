@@ -4,18 +4,28 @@
 
 One person can set up either temple, play every seat, finish five rounds and verify the result without a connection or a manual rules workaround. Rival mode and expansions are separate future decisions. Base rules contain no dice. Strategy testing starts with reproducible deals, then adds checkpoints for comparing alternative moves.
 
-| Target | Work | Acceptance check |
-| --- | --- | --- |
-| 0.1 | Opening deal | Repeat the same hands for 2, 3 and 4 seats. |
-| 0.2 | Installable shell and art import | Install from HTTPS under a GitHub Pages project path. Import once, close, launch offline and inspect hands. Test an engine update with the same art. |
-| 0.3 | Bird Temple setup | Check blocking tiles, starting resources by seat, idols, research bonuses, assistants, temple stacks, decks and moon staff against pp. 4–7 for every player count. |
-| 0.4 | First playable turns | Pay travel, dig, discover both site levels, resolve idols, reveal and overcome guardians, use favours. Cancel before a reveal without spending anything. |
-| 0.5 | Deck building | Buy items and artefacts, handle first use and later costs, refill the row, play for travel or effects, exile and resolve nested choices. Verify the destination of every card. |
-| 0.6 | Research | Enforce paths and notebook limits, resolve bonuses, recruit and upgrade assistants, spend idols and buy temple tiles. Verify contested rewards. |
-| 0.7 | Full Bird Temple game | Pass, resolve Fear, return workers, recycle cards, refresh assistants, shift the market and rotate the starting player. End after round five. Audit each scoring category and tie-break. |
-| 0.8 | Component audit and Snake Temple | Test every distinct effect and interaction. Verify the reverse board’s setup, costs and research rules independently. |
-| 0.9 | Strategy tools and recovery | Branch a saved position, replay a log, compare score breakdowns and restore a mid-choice save after an update. |
-| 1.0 | Base release | Finish all six board and seat combinations offline. Verify fresh install, upgrade, touch controls and save recovery across phone, tablet and desktop. No placeholder effects. |
+| Target | Progress | Work | Acceptance check |
+| --- | --- | --- | --- |
+| 0.1 | Internal prototype | Opening deal | Repeat the same hands for 2, 3 and 4 seats. |
+| 0.2 | Delivered | Installable shell and art import | Install from HTTPS under a GitHub Pages project path. Import once, close, launch offline and inspect hands. Test an engine update with the same art. |
+| 0.3 | Delivered | Bird Temple setup | Check blocking tiles, starting resources by seat, idols, research bonuses, assistants, temple stacks, decks and moon staff against pp. 4–7 for every player count. |
+| 0.4 | Delivered | First playable turns | Pay travel, dig, discover both site levels, resolve idols, reveal and overcome guardians, use boons. Cancel before a reveal without spending anything. |
+| 0.5 | Partly implemented | Deck building | Buy items and artefacts, handle first use and later costs, refill the row, play for travel or effects, exile and resolve nested choices. Verify the destination of every card. |
+| 0.6 | Partly implemented | Research | Enforce paths and notebook limits, resolve bonuses, recruit and upgrade assistants, spend idols and buy temple tiles. Verify contested rewards. |
+| 0.7 | Partly implemented | Full Bird Temple game | Pass, resolve Fear, return workers, recycle cards, refresh assistants, shift the market and rotate the starting player. End after round five. Audit each scoring category and tie-break. |
+| 0.8 | Planned | Component audit and Snake Temple | Test every distinct effect and interaction. Verify the reverse board’s setup, costs and research rules independently. |
+| 0.9 | Planned | Strategy tools and recovery | Branch a saved position, replay a log, compare score breakdowns and restore a mid-choice save after an update. |
+| 1.0 | Planned | Base release | Finish all six board and seat combinations offline. Verify fresh install, upgrade, touch controls and save recovery across phone, tablet and desktop. No placeholder effects. |
+
+## Current position · 0.4.0
+
+The first playable turns cover the island, all 16 sites, 15 guardians, one-use boons and cancel-before-payment. The v2 artwork stays installed. Future packages contain only changed and new files over the named baseline.
+
+Some dependent work arrived early so that discoveries at both levels and repeat visits can be played through normally.
+
+- **0.5** includes a working free-item reward, item travel and an end-of-turn refill. Ordinary purchases and card effects are next.
+- **0.6** includes idol slots. Assistant refresh has no target until recruitment is available.
+- **0.7** includes passing, a five-round cycle, Fear and end-of-round market changes. The complete rules integration, scoring and tie-break remain outstanding.
 
 ## Artwork and interaction
 
