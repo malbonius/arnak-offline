@@ -1,3 +1,4 @@
+import {validate} from '../saves.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {start,step,actions,targets,payments} from '../engine/field.mjs'
@@ -5,6 +6,7 @@ import {finalResults} from '../engine/scoring.mjs'
 import {researchPoints} from '../engine/research.mjs'
 import {catalogue} from '../engine/catalogue.mjs'
 function verify(g){
+ validate({n:g.players.length,s:g.seed,i:g.active,order:g.players.map(p=>p.colour),view:"Board",game:g})
  const owners=g.players.flatMap(p=>p.hand.concat(p.play,p.deck))
  const all=[...g.items,...g.artefacts,...g.market,...g.exile,...owners.map(c=>c.id),...(g.pending?.drawn||[]).map(c=>c.id)]
  const ids=all.filter(x=>catalogue[x])
