@@ -6,8 +6,8 @@ import {catalogue,freeItem} from '../engine/catalogue.mjs'
 import {offers,refill} from '../engine/market.mjs'
 import {migrate} from '../engine/effects.mjs'
 const defs=Object.values(catalogue)
-function fixture(){
- const g=start(2,42)
+function fixture(board='bird'){
+ const g=start(2,42,undefined,board)
  Object.assign(active(g),{coin:9,compass:9,tablet:9,arrowhead:9,jewel:9})
  return g
 }
@@ -32,10 +32,11 @@ function resolve(g){
  assert.deepEqual(g.effects,[])
  return g
 }
-test('Every market face has a cost, a travel value, an effect and a purchase route',()=>{
+for(const board of ['bird','snake']){
+test(board+' · Every market face has a cost, a travel value, an effect and a purchase route',()=>{
  assert.deepEqual(Object.keys(catalogue).sort(),[...Object.keys(cards.item),...Object.keys(cards.artefact)].sort())
  for(const d of defs){
-   const g=fixture(),index=d.type==='item'?1:0
+   const g=fixture(board),index=d.type==='item'?1:0
    g.market[index]=d.id
    assert.equal(d.name,cards[d.type][d.id])
    assert.ok(d.cost>0&&d.points>0)
@@ -56,9 +57,9 @@ test('Every market face has a cost, a travel value, an effect and a purchase rou
    assert.equal(end.market.length,6)
  }
 })
-test('Every printed hand effect resolves after a JSON round trip',()=>{
+test(board+' · Every printed hand effect resolves after a JSON round trip',()=>{
  for(const d of defs){
-   const g=fixture(),p=active(g)
+   const g=fixture(board),p=active(g)
    p.deck.push(...p.hand.splice(0,2))
    p.slots=['pair'];p.glass=1
    p.assistants=[{id:'assistant2',gold:false,used:true}]
@@ -72,6 +73,7 @@ test('Every printed hand effect resolves after a JSON round trip',()=>{
    resolve(h)
  }
 })
+}
 test('No purchase or paid replay without currency, no second main action, travel has no tablet fee',()=>{
  const g=start(2,42)
  const id=add(g,'Guardian’s Ocarina')

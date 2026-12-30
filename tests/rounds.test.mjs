@@ -12,15 +12,20 @@ function verify(g){
  assert.equal(new Set(ids).size,75)
  assert.equal(g.fear+owners.concat(g.pending?.drawn||[]).filter(c=>c.type==='fear').length,19)
  assert.equal(g.guardians.length+g.players.flatMap(p=>p.won).length+[...g.camps,...g.sites].filter(s=>s.guardian).length,15)
- assert.equal(g.assistants.flat().length+g.players.flatMap(p=>p.assistants).length,12)
+ const people=[...g.rescue,...g.assistants.flat(),...g.players.flatMap(p=>p.assistants.map(a=>a.id))]
+ assert.equal(people.length,12)
+ assert.equal(new Set(people).size,12)
+ assert.ok(g.players.every(p=>p.book<=p.glass&&p.book<=7&&p.idols>=0))
+ assert.equal(g.sites.reduce((n,s)=>n+(s.face?s.level:0),0)+g.players.reduce((n,p)=>n+p.idols+p.slots.filter(Boolean).length+(p.sacrificed||0),0),16)
+ assert.equal(g.players.flatMap(p=>p.templeTiles).length+g.temple.reduce((n,t)=>n+t.count,0),6*g.players.length)
  for(const [i,p] of g.players.entries()){
    assert.equal(p.archaeologists+g.camps.flatMap(c=>c.workers).filter(w=>w===i).length+g.sites.filter(t=>t.worker===i).length,2)
    assert.ok(['coin','compass','jewel','tablet','arrowhead'].every(k=>p[k]>=0))
  }
 }
-for(const n of [2,3,4])test('Market and field actions over five rounds · '+n+' players',()=>{
+for(const board of ['bird','snake'])for(const n of [2,3,4])test(board+' · Market and field actions over five rounds · '+n+' players',()=>{
  for(let seed=0;seed<12;seed++){
-   let x=seed+1234,g=start(n,seed)
+   let x=seed+1234,g=start(n,seed,undefined,board)
    const next=()=>((x=Math.imul(x,1664525)+1013904223>>>0)/4294967296)
    const pick=list=>list[Math.floor(next()*list.length)]
    for(let i=0;i<400&&!g.done;i++){

@@ -252,7 +252,7 @@ test('A v0.5 save with an unresolved compound reward can resume without double p
    const original=JSON.stringify(g)
    const h=migrate(JSON.parse(original))
    const next=immediate?h:choose(h,/Skip/)
-   assert.equal(next.version,7)
+   assert.equal(next.version,8)
    assert.equal(active(next).compass,3)
    assert.equal(next.supply.compass,g.supply.compass-3)
    assert.equal(next.pending,null)
