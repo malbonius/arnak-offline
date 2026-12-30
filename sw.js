@@ -1,0 +1,7 @@
+const prefix='arnak:'+self.registration.scope+':', cache=prefix+'0.2.0'
+self.oninstall=e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(['./','index.html','main.mjs','engine/deal.mjs','manifest.webmanifest','icon192.png','icon512.png'])))
+self.onactivate=e=>e.waitUntil((async()=>{
+ for(const key of await caches.keys()) if(key.startsWith(prefix)&&key!==cache) await caches.delete(key)
+ await clients.claim()
+})())
+self.onfetch=e=>{if(e.request.method==='GET')e.respondWith(caches.open(cache).then(c=>c.match(e.request,{ignoreSearch:true})).then(r=>r||fetch(e.request)))}
