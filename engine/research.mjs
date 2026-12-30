@@ -1,22 +1,5 @@
-// Bird Temple. Normal research and card effects share the same routes.
-// Each entry gives the incoming bridge cost for a space, from left to right.
-const bridges=[
- ['compass arrowhead','jewel'],
- ['jewel','tablet arrowhead'],
- ['tablet tablet arrowhead'],
- ['coin tablet arrowhead','tablet jewel','arrowhead arrowhead'],
- ['coin jewel'],
- ['compass jewel','tablet tablet arrowhead'],
- ['coin tablet arrowhead','tablet jewel'],
- ['coin compass jewel']
-]
-const offsets=[-1,0,2,3,6,7,9,-1]
-const rows={
- glass:['coin','compass','compass','compass','compass','draw','compass','templeBonus'],
- book:['recruit','recruit','promote','promote','compass compass compass','freeArtefact','club']
-}
+import {trackFor} from './temples.mjs'
 const bonus=['exile','compass','draw','upgrade','coin','tablet']
-const stacks=['coin tablet tablet jewel compass arrowhead','coin tablet tablet jewel','jewel compass arrowhead','coin tablet tablet','jewel','compass arrowhead']
 function discounted(cost,op){
  const remove=op==='blade'?['arrowhead','tablet tablet']:op==='idolResearch'?['jewel']:['']
  if(op==='journal')return [[]]
@@ -27,8 +10,8 @@ function discounted(cost,op){
  }))].map(s=>s?s.split(' '):[]).filter((a,i,options)=>!options.some(b=>b.length<a.length&&b.every(k=>a.filter(x=>x===k).length>=b.filter(x=>x===k).length)))
 }
 export const arrivals=[23,21,20,19]
-const scores={glass:[0,1,2,4,6,9,12,16],book:[0,0,1,2,4,6,8,12]}
 export function researchBreakdown(p){
+ const {scores}=trackFor(p)
  return {
    glass:p.templeScore||scores.glass[p.glass],
    book:scores.book[p.book],
@@ -37,6 +20,7 @@ export function researchBreakdown(p){
 }
 export const researchPoints=p=>Object.values(researchBreakdown(p)).reduce((a,b)=>a+b,0)
 export const rewardName=op=>({
+ rescue:'Rescue an exhausted silver assistant',fear:'Take 1 Fear',refresh:'Refresh an assistant',jewel:'1 jewel','coin coin':'2 coins',
  coin:'1 coin',compass:'1 compass',tablet:'1 tablet','compass compass compass':'3 compasses',
  draw:'Draw a card',exile:'Exile a card',upgrade:'Upgrade a resource',recruit:'Recruit a silver assistant',
  promote:'Upgrade and refresh an assistant',templeBonus:'Choose a face-down bonus',
@@ -44,28 +28,32 @@ export const rewardName=op=>({
 })[op]||op
 export const bonusEffect=face=>bonus[Number(face.slice(-1))]
 export function spaceInfo(g,row,col){
- const index=offsets[row-1]+col
- const face=row>1&&row<8?g.research[index]?.face:null
+ const {rows,bridges,scores,indices}=trackFor(g)
+ const shared=g.board==='snake'&&row===7
+ const pool=indices[row-1].filter(i=>g.research[i])
+ const index=indices[row-1][col]
+ const face=shared?null:g.research[index]?.face
  const points=arrivals[g.players.filter(x=>x.templeScore).length]
- return {row,col,index,face,bonus:face?bonusEffect(face):null,cost:bridges[row-1][col],
+ return {row,col,index,face,choices:shared?pool:[],bonus:face?bonusEffect(face):null,cost:bridges[row-1][col],
    glass:rows.glass[row-1],book:rows.book[row-1],glassVP:row===8?points:scores.glass[row],bookVP:scores.book[row]}
 }
 export function stackInfo(g,col){
- return {col,stack:true,cost:stacks[col],...g.temple[col]}
+ return {col,stack:true,cost:trackFor(g).stacks[col],...g.temple[col]}
 }
 // Include unaffordable routes for previews. Only the engine can authorise payment.
 export function researchRoutes(g,op='standard'){
  const p=g.players[g.active],routes=[]
+ const {bridges,stacks,links}=trackFor(g)
  for(const token of ['glass','book']){
    if(token==='book'?(p.book>=p.glass||p.book>=7):op==='journal')continue
    const level=p[token],column=p[token+'Col']||0
    const destinations=level===8?stacks:bridges[level]
    destinations.forEach((cost,col)=>{
-     if(level===1&&column===1&&col===0||level===6&&column===0&&col===1)return
+     if(links[level+1]&&!links[level+1][column].includes(col))return
      const info=level===8?stackInfo(g,col):spaceInfo(g,level+1,col)
      if(info.stack&&!info.count)return
      for(const due of discounted(cost,op)){
-       const missing=due.filter((key,i)=>due.slice(0,i).filter(k=>k===key).length>=p[key])
+       const missing=due.filter((key,i)=>due.slice(0,i).filter(k=>k===key).length>=p[key==='idol'?'idols':key])
        const id='research:'+(info.stack?'temple':token+':'+info.row)+':'+col
        routes.push({...info,token,due,missing,id})
      }
@@ -79,9 +67,12 @@ export function researchChoices(g,op,api,option,enqueue){
    if(r.missing.length)continue
    const target=r.stack?r.points+' points · stack '+(r.col+1):(r.token==='glass'?'Glass':'Notebook')+' · row '+r.row+' · space '+(r.col+1)
    const payment=r.due.length?api.describe(r.due.join(' ')):'free'
-   const rewards=r.stack?'':' → '+rewardName(r[r.token])+(r.bonus?' + '+rewardName(r.bonus):'')
+   const rewards=r.stack?'':' → '+rewardName(r[r.token])+(r.bonus?' + '+rewardName(r.bonus):r.choices.length?' + choose a bonus':'')
    option(target+' · '+payment+rewards,()=>{
-     r.due.forEach(k=>api.change(g,k,-1))
+     for(const k of r.due){
+       if(k==='idol'){p.idols--;p.sacrificed=(p.sacrificed||0)+1}
+       else api.change(g,k,-1)
+     }
      if(r.stack){
        g.temple[r.col].count--
        p.templeTiles.push(r.points)
@@ -94,7 +85,8 @@ export function researchChoices(g,op,api,option,enqueue){
        api.log(g,'Discovered the Lost Temple · '+p.templeScore+' points')
      }
      const effect=r[r.token]
-     if(!r.face)enqueue(effect)
+     if(r.choices.length)enqueue({op:'tales',row:effect,indices:r.choices})
+     else if(!r.face)enqueue(effect)
      else{
        g.research[r.index]=null
        enqueue({op:'order',row:effect,bonus:r.bonus,image:r.face})

@@ -1,3 +1,4 @@
+import {tracks} from './temples.mjs'
 import {deal} from './deal.mjs'
 import {cards} from './cards.mjs'
 
@@ -7,7 +8,7 @@ export const bonusNames=['Exile','Compass','Draw','Upgrade a resource','Coin','T
 export const starting=[[2,0],[1,1],[2,1],[1,2]]
 export const campNames=['Two coins','Two compasses','Two tablets','Arrowhead','Discard for a jewel']
 // From the foot of the Bird track upwards, left to right. Row one has no bonus.
-export const thresholds=[2,2,4,2,2,2,4,2,2,3,3]
+export const thresholds=tracks.bird.bonuses.flat()
 export const distribution={idols:[3,3,3,3,2,2],bonuses:[3,3,3,3,3,3]}
 const range=n=>Array.from({length:n},(_,i)=>i)
 function shuffled(values,seed,stream){
@@ -27,7 +28,8 @@ function bag(counts,types,total,prefix){
     counts.reduce((a,b)=>a+b,0)!==total)throw RangeError('Check '+prefix+' counts')
   return counts.flatMap((n,i)=>Array(n).fill(prefix+i))
 }
-export function setup(n,seed,order=colours.slice(0,n),counts=distribution){
+export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board='bird'){
+  if(!Object.hasOwn(tracks,board))throw RangeError('Invalid temple')
   const players=deal(n,seed)
   if(order.length!==n||new Set(order).size!==n||order.some(c=>!colours.includes(c)))throw RangeError('Invalid colours')
   const supply={coin:27,compass:27,tablet:16,arrowhead:12,jewel:9}
@@ -35,24 +37,26 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution){
     const [coin,compass]=starting[i]
     supply.coin-=coin
     supply.compass-=compass
-    Object.assign(p,{colour:order[i],coin,compass,archaeologists:2,glass:0,book:0})
+    Object.assign(p,{board,colour:order[i],coin,compass,archaeologists:2,glass:0,book:0})
   })
   const mix=(arr,id)=>shuffled(arr,seed,id)
   const stack=(n,key,id)=>mix(range(n).map(i=>key+i),id)
   const items=mix(Object.keys(cards.item),10),artefacts=mix(Object.keys(cards.artefact),11)
   const assistants=stack(12,'assistant',12)
+  const rescue=board==='snake'?assistants.splice(0,n):[]
+  const perStack=board==='snake'?3:4
   const blocked=mix(range(5),13).slice(0,[5,3,0][n-2])
   const idols=mix(bag(counts.idols,6,16,'idol'),14)
   const bonuses=mix(bag(counts.bonuses,6,18,'bonus'),15)
   const templeBonuses=bonuses.splice(0,n)
   return {
-    version:1,seed,players,round:1,active:0,supply,
+    version:1,board,rescue,seed,players,round:1,active:0,supply,
     market:[...artefacts.splice(0,1),...items.splice(0,5)],staff:1,items,artefacts,fear:19-2*n,
-    assistants:range(3).map(()=>assistants.splice(0,4)),
+    assistants:[assistants.splice(0,perStack),assistants.splice(0,perStack),assistants],
     camps:campNames.map((name,i)=>({name,blocked:blocked.includes(i)})),
     sites:range(12).map(i=>({level:i<8?1:2,face:idols.shift(),hidden:i<8?[]:[idols.shift()]})),
     siteDecks:[stack(10,'site1-',16),stack(6,'site2-',17)],guardians:stack(15,'guardian',18),
     temple:[11,6,6,2,2,2].map(points=>({points,count:n})),templeBonuses,
-    research:thresholds.map(min=>n>=min?{face:bonuses.shift()}:null)
+    research:tracks[board].bonuses.flat().map(min=>n>=min?{face:bonuses.shift()}:null)
   }
 }

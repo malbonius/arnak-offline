@@ -1,3 +1,4 @@
+import {discountedRoutes} from './travel.mjs'
 import {catalogue,freeItem} from './catalogue.mjs'
 import {acquire,offers} from './market.mjs'
 import {researchChoices,assistantPower,assistantText,bonusEffect,rewardName} from './research.mjs'
@@ -18,6 +19,7 @@ const titles={
  sundial:'Choose a reward',obsidian:'Draw from the bottom',crystal:'Draw from the top',keepOne:'Choose one to keep',
  putBack:'Return one to the top?',salvage:'Recover an exiled item',stone:'Reveal a level I tile',skull:'Reveal a level II tile',
  journal:'Move the notebook for free',blade:'Research with a discount',idolResearch:'Research with a discount',
+ rescue:'Rescue one assistant',tales:'Choose a research bonus',
  order:'Choose the reward order',recruit:'Recruit a silver assistant',promote:'Upgrade an assistant',templeBonus:'Choose a temple bonus',
  refresh:'Refresh an assistant',horn:'Exchange an assistant',coconut:'Copy a silver effect',wine:'Copy a gold effect',
  hook:'Discard to draw and exile',rope:'Discard to draw twice',parrot:'Discard for a jewel',drum:'Discard to refresh two assistants',
@@ -35,8 +37,11 @@ export function migrate(g){
    g.supply.compass-=3
  }
  if(g.version<6)g.effects=g.effects.flatMap(q=>q.op==='compass compass compass'?Array.from({length:3},()=>({op:'compass'})):q)
- g.version=7
+ g.version=8
+ g.board??='bird'
+ g.rescue??=[]
  for(const p of g.players){
+   p.board=g.board
    p.assistants??=[]
    p.templeTiles??=[]
    p.travelPool??=[]
@@ -133,7 +138,7 @@ function guarded(g){
 function workers(g){
  const out=[]
  g.camps.forEach((c,i)=>c.workers.forEach((worker,j)=>{
-   if(worker===g.active)out.push({label:c.name+' · '+(j+1),remove:()=>{c.workers[j]=null}})
+   if(worker===g.active)out.push({camp:i,label:c.name+' · '+(j+1),remove:()=>{c.workers[j]=null}})
  }))
  g.sites.forEach((s,i)=>{
    if(s.worker===g.active)out.push({label:'Site '+(i+1),remove:()=>{s.worker=null}})
@@ -153,16 +158,15 @@ function discountedTravel(g,api,op,option){
  const [icons,discount]=trips[op]
  for(const t of api.targets({...g,main:false,pending:null})){
    if(t.reason||!['camp','site'].includes(t.type))continue
-   const due=t.cost.split(' ')
-   for(let j=0;j<discount;j++)if(due.includes('compass'))due.splice(due.indexOf('compass'),1)
-   for(const icon of icons.split(' ')){
-     const i=due.findIndex(k=>['boot','car','ship'].includes(k)&&(k==='boot'||icon==='plane'||icon===k))
-     if(i>=0)due.splice(i,1)
-   }
-   const cost=due.join(' '),reduced={...t,cost}
-   for(const pay of api.payments(g,reduced)){
-     const label=[t.label,api.describe(pay.fixed.join(' ')),pay.ids.length?pay.label:''].filter(Boolean).join(' · ')
-     option(label,()=>api.commit(g,reduced,pay),t.image)
+   const offered=new Set()
+   for(const cost of discountedRoutes(t.cost,icons,discount)){
+     const reduced={...t,cost}
+     for(const pay of api.payments(g,reduced)){
+       const label=[t.label,api.describe(pay.fixed.join(' ')),pay.ids.length?pay.label:''].filter(Boolean).join(' · ')
+       if(offered.has(label))continue
+       offered.add(label)
+       option(label,()=>api.commit(g,reduced,pay),t.image)
+     }
    }
  }
 }
@@ -288,9 +292,11 @@ export function effectChoices(g,api,add){
          })
        })
      }
-     if((op==='staff'&&level<=1||op==='sandals'&&!level)&&!occupied){
+     if((op==='staff'&&level<=1||op==='sandals'&&!level)&&(!level||!occupied)){
+       // Relocation needs an open space at a different site. A second camp space can be open.
+       const positions=level?[0]:[0,1].filter(j=>g.camps[camp].workers[j]===null&&!(j&&g.camps[camp].blocked))
        for(const w of workers(g)){
-         const positions=level?[0]:g.camps[camp].blocked?[0]:[0,1]
+         if(!level&&camp===w.camp)continue
          for(const j of positions)option(w.label+' → '+label+(level?'':j?' · double boot':' · single boot'),()=>{
            w.remove()
            if(level)g.sites[loc.i].worker=g.active
@@ -312,6 +318,23 @@ export function effectChoices(g,api,add){
    required=op==='starSecond'
  }else if(['journal','blade','idolResearch'].includes(op)){
    researchChoices(g,op,api,option,more)
+ }else if(op==='rescue'){
+   g.rescue.forEach((id,i)=>option('Rescue · '+assistantText(id,false)+' · Gold · '+assistantText(id,true),()=>{
+     g.rescue.splice(i,1)
+     p.assistants.push({id,gold:false,used:true})
+   },id))
+   required=true
+ }else if(op==='tales'){
+   for(const i of q.indices){
+     const face=g.research[i]?.face
+     if(!face)continue
+     const bonus=bonusEffect(face)
+     option('Take · '+rewardName(bonus),()=>{
+       g.research[i]=null
+       more({op:'order',row:q.row,bonus,image:face})
+     },face)
+   }
+   required=true
  }else if(op==='order'){
    option('Bonus first · '+rewardName(q.bonus)+' then '+rewardName(q.row),()=>more(q.bonus,q.row),q.image)
    option('Row first · '+rewardName(q.row)+' then '+rewardName(q.bonus),()=>more(q.row,q.bonus),q.image)
@@ -345,12 +368,8 @@ export function effectChoices(g,api,add){
    required=op==='promote'
  }else if(op==='bootTrade'){
    for(const pay of api.payments(g,{cost:'boot'})){
-     const c=p.hand.find(c=>c.id===pay.ids[0])
-     const icons=c?api.travel(c).split(' '):[]
-     const spare=icons.length===2?[...new Set(icons)]:[null]
-     for(const icon of spare)option(pay.label+' → arrowhead'+(icon?' · retain '+icon:''),()=>{
+     option(pay.label+' → arrowhead',()=>{
        api.pay(g,pay)
-       if(icon)p.travelPool.push(icon)
        api.change(g,'arrowhead')
      })
    }

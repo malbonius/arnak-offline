@@ -1,3 +1,5 @@
+import {travelOptions,transport} from './travel.mjs'
+import {trackFor} from './temples.mjs'
 import {catalogue} from './catalogue.mjs'
 import {refill,shiftStaff} from './market.mjs'
 import {cardActions,effectChoices,runEffects,migrate} from './effects.mjs'
@@ -43,9 +45,9 @@ export function describe(text){
    return ({fear:'Fear',discard:'discard a card',draw:'optional draw'})[w]||w
  }).join(' + ')
 }
-export function start(n,seed,order){
- const g=setup(n,seed,order)
- Object.assign(g,{version:7,main:false,passed:[],first:0,pending:null,exile:[],serial:0,log:[],done:false})
+export function start(n,seed,order,board='bird'){
+ const g=setup(n,seed,order,undefined,board)
+ Object.assign(g,{version:8,main:false,passed:[],first:0,pending:null,exile:[],serial:0,log:[],done:false})
  for(const p of g.players)Object.assign(p,{tablet:0,arrowhead:0,jewel:0,play:[],idols:0,slots:[],won:[],fearTiles:0})
  for(const c of g.camps)c.workers=[null,null]
  for(const s of g.sites)Object.assign(s,{worker:null,tile:null,guardian:null})
@@ -188,7 +190,6 @@ function settleReturns(g,needs){
  g.active=0
  cleanup(g)
 }
-const transport=['boot','car','ship','plane']
 export function target(g,type,i,slot=0){
  const p=active(g),s=g.sites[i],c=g.camps[i]
  let cost,label,reason='',note='',image
@@ -217,8 +218,8 @@ export function target(g,type,i,slot=0){
    if(s.worker!==g.active)reason='Your archaeologist must be here'
  }else{
    check(type==='site'&&s)
-   const route=i%4<2?'car':'ship'
-   cost=[...Array(s.tile?0:s.level*3).fill('compass'),...Array(s.level).fill(route)].join(' ')
+   const route=trackFor(g).travel[i]
+   cost=[...Array(s.tile?0:s.level*3).fill('compass'),route].join(' ')
    label=(s.tile?'Dig':'Discover')+' · '+roman[s.level]+' · Site '+(i+1)
    note=s.tile?describe(sites[s.tile]):idolNames[Number(s.face.slice(-1))]+' idol'+(s.level===2?' + hidden idol':'')
    image=s.tile||s.face
@@ -228,7 +229,7 @@ export function target(g,type,i,slot=0){
  if(g.done||g.main||g.pending)reason='No main action available'
  return {type,i,slot,cost,label,note,reason,image}
 }
-// Enumerate distinct payments. Extra travel icons from a card are lost.
+// Enumerate distinct payments. Spare icons expire on passing or ending the turn.
 export function payments(g,t){
  if(t.reason)return []
  const p=active(g),cost=t.cost.split(' '),route=cost.filter(x=>transport.includes(x))
@@ -243,21 +244,7 @@ export function payments(g,t){
  if(p.flight)for(const source of sources)source.icons.fill('plane')
  const coins=p.coin-fixed.filter(k=>k==='coin').length
  for(let j=0;j<Math.min(route.length,Math.floor(coins/2));j++)sources.push({id:'pilot'+j,label:'Pilot · 2 coins',icons:['plane']})
- const options=[],seen=new Set()
- function search(index,left,used){
-   if(!left){
-     const key=used.map(x=>x.label).sort().join('|')
-     if(!seen.has(key)){seen.add(key);options.push({ids:used.map(x=>x.id),fixed,label:used.map(x=>x.label).join(' + ')||describe(t.cost)})}
-     return
-   }
-   for(let j=index;j<sources.length;j++){
-     const x=sources[j],count=x.icons.filter(k=>k==='plane'||route[0]==='boot'||route[0]===k).length
-     if(!count||count>left&&used.length)continue
-     if(left===1&&used.some(y=>y.icons.filter(k=>k==='plane'||route[0]==='boot'||route[0]===k).length>=route.length))continue
-     search(j+1,Math.max(0,left-count),[...used,x])
-   }
- }
- search(0,route.length,[])
+ const options=travelOptions(sources,route,fixed,describe(t.cost))
  return cost.includes('discard')?p.hand.flatMap(c=>options.map(o=>({...o,discard:c.id,label:'Discard '+cardName(c)}))):options
 }
 function payCost(g,pay){
@@ -270,7 +257,7 @@ function payCost(g,pay){
    else p.play.push(take(p.hand,id))
  }
  p.travelPool=p.travelPool.filter(Boolean)
- // A double icon used by a free action can pay a second cost this turn.
+ if(pay.spare)p.travelPool.push(...pay.spare)
  if(pay.discard)p.play.push(take(p.hand,pay.discard))
 }
 function commit(g,t,pay){
