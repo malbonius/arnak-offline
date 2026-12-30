@@ -181,3 +181,22 @@ test('Five rounds of legal play preserve components for every seat count',()=>{
    assert.ok(g.done)
  }
 })
+
+test('A collected idol can be inspected before the tile reveal and after a reload',()=>{
+ let game=start(2,1)
+ game=step(game,move('camp',1))
+ game=step(game,'play:p1-2')
+ game=step(step(game,'end'),'pass')
+ game=step(game,move('site',6))
+ assert.equal(game.pending.kind,'exile')
+ assert.equal(game.sites[6].face,null)
+ assert.equal(game.sites[6].tile,null)
+ const saved=JSON.parse(JSON.stringify(game))
+ const where=targets(saved).find(t=>t.type==='site'&&t.i===6)
+ assert.match(where.note,/idol/)
+ assert.deepEqual(payments(saved,where),[])
+ const result=step(saved,'skip')
+ assert.ok(result.sites[6].tile&&result.sites[6].guardian)
+ assert.equal(result.players[0].idols,1)
+ assert.deepEqual(result,step(game,'skip'))
+})

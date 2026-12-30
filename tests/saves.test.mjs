@@ -147,5 +147,6 @@ test('Every app module, style and icon is in the relative offline cache',()=>{
    }
  }
  for(const path of cache)assert.ok(existsSync(new URL(path,root)),path)
- assert.match(worker,/1\.0\.0/)
+ const version=read('index.html').match(/ARNAK OFFLINE.*?(\d+\.\d+\.\d+)/)[1]
+ assert.ok(worker.includes("cache=prefix+'"+version+"'"))
 })
