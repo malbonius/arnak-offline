@@ -13,21 +13,20 @@ One person can set up either temple, play every seat, finish five rounds and ver
 | 0.5 | Delivered | Deck building | Buy items and artefacts, handle first use and later costs, refill the row, play for travel or effects, exile and resolve nested choices. Verify the destination of every card. |
 | 0.6 | Delivered | Research | Enforce paths and notebook limits, resolve bonuses, recruit and upgrade assistants, spend idols and buy temple tiles. Verify contested rewards. |
 | 0.7 | Delivered | Full Bird Temple game | Pass, resolve Fear, return workers, recycle cards, refresh assistants, shift the market and rotate the starting player. End after round five. Audit each scoring category and tie-break. |
-| 0.8 | Planned | Component audit and Snake Temple | Test every distinct effect and interaction. Verify the reverse board’s setup, costs and research rules independently. |
+| 0.8 | Delivered | Component audit and Snake Temple | Test every distinct effect and interaction. Verify the reverse board’s setup, costs and research rules independently. |
 | 0.9 | Planned | Strategy tools and recovery | Branch a saved position, replay a log, compare score breakdowns and restore a mid-choice save after an update. |
 | 1.0 | Planned | Base release | Finish all six board and seat combinations offline. Verify fresh install, upgrade, touch controls and save recovery across phone, tablet and desktop. No placeholder effects. |
 
-## Current position · 0.7.0
+## Current position · 0.8.0
 
-The Bird Temple now supports two to four expeditions through final scoring. Each completed game shows ranked scores, any tie-break and an inspectable breakdown. The v0.7.0 update requires v0.6.0 and uses the existing v2 artwork.
+Both temples support two, three and four expeditions from setup through scoring. The v0.8.0 update requires v0.7.0. It reuses the v2 artwork and can import the original reverse board on its own. The inventory covers both sides and records the differences between them.
 
-- **0.8** will audit component interactions, then add the Snake Temple. Check the reverse board’s travel costs, assistant rescue, research paths, rewards and setup against the supplied material. Confirm any unresolved quantities before using them.
 - **0.9** will add strategy tools and recovery, including checkpoints and score comparisons.
 - **1.0** will verify all six board and seat combinations, offline installation and recovery on the target devices.
 
 ## Artwork and interaction
 
-See [the checked inventory](COMPONENTS.md) for v0.3. The v2 pack supersedes the opening pack. Reconcile both board faces, supply and player boards, 40 items, 35 artefacts, starting and Fear cards, 16 sites, 15 guardians, 12 assistants and their upgraded faces, idols, bonuses, temple tiles, markers and resource icons against page 2. Record missing or illegible faces explicitly.
+See [the checked inventory](COMPONENTS.md) for both boards. The v2 pack supersedes the opening pack. Reconcile both board faces, supply and player boards, 40 items, 35 artefacts, starting and Fear cards, 16 sites, 15 guardians, 12 assistants and their upgraded faces, idols, bonuses, temple tiles, markers and resource icons against page 2. Record missing or illegible faces explicitly.
 
 Use a separate Arnak-Artwork-Base-v2.json containing a format version, pack ID and images indexed by stable component ID, with dimensions, MIME type and base64 data. No executable content or rules in the pack. Check size on a phone before committing to JSON for the full set. Validate IDs, dimensions, duplicates and decoding before switching packs. Store decoded blobs in IndexedDB separately from saves. Keep the previous pack if import fails. Import once per browser profile and device. Clearing site data can require another import.
 

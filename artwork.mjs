@@ -1,3 +1,4 @@
+import {snakeScan} from './snake-art.mjs'
 import {sizes} from './sizes.mjs'
 export const art={}
 export async function decode(pack,bitmapOf=createImageBitmap){
@@ -20,34 +21,61 @@ export async function decode(pack,bitmapOf=createImageBitmap){
   return images
 }
 export function initArt(key,render){
-  const input=document.querySelector('[type=file]'),status=document.querySelector('#status')
+  const input=document.querySelector('#basePack'),status=document.querySelector('#status')
+  const board=document.querySelector('#snakeScan'),note=document.querySelector('#snakeStatus')
   const db=new Promise((resolve,reject)=>{
     const r=indexedDB.open(key+'-art',1)
     r.onupgradeneeded=()=>r.result.createObjectStore('packs')
     r.onsuccess=()=>resolve(r.result)
     r.onerror=()=>reject(r.error)
   })
-  async function storage(value){
+  async function storage(value,slot='bird-v2'){
     const connection=await db
     return new Promise((resolve,reject)=>{
       const tx=connection.transaction('packs',value?'readwrite':'readonly')
       const store=tx.objectStore('packs')
-      const r=value?store.put(value,'bird-v2'):store.get('bird-v2')
-      if(value)store.delete('opening')
+      const r=value?store.put(value,slot):store.get(slot)
+      if(value&&slot==='bird-v2')store.delete('opening')
       tx.oncomplete=()=>resolve(r.result)
       tx.onabort=()=>reject(tx.error)
     })
   }
   function show(images){
-    Object.values(art).forEach(url=>URL.revokeObjectURL(url))
+    for(const id of Object.keys(images))if(art[id])URL.revokeObjectURL(art[id])
     for(const [id,blob] of Object.entries(images))art[id]=URL.createObjectURL(blob)
     status.textContent='Base v2 · '+Object.keys(art).length+' images stored on this device.'
     render()
   }
+  function showSnake(blob){
+    if(art.snake)URL.revokeObjectURL(art.snake)
+    art.snake=URL.createObjectURL(blob)
+    note.textContent='Snake Temple board stored on this device.'
+    render()
+  }
+  board.disabled=true
+  storage(null,'snake').then(saved=>{
+    if(saved)showSnake(saved)
+  }).catch(()=>note.textContent='Storage unavailable.').finally(()=>board.disabled=false)
+  board.onchange=async()=>{
+    const file=board.files[0]
+    if(!file)return
+    board.disabled=true
+    note.textContent='Checking the Snake Temple scan…'
+    try{
+      const blob=await snakeScan(file)
+      const image=await createImageBitmap(blob)
+      const valid=image.width===2786&&image.height===3921
+      image.close()
+      if(!valid)throw Error()
+      await storage(blob,'snake')
+      showSnake(blob)
+    }catch{note.textContent='Could not load the board. Select the original snake temple.jpg from base.zip. Existing artwork unchanged.'}
+    finally{board.value='';board.disabled=false}
+  }
   input.disabled=true
   storage().then(saved=>{
     if(saved)show(saved)
-    else status.textContent='The older opening pack cannot display the Bird Temple.'
+    else status.textContent='Select the base v2 file for cards, tokens and both temples’ shared pieces.'
   }).catch(()=>status.textContent='Storage unavailable. Check your browser settings.').finally(()=>input.disabled=false)
   input.onchange=async()=>{
     const file=input.files[0]

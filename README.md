@@ -1,58 +1,40 @@
-# Arnak Offline · 0.7.0
+# Arnak Offline · 0.8.0
 
-## Update an existing v0.6.0 installation
+## Update an existing v0.7.0 installation
 
-Extract **Arnak-Offline-0.7.0-update.zip** over the folder served by GitHub Pages. Replace matching files, add the new files and leave everything else in place. There is no build step. Suggested tag — v0.7.0.
+Extract **Arnak-Offline-0.8.0-update.zip** over the folder served by GitHub Pages. Replace matching files, add the new files and leave everything else in place. There is no build step. Suggested tag — v0.8.0.
 
-Open the same published URL online so the update can download. Close all tabs and installed app windows for the game, wait a few seconds and reopen. Check for **0.7.0** and **Offline ready**. Keep the existing private v2 artwork installed.
+Open the same published URL online so the update can download. Close all tabs and installed app windows for the game, wait a few seconds and reopen. Check for **0.8.0** and **Offline ready**. The first launch copies your existing game into the new save slot, preserving its Bird Temple board and outstanding choices. The v0.7.0 save remains untouched.
 
-The first launch copies your v0.6.0 position into a new save slot, leaving the previous save intact. Select **Resolve** for an unfinished choice or **Results** for an already completed game. A finished game is scored from its existing position without repeating the final returns. New setup replaces the current game. Use one window at a time.
+## Load the reverse side once
 
-## Finishing the Bird Temple game
+1. Keep the existing **Arnak-Artwork-Base-v2.json** installation. It contains the shared pieces and Bird board.
+2. Open **Artwork**. Under **Snake Temple board**, select the original private **base.zip**. The app reads only the board image. If the browser cannot unpack it, extract **base/snake temple.jpg** and select that original JPEG instead. Keep both files out of the GitHub repository.
+3. Check that the board is stored on the device. It will remain available offline in the same browser profile. A failed import keeps your current artwork intact.
+4. To change temples, use **New setup → Temple**. Dealing replaces the current game. Finish a game you want to keep before dealing a new one. The list controls also work without the reverse scan.
 
-Pass when you have finished playing for the round. The confirmation shows any guardian penalties currently facing your expedition. Once everyone passes in round V, archaeologists return and guardian Fear is applied. Play ends without shuffling, refreshing assistants, moving the moon staff or drawing another hand.
+## Playing the Snake Temple
 
-The score sheet opens automatically. Choose **Results** to reopen it. Each column gives an expedition’s place, score by category and total. Open an expedition below the table to see how its points were calculated. Tap a card or guardian to enlarge the scan.
+- **Island.** Inspect the printed travel cost. Mixed routes require both symbols. A plane can replace either symbol, a car or ship can pay for a boot, and a pilot costs two coins. Spare symbols from double-icon cards remain available for the rest of the turn.
+- **Research.** Tap a space to preview the cost and rewards. The reverse side has its own paths, point values, bridges and temple prices. Glass and notebook each pay an unslotted idol when crossing the row-four bridge normally. The spent idol goes back to the box and stops scoring. Journal can move the notebook for free.
+- **Rescue.** Tap the assistant on the track to inspect the top face. When your glass reaches row four, look through the stack and take one exhausted silver assistant. The remaining order is preserved. Refresh the assistant, upgrade it or wait for the next round before using it. Supply-only effects cannot select the rescue stack.
+- **Dreadful Tales.** The glass gains Fear on rows six and seven. On row seven either token can take one remaining bonus and resolve it before or after the row effect. The row effect still applies after the last bonus has gone.
+- **Results.** Final scoring uses the selected board’s track. Open an expedition’s breakdown to check its scores and any idols returned to the box. If several expeditions compete for the last Fear cards during simultaneous returns, choose who receives the remaining cards.
 
-| Category | Victory points |
-| --- | --- |
-| Glass and notebook | Each token’s final row. At the Lost Temple the glass takes 23, 21, 20 or 19 in arrival order. |
-| Temple tiles | Sum of all purchased tiles |
-| Idols | 3 each, including slotted idols |
-| Empty idol slots | Sum of the values still visible, including any slot reopened by Stone Key |
-| Guardians | 5 each, including those with spent boons |
-| Items and artefacts | Printed points across hand, deck and play area. Exiled cards score nothing. |
-| Fear | −1 per card and −2 per reserve tile |
+## Other fixes and checks
 
-Among expeditions tied for the highest total, the earliest Lost Temple arrival wins. If none of those expeditions reached it, compare their combined glass and notebook scores. Any remaining tie is shared. Seat order never breaks a tie.
+Pathfinder’s Staff and Pathfinder’s Sandals can relocate to the open second space of a different camp. The whole site still needs to be empty for actions such as Dog and Guardian’s Crown. Travel payment now accounts for the individual symbols of mixed routes, including discounts.
 
-**Simultaneous Fear shortage.** The rules describe simultaneous returns without specifying who takes the last cards. If the remaining supply would give different penalties to different expeditions, the app asks which expedition takes the next card. It assigns any unambiguous penalties automatically. War Mask prevents guardian Fear for the round. The log distinguishes cards, reserve tiles and protection.
+Run `node --test` in the merged folder with Node 22 or later. Checks include seeded setup, both research tracks, all 75 market cards on each side, five-round simulations, component counts, save recovery and scoring. Browser checks use Chromium at simulated phone, tablet and desktop widths. Physical device verification remains on [the roadmap](ROADMAP.md).
 
-## Card corrections
-
-| Card | Correct value from the supplied scan |
-| --- | --- |
-| Theodolite | 1 VP |
-| Ritual Dagger | 4 compasses and 2 VP |
-| Coconut Flask | 2 VP |
-
-The corrected points also apply to existing games. Earlier purchases retain the resources already spent.
-
-## Quick check with seed 42
-
-Start with Blue and Red. Buy Axe for two coins with Blue and end the turn. Pass with Red, then Blue. Discard all remaining cards for both expeditions. Pass with both in all four subsequent rounds, discarding hands whenever prompted. Blue wins 10–8. Each expedition has ten points in empty idol slots and two Fear cards. Open Blue’s breakdown to find the extra two points from Axe.
-
-## Verification and scope
-
-Run `node --test` in the merged folder with Node 22 or later. Checks cover all 75 printed market prices and scores, the five-round cycle, each scoring category, simultaneous returns, tie-breaks, game completion and save migration. The offline upgrade was tested in Chromium at simulated phone, tablet and desktop widths. Physical device checks and the full interaction audit remain on [the roadmap](ROADMAP.md).
-
-References include the supplied base rulebook pp. 11, 14 and 17–18, reserve tiles on p. 23, the player boards, the Bird Temple track and the card scans. See [the inventory](COMPONENTS.md) for confirmed component counts.
+See [the component audit](COMPONENTS.md) for the setup tables, travel requirements and research scores. The references are the supplied base rulebook, especially pp. 9, 14–19 and 22–24, and the original board and component scans.
 
 ## Release history
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
-| 0.6.0 | Bird Temple research, assistants, bonuses and temple purchases | Required baseline for this update. V2 artwork retained. |
+| 0.7.0 | Bird Temple final scoring, tie-breaks and score breakdown | Required baseline for this update |
+| 0.6.0 | Bird Temple research, assistants, bonuses and temple purchases | Update over 0.5.0 |
 | 0.5.0 | Market purchases, card effects, travel, exile, nested choices and refills | Update over 0.4.0 |
 | 0.4.0 | Island actions, guardians, idols, passing, round changes and local saves | Update over 0.3.0 |
 | 0.3.0 | Bird Temple setup for two to four seats and board inspection | Introduced v2 artwork |

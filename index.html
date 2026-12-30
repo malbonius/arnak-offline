@@ -9,8 +9,8 @@
 <title>Arnak Offline · Bird Temple</title>
 </head>
 <body>
-<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 0.7.0</small><h1>Bird Temple</h1></div></div><div class="tools"><span id="network">Checking offline access…</span><button id="art">Artwork</button><button class="gold" id="new">New setup</button></div></header>
-<div id="banner" hidden>Choose <b>Arnak-Artwork-Base-v2.json</b> once to see the board and cards. <button id="load">Import artwork</button></div>
+<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 0.8.0</small><h1>Bird Temple</h1></div></div><div class="tools"><span id="network">Checking offline access…</span><button id="art">Artwork</button><button class="gold" id="new">New setup</button></div></header>
+<div id="banner" hidden><span id="missingArt">Import your artwork to see the board.</span> <button id="load">Import artwork</button></div>
 <div class="bar"><span id="active"></span><span id="meta"></span><button id="turn" class="gold">Actions</button><button id="log">Log</button></div>
 <div id="latest" role="status"></div><main>
 <div class="table">
@@ -23,12 +23,14 @@
 <div id="expedition"></div>
 </aside>
 </main>
-<footer>Base game &nbsp; · &nbsp; Bird Temple &nbsp; · &nbsp; Five rounds and final scoring</footer>
+<footer>Base game &nbsp; · &nbsp; Bird and Snake Temples &nbsp; · &nbsp; Five rounds and final scoring</footer>
 <dialog id="results" aria-labelledby="outcome"><section></section><button class="gold wide" data-close>Return to board</button></dialog>
 <dialog id="move"><div id="moves"></div><button data-close>Close</button></dialog>
 <dialog id="settings">
 <form id="options">
-<small>BIRD TEMPLE</small><h2>New setup</h2>
+<small>BASE GAME</small><h2>New setup</h2>
+<label>Temple<select id="boardChoice"><option value="bird">Bird Temple</option><option value="snake">Snake Temple</option></select></label>
+<p class="sub" id="boardInfo"></p>
 <label>Expeditions<select id="count"><option>2</option><option>3</option><option>4</option></select></label>
 <p>Choose colours in clockwise order. Dealing replaces the current game.</p>
 <div id="order"></div>
@@ -38,9 +40,11 @@
 </dialog>
 <dialog id="import">
 <small>BASE GAME &nbsp; / &nbsp; V2</small><h2>Artwork</h2>
-<p>Choose Arnak-Artwork-Base-v2.json once per browser profile. This pack includes the opening cards and replaces v1.</p>
-<input type="file" accept=".json" aria-label="Choose artwork pack">
-<p id="status" role="status"></p><button data-close>Close</button>
+<label>Base artwork · both temples<input id="basePack" type="file" accept=".json" aria-label="Choose artwork pack"></label>
+<p id="status" role="status">Choose Arnak-Artwork-Base-v2.json once.</p>
+<label>Snake Temple board<input id="snakeScan" type="file" accept=".zip,.jpg,.jpeg" aria-label="Choose snake board"></label>
+<p id="snakeStatus" role="status">Select your original base.zip or snake temple.jpg. Only the board scan is stored.</p>
+<button data-close>Close</button>
 </dialog>
 <dialog id="detail"><div id="look"></div><button data-close>Close</button></dialog>
 <script type="module" src="main.mjs"></script>

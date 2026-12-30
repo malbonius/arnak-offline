@@ -1,3 +1,4 @@
+import {trackFor} from './engine/temples.mjs'
 import {categories,finalResults} from './engine/scoring.mjs'
 import {arrivals} from './engine/research.mjs'
 import {art} from './artwork.mjs'
@@ -74,6 +75,7 @@ function breakdown(g,s,hues,inspect){
  part('Notebook','Row '+p.book,points.book)
  if(p.templeTiles.length)part('Temple tiles',p.templeTiles.join(' + '),points.temple)
  part('Idols',p.idols+' in reserve · '+s.slotted+' slotted · 3 VP each',points.idols)
+ if(p.sacrificed)details.append(node('p','Returned at the rescue bridge · '+p.sacrificed+' excluded from scoring','sub'))
  part('Empty slots',s.empty.join(' + ')||'All four slots filled',points.empty)
  for(const w of p.won)component(w.id,'Guardian '+(Number(w.id.slice(8))+1),w.used?'Boon used':'Boon unused',5)
  for(const c of s.cards)component(c.id,c.name,(c.type==='item'?'Item':'Artefact')+' · '+zoneName[c.zone],c.points)
@@ -91,7 +93,7 @@ export function showResults(g,hues,inspect){
  const results=finalResults(g)
  const title=node('h2',headline(results))
  title.id='outcome'
- box.replaceChildren(node('small','BIRD TEMPLE  /  ROUND V  /  SEED '+g.seed),title,
+ box.replaceChildren(node('small',trackFor(g).name.toUpperCase()+'  /  ROUND V  /  SEED '+g.seed),title,
    node('p',reasonText(results),'decision'),comparison(results.ranked,hues),
    node('h3','Score breakdown'),node('p','Open an expedition to check its points. Select a card or guardian to inspect it.','sub'))
  for(const s of results.ranked)box.append(breakdown(g,s,hues,inspect))
