@@ -96,3 +96,12 @@ main{margin-top:4px}
  #move{padding:14px}
  #surface{max-height:61dvh}
 }
+.actionPair{display:grid;grid-template-columns:58px 1fr;gap:8px;margin-bottom:8px;align-items:stretch}
+.actionPair .option{margin:0}
+.inspectSmall img{max-height:82px;object-fit:contain}
+.canBuy img{outline:2px solid #ebc078;outline-offset:1px}
+.grid .tile small{display:block;letter-spacing:0;font-size:13px;margin:3px 0 10px}
+.gap{display:grid;place-items:center;text-align:center;border:1px dashed var(--line);border-radius:8px;color:#c3d7c9}
+.flag{color:var(--gold)}
+#look .gold.wide{display:block;margin:6px auto}
+#look img{max-height:54dvh}

@@ -1,3 +1,6 @@
+import {catalogue,price} from './engine/catalogue.mjs'
+import {migrate} from './engine/effects.mjs'
+import {assistantPower} from './engine/research.mjs'
 import {start,active,artId,cardName,guardian,actions,step,targets,target,payments,describe,roman} from './engine/field.mjs'
 import {setup,colours,idolNames,bonusNames} from './engine/setup.mjs'
 import {cards} from './engine/cards.mjs'
@@ -37,24 +40,24 @@ function tile(id,label,note='',caption=false){
 }
 let state={n:2,s:42,i:0,order:colours.slice(0,2),view:'Board'},game,zoom=false
 try{
-  const saved=JSON.parse(localStorage.getItem(key+'-field')||localStorage.getItem(key))
+  const saved=JSON.parse(localStorage.getItem(key+'-cards')||localStorage.getItem(key+'-field')||localStorage.getItem(key))
   if(saved&&Number.isInteger(saved.i)&&saved.i>=0&&saved.i<saved.n){
     const order=saved.order||colours.slice(0,saved.n)
     setup(saved.n,saved.s,order)
-    if(saved.game?.version===4)game=saved.game
+    if([4,5].includes(saved.game?.version))game=migrate(saved.game)
     state={n:saved.n,s:saved.s,i:saved.i,order,view:views.includes(saved.view)?saved.view:'Board'}
   }
 }catch{}
 game??=start(state.n,state.s,state.order)
 function save(){
-  try{localStorage.setItem(key+'-field',JSON.stringify({...state,game}))}
+  try{localStorage.setItem(key+'-cards',JSON.stringify({...state,game}))}
   catch{$('#network').textContent='Setup cannot be saved'}
 }
 function render(){
   save()
   $('#banner').hidden=!!art.board
   $('#active').textContent='Round '+roman[game.round]+' · '+(game.done?'Finished':active(game).colour)
-  $('#meta').textContent=game.done?'Field trial over':game.pending?.kind==='keep'?'Round upkeep':game.pending?'Resolve effect':game.main?'Free actions':'Main action available'
+  $('#meta').textContent=game.done?'Five rounds complete':game.pending?.kind==='keep'?'Round upkeep':game.pending?'Resolve effect':game.forcePass?'Passing this round':game.main?'Free actions':'Main action available'
   $('#turn').textContent=game.done?'Results':game.pending?'Resolve':game.main?'Finish turn':'Actions'
   $('#latest').textContent=game.log.at(-1)||'Tap a camp or idol on the island, or choose Actions.'
   $('#views').replaceChildren(...views.map(v=>{
@@ -97,6 +100,7 @@ function renderPlayer(){
       mat.append(worker)
     }
     for(let i=0;i<p.slots.length;i++){
+      if(!p.slots[i])continue
       const idol=img('idolTokenBack','Used idol')
       idol.className='crate'
       idol.style.left=(43+i*8.6)+'%'
@@ -119,6 +123,21 @@ function renderPlayer(){
     e.append(mat)
   }
   const mine=state.i===game.active&&!game.done
+  const tags=[p.flight?'All travel counts as planes':'',p.mask?'Protected from guardian Fear':'',...p.travelPool]
+  if(tags.some(Boolean))e.append(make('p','flag',tags.filter(Boolean).join(' · ')))
+  if(p.glass||p.book)e.append(make('p','sub','Research · Glass '+p.glass+' / Notebook '+p.book))
+  if(p.assistants.length){
+    const assistants=make('div','grid')
+    for(const a of p.assistants){
+      const b=tile(a.id,(a.gold?'Gold':'Silver')+(a.used?' · Used':''),assistantPower(a.id,a.gold),true)
+      b.onclick=()=>{
+        inspect(a.id,a.gold?'Gold assistant':'Silver assistant',nice(assistantPower(a.id,a.gold)))
+        if(mine)for(const opt of actions(game).filter(o=>o.id==='assist:'+a.id))detailAction(opt)
+      }
+      assistants.append(b)
+    }
+    e.append(assistants)
+  }
   const headingText=p.hand.length+' in hand · '+p.deck.length+' in deck · '+p.play.length+' in play'
   e.append(make('p','sub',headingText))
   function row(list,hand){
@@ -128,8 +147,10 @@ function renderPlayer(){
       if(mine&&hand){
         b.onclick=()=>{
           inspect(artId(p,c),cardName(c),'Choose a site to use this card for travel.')
-          const action=actions(game).find(a=>a.id==='play:'+c.id)
-          if(action)$('#look').append(button('Play for 1 '+(c.type==='funding'?'coin':'compass'),()=>dispatch(action.id),'gold'))
+          const options=actions(game).filter(a=>['play:','use:','passCard:'].some(prefix=>a.id===prefix+c.id))
+          for(const a of options)detailAction(a)
+          if(c.type==='artefact'&&!p.tablet)$('#look').append(make('p','sub','Playing this artefact requires 1 tablet.'))
+          if(catalogue[c.id]&&!options.length&&game.main)$('#look').append(make('p','sub','Main action already used.'))
         }
       }
       h.append(b)
@@ -138,8 +159,8 @@ function renderPlayer(){
   }
   row(p.hand,true)
   if(p.play.length){e.append(make('p','sub','In play'));row(p.play,false)}
-  e.append(make('p','sub',p.idols+' available idols · '+p.slots.length+' of 4 slots used'+(p.fearTiles?' · '+p.fearTiles+' Fear tiles':'')))
-  if(mine&&p.idols&&p.slots.length<4)e.append(button('Use an idol',()=>menu('free')))
+  e.append(make('p','sub',p.idols+' available idol'+(p.idols===1?'':'s')+' · '+p.slots.filter(Boolean).length+' of 4 slots used'+(p.fearTiles?' · '+p.fearTiles+' Fear tiles':'')))
+  if(mine&&p.idols&&p.slots.filter(Boolean).length<4)e.append(button('Use an idol',()=>menu('free')))
   if(p.won.length){
     e.append(make('p','sub','Guardians · '+p.won.length*5+' points'))
     const grid=make('div','grid')
@@ -185,7 +206,7 @@ function renderSurface(){
   if(view==='Board'){
     for(const [x,id,name,count] of [[51,'back','Artefacts',game.artefacts.length],[350,'fear','Fear',game.fear],[648,'back','Items',game.items.length]])
       piece(id,name+' · '+count,x,68,85,'Cards remaining in the supply.',count)
-    game.market.forEach((id,i)=>id&&piece(id,labels[id],market[i],236,87,i>=game.staff?'Item':'Artefact'))
+    game.market.forEach((id,i)=>{if(id)piece(id,labels[id],market[i],236,87).onclick=()=>marketCard(id)})
     piece('staff','Moon staff',110+(game.staff-1)*120,223,31,'Round '+roman[game.round])
   }
   if(view==='Board'||view==='Island'){
@@ -214,6 +235,7 @@ function renderSurface(){
     game.camps.forEach(({name,blocked,workers},i)=>{
       const [x,y,bx,by]=camps[i],open=()=>locationMenu('camp',i)
       piece('',name,x,y,76,'',null,123).onclick=open
+      if(game.camps[i].guardian)piece(game.camps[i].guardian,'Guardian · '+name,x,y-24,57).onclick=open
       if(blocked)piece('block','Blocked · '+name,bx,by,39,'The double-boot space is unavailable for this game.')
       mark(workers[0],x-18,by,open)
       mark(workers[1],bx,by,open)
@@ -221,10 +243,23 @@ function renderSurface(){
   }
   if(view==='Board'||view==='Research'){
     game.temple.forEach(({points,count},i)=>{
+      if(!count)return
       const id=points===11?'templeGold':points===6?'templeSilver':'templeStone'
       piece(id,points+' points · '+count+' tiles',...temple[i],57,'Temple stack',count)
     })
-    piece('', 'Lost Temple bonuses',672,458,34,'One face-down tile per expedition.',game.templeBonuses.length,35)
+    piece('', 'Lost Temple bonuses',672,458,34,game.templeBonuses.length+' tiles remaining.',game.templeBonuses.length,35)
+    const levels=[[],[[520,937],[615,937]],research.slice(0,2),[research[2]],research.slice(3,6),[research[6]],research.slice(7,9),research.slice(9)]
+    for(const [j,p] of game.players.entries()){
+      for(const token of ['book','glass']){
+        const row=p[token]
+        if(!row)continue
+        const atTemple=row===8
+        const [x,y]=atTemple?[[493,456],[533,456],[573,456],[613,456]][[23,21,20,19].indexOf(p.templeScore)]:levels[row][p[token+'Col']]
+        const offset=atTemple?0:((j%2)-.5)*21
+        const mark=piece(token+p.colour,p.colour+' '+(token==='glass'?'magnifying glass':'notebook'),x+offset,y+(atTemple?0:(j<2?-10:10))+(token==='book'?4:0),18,'Row '+row+' · '+(atTemple?p.templeScore+' points':'Space '+(p[token+'Col']+1)))
+        mark.style.zIndex=1
+      }
+    }
     game.research.forEach((slot,i)=>{
       if(slot)piece(slot.face,bonusNames[Number(slot.face.slice(-1))]+' bonus',...research[i],34,'Research bonus · First arrival only.')
     })
@@ -236,17 +271,18 @@ function renderSurface(){
     }
     for(const [id,x,label,n] of [['siteTileLevel1Back',366,'Level I sites',game.siteDecks[0].length],['guardianBack',468,'Guardians',game.guardians.length],['siteTileLevel2Back',580,'Level II sites',game.siteDecks[1].length]])
       piece(id,label+' · '+n,x,181,80,'Face-down stack',n)
-    game.assistants.forEach(([id],i)=>piece(id,'Assistant stack '+(i+1),475+i*74,75,56,'Silver side up · Four assistants in this stack.',4))
+    game.assistants.forEach((stack,i)=>stack.length&&piece(stack[0],'Assistant stack '+(i+1),475+i*74,75,56,'Silver side up',stack.length))
     game.players.forEach(({colour},i)=>{
+      if(game.players[i].book)return
       const x=473+i*50
-      const b=piece('book'+colour,colour+' research tokens',x,18,29,'Magnifying glass above notebook at the starting position.')
+      const b=piece('book'+colour,colour+' research tokens',x,18,29,'Starting position')
       const glass=img('glass'+colour)
       Object.assign(glass.style,{position:'absolute',width:'84%',top:'-4%',left:'8%'})
-      b.append(glass)
+      if(!game.players[i].glass)b.append(glass)
     })
   }
   surface.append(scene)
-  const descriptions={Board:'Tap a card or tile to inspect it.',Island:game.camps.filter(c=>c.blocked).length+' double-boot spaces blocked',Research:game.research.filter(Boolean).length+' visible bonuses · '+state.n+' face down',Supply:'Three stacks of four silver assistants'}
+  const descriptions={Board:'Tap a card or tile to inspect it.',Island:game.camps.filter(c=>c.blocked).length+' double-boot spaces blocked',Research:game.research.filter(Boolean).length+' visible bonuses · '+game.templeBonuses.length+' face down',Supply:game.assistants.flat().length+' assistants remaining'}
   hint.append(make('span','',descriptions[view]),button(zoom?'Fit width':'Zoom in',()=>{zoom=!zoom;renderSurface()}))
 }
 function listing(view,surface){
@@ -255,10 +291,21 @@ function listing(view,surface){
   const line=t=>pad.append(make('p','',t))
   if(view==='Board'||view==='Market'){
     title('Round '+roman[game.round]+' · Market')
-    line('Moon staff at '+roman[game.staff]+' · Purchases coming in v0.5')
+    const p=active(game)
+    line(p.colour+' · '+p.coin+' coins · '+p.compass+' compasses')
+    line(game.main?'Refill at the end of the turn.':'Tap a card for its price and purchase options.')
     const grid=make('div','grid')
-    game.market.forEach((id,i)=>id&&grid.append(tile(id,labels[id],i>=game.staff?'Item':'Artefact',true)))
+    const legal=actions(game)
+    for(const id of game.market){
+      if(!id){grid.append(make('div','gap','Refill at turn end'));continue}
+      const b=tile(id,labels[id],'',true)
+      b.onclick=()=>marketCard(id)
+      if(legal.some(a=>a.id==='buy:'+id))b.classList.add('canBuy')
+      b.append(make('small','',price(catalogue[id])))
+      grid.append(b)
+    }
     pad.append(grid)
+    pad.append(button('View exile · '+game.exile.length,showExile,'wide'))
     line('Remaining · '+game.artefacts.length+' artefacts · '+game.items.length+' items · '+game.fear+' Fear')
   }
   if(view==='Board'||view==='Island'){
@@ -268,13 +315,13 @@ function listing(view,surface){
   if(view==='Board'||view==='Research'){
     title('Research')
     line(game.research.filter(Boolean).map(s=>bonusNames[Number(s.face.slice(-1))]).join(' · '))
-    line(state.n+' face-down bonuses at the Lost Temple. Six temple stacks of '+state.n+' tiles.')
+    line(game.templeBonuses.length+' face-down bonuses at the Lost Temple. Stacks · '+game.temple.map(t=>t.count).join(' / '))
   }
   if(view==='Board'||view==='Supply'){
     title('Supply')
     line(Object.entries(game.supply).map(([id,n])=>labels[id]+' '+n).join(' · '))
     line(game.siteDecks[0].length+' level I · '+game.siteDecks[1].length+' level II · '+game.guardians.length+' guardians')
-    line('Three stacks of four assistants · Silver side up')
+    line(game.assistants.flat().length+' assistants · Silver side up')
   }
   surface.append(pad)
 }
@@ -323,7 +370,7 @@ if('serviceWorker' in navigator){
 
 // Turn panel. Browsing and selecting a proposed payment never change game state.
 const move=$('#move'),box=$('#moves')
-const choiceTitle={keep:'Keep or discard',discard:'Discard for a jewel',upgrade:'Upgrade a resource',exile:'Exile a card',draw:'Draw a card',choice:'Choose a site reward'}
+const choiceTitle={idolRefresh:'Refresh an assistant',keep:'Keep or discard',discard:'Discard for a jewel',upgrade:'Upgrade a resource',exile:'Exile a card',draw:'Draw a card',choice:'Choose a site reward'}
 function panel(title,subtitle=''){
   const p=active(game)
   box.replaceChildren(make('small','',p.colour.toUpperCase()+'  /  ROUND '+roman[game.round]),make('h2','',title))
@@ -346,10 +393,41 @@ function showPiece(id,name){
   b.classList.add('sample')
   box.append(b)
 }
+function nice(text){
+  return text.replace(/bootTrade/g,'boot for an arrowhead').replace(/coinChoice/g,'coin for an arrowhead or jewel').replace(/coinTrade/g,'coin for an arrowhead').replace(/drawDiscard/g,'draw then discard').replace(/discount2/g,'discount of 2').replace(/(planes?|cars?|ships?)Option/g,'$1 or resources').replace(/freeArtefact/g,'free artefact')
+}
+function detailAction(a){
+  $('#look').append(button(nice(a.label),()=>dispatch(a.id),'gold wide'))
+}
+function marketCard(id){
+  const d=catalogue[id],p=active(game)
+  const opt=actions(game).find(a=>a.id==='buy:'+id)
+  const note=d.type==='item'?'Goes to the bottom of your deck.':'Goes into play. You may use it now without spending a tablet.'
+  inspect(id,d.name,price(d)+' · '+d.points+' VP · '+note)
+  if(opt)detailAction(opt)
+  else $('#look').append(make('p','sub',game.done?'Game complete':game.pending?'Resolve the pending choice first.':game.main?'Main action already used.':p.colour+' needs '+price(d,d.cost-p[d.currency])+' more.'))
+}
+function showExile(){
+  panel('Exile','Exiled Fear returns to its supply.')
+  if(!game.exile.length)box.append(make('p','','No exiled cards.'))
+  for(const id of game.exile){
+    if(catalogue[id])showPiece(id,labels[id])
+    else{
+      const [seat,n]=id.split('-')
+      const colour=game.players[Number(seat.slice(1))-1]?.colour
+      if(colour)showPiece(colour.toLowerCase()+n,colour+' starter card')
+    }
+  }
+}
 function option(a,back){
-  const b=button(a.label,()=>dispatch(a.id,back),'option')
-  if(a.image&&art[a.image])b.prepend(img(a.image))
-  box.append(b)
+  const b=button(nice(a.label),()=>dispatch(a.id,back),'option')
+  if(a.image&&art[a.image]&&game.pending?.op!=='first'&&game.pending?.op!=='fromStack'){
+    const pair=make('div','actionPair')
+    const view=tile(a.image,labels[a.image]||'Inspect',a.label)
+    view.classList.add('inspectSmall')
+    pair.append(view,b)
+    box.append(pair)
+  }else box.append(b)
 }
 function dispatch(cmd,back){
   const before=game,old=before.active
@@ -375,7 +453,7 @@ function result(){
   const s=game.sites[game.lastSite]
   if(s?.tile)showPiece(s.tile,'Site '+(game.lastSite+1))
   if(s?.guardian)showPiece(s.guardian,'Guardian · '+describe(guardian(s.guardian).cost))
-  box.append(button('End turn',()=>dispatch('end'),'gold wide'),button('Free actions',()=>menu('free'),'wide'))
+  box.append(button(game.forcePass?'End turn and pass':'End turn',()=>dispatch('end'),'gold wide'),button('Free actions',()=>menu('free'),'wide'))
 }
 function boon(w){
   const power=guardian(w.id).boon
@@ -390,7 +468,7 @@ function freeOptions(back){
   if(!opts.length)box.append(make('p','sub','No free effects available. Travel boons appear when paying.'))
   let group=''
   for(const a of opts){
-    const type=a.id.startsWith('slot')?'Idols · Fill the leftmost slot':a.id.startsWith('guardian')?'Guardian · '+(Number(a.id.split(':')[0].slice(8))+1):'Play a starter card'
+    const type=a.id.startsWith('slot')?'Idols · Fill the leftmost slot':a.id.startsWith('guardian')?'Guardian · '+(Number(a.id.split(':')[0].slice(8))+1):a.id.startsWith('assist:')?'Assistants':'Play a free card'
     if(group!==type){group=type;box.append(make('h3','',type))}
     option(a,back)
   }
@@ -399,14 +477,23 @@ function menu(mode){
   const q=game.pending,p=active(game)
   if(game.done){
     panel('Five rounds complete','Field results only. Full scoring comes in v0.7.')
-    for(const seat of game.players)box.append(make('p','event',seat.colour+' · '+seat.won.length+' guardians · '+(seat.slots.length+seat.idols)+' idols · '+seat.slots.length+' slots used'))
+    for(const seat of game.players)box.append(make('p','event',seat.colour+' · '+seat.won.length+' guardians · '+(seat.slots.filter(Boolean).length+seat.idols)+' idols · '+seat.slots.filter(Boolean).length+' slots used'))
     return
   }
   if(q){
-    panel(choiceTitle[q.kind],q.kind==='keep'?'Discard individual cards, then keep the rest. You will draw back up to five.':'Finish this choice before continuing. You can reopen it with Resolve.')
+    panel(q.title||choiceTitle[q.kind],q.kind==='keep'?'Discard individual cards, then keep the rest. You will draw back up to five.':'Finish this choice before continuing. You can reopen it with Resolve.')
+    if(q.op==='first')showPiece(q.id,labels[q.id])
+    if(q.op==='rod'||q.op==='precision'){
+      const id=(q.op==='rod'?game.items:game.artefacts)[0]
+      if(id){
+        box.append(make('p','sub','Revealed top card · '+labels[id]+' · '+price(catalogue[id])))
+        showPiece(id,labels[id])
+      }
+    }
+    if(q.op==='fromStack')showPiece(q.tile,'Revealed site')
     if(q.i!==undefined&&game.sites[q.i].tile)showPiece(game.sites[q.i].tile,'Site '+(q.i+1))
     for(const a of actions(game).filter(a=>!a.free))option(a)
-    if(q.kind!=='keep'){
+    if(q.kind!=='keep'&&actions(game).some(a=>a.free)){
       const d=make('details')
       d.append(make('summary','','Free actions during this effect'))
       const wrapper=make('div')
@@ -419,7 +506,7 @@ function menu(mode){
     return
   }
   if(mode==='free'){
-    panel('Free actions','Funding and Exploration go into play when used. Their travel icons are then unavailable.')
+    panel('Free actions','Cards played for their effects cannot also pay for travel.')
     freeOptions(()=>menu('free'))
     box.append(button('Back to actions',()=>menu(),'wide'))
     return
@@ -427,9 +514,25 @@ function menu(mode){
   if(game.main)return result()
   panel('Choose an action','Play free effects now or choose a destination to review payment.')
   box.append(button('Free actions',()=>menu('free'),'gold wide'),button('Pass for this round',confirmPass,'wide'))
+  const opts=actions(game)
+  const buys=opts.filter(a=>a.id.startsWith('buy:'))
+  const plays=opts.filter(a=>!a.free&&/^(use|passCard|assist):/.test(a.id))
+  box.append(button('Buy a card · '+buys.length+' affordable',()=>{
+    panel('Buy a card','Tap a picture to inspect. Choose a price to buy.')
+    for(const id of game.market.filter(Boolean)){
+      const opt=buys.find(a=>a.image===id)
+      if(opt)option(opt)
+      else box.append(button(labels[id]+' · '+price(catalogue[id])+' · Inspect',()=>marketCard(id),'wide'))
+    }
+    box.append(button('Back to actions',()=>menu(),'wide'))
+  },'wide'))
+  if(plays.length){
+    box.append(make('h3','','Play for effect'))
+    plays.forEach(a=>option(a))
+  }
   const all=targets(game)
   for(const [type,heading] of [['guard','Overcome a guardian'],['camp','Dig at camp'],['site','Island sites']]){
-    const group=all.filter(t=>t.type===type&&(type!=='camp'||!t.slot))
+    const group=all.filter(t=>t.type===type&&(type!=='camp'||!t.slot)||type==='guard'&&t.type==='campGuard')
     if(!group.length)continue
     box.append(make('h3','',heading))
     for(const t of group){
@@ -446,8 +549,9 @@ function confirmPass(){
   box.append(button('Confirm pass',()=>dispatch('pass'),'gold wide'),button('Back',()=>menu(),'wide'))
 }
 function locationMenu(type,i){
-  const camp=type==='camp',s=game.sites[i],again=()=>locationMenu(type,i)
+  const camp=type==='camp'||type==='campGuard',s=game.sites[i],again=()=>locationMenu(type,i)
   const list=camp?[target(game,'camp',i),target(game,'camp',i,1)]:[target(game,'site',i)]
+  if(camp&&game.camps[i].guardian)list.unshift(target(game,'campGuard',i))
   if(!camp&&s.guardian)list.unshift(target(game,'guard',i))
   panel(camp?game.camps[i].name:'Island site '+(i+1),camp?'Choose an open worker space.':'Choose a payment to review it before committing.')
   for(const t of list){
