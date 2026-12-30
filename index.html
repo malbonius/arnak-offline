@@ -10,10 +10,14 @@
 <title>Arnak Offline · Bird Temple</title>
 </head>
 <body>
-<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 1.0.0</small><h1>Bird Temple</h1></div></div><div class="tools"><span id="network">Checking offline access…</span><button id="saveMenu">Saves</button><button id="art">Artwork</button><button class="gold" id="new">New setup</button></div></header>
+<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 1.0.1</small><h1>Bird Temple</h1></div></div><span id="network" role="status">Connecting…</span>
+<button id="toolsToggle" aria-expanded="false" aria-controls="tools">Menu</button>
+<div class="tools" id="tools"><button id="saveMenu">Saves</button><button id="art">Artwork</button><button class="gold" id="new">New setup</button></div></header>
 <div id="saveNotice" role="alert" hidden></div>
 <div id="banner" hidden><span id="missingArt">Import your artwork to see the board.</span> <button id="load">Import artwork</button></div>
-<div class="bar"><span id="active"></span><span id="meta"></span><button id="turn" class="gold">Actions</button><button id="log">Log</button></div>
+<div class="bar"><div class="turnLabel"><span id="active"></span><span id="meta"></span></div>
+<div id="stock" role="group"></div>
+<button id="quickFree" aria-label="Free actions" hidden>Free<span> actions</span></button><button id="turn" class="gold">Actions</button><button id="log">Log</button></div>
 <div id="latest" role="status"></div><main>
 <div class="table">
 <nav id="views" aria-label="Board view"></nav>
@@ -27,9 +31,9 @@
 </main>
 <footer>Base game &nbsp; · &nbsp; Bird and Snake Temples &nbsp; · &nbsp; Five rounds and final scoring</footer>
 <dialog id="results" aria-labelledby="outcome"><section></section><button class="gold wide" data-close>Return to board</button></dialog>
-<dialog id="move"><div id="moves"></div><button data-close>Close</button></dialog>
+<dialog id="move" aria-labelledby="moveTitle"><div class="panelTop"><small id="movePlayer"></small><button data-close>Close</button></div><div id="moves"></div></dialog>
 <dialog id="saves" aria-labelledby="saveTitle">
-<small>BASE GAME &nbsp; / &nbsp; 1.0.0</small><h2 id="saveTitle">Saves</h2>
+<small>BASE GAME &nbsp; / &nbsp; 1.0.1</small><h2 id="saveTitle">Saves</h2>
 <p id="updateHint" hidden>Update ready. Close all Arnak windows and reopen the app to finish updating.</p>
 <div class="saveBlock">
 <strong id="currentGame"></strong>
@@ -61,6 +65,6 @@
 <p id="snakeStatus" role="status">Select your original base.zip or snake temple.jpg. Only the board scan is stored.</p>
 <button data-close>Close</button>
 </dialog>
-<dialog id="detail"><div id="look"></div><button data-close>Close</button></dialog>
+<dialog id="detail" aria-labelledby="lookTitle"><div id="look"></div><button data-close>Close</button></dialog>
 <script type="module" src="main.mjs"></script>
 </body></html>

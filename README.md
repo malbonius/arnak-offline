@@ -1,14 +1,23 @@
-# Arnak Offline · 1.0.0
+# Arnak Offline · 1.0.1
 
 Play the base game on either temple with two, three or four expeditions. One person controls every seat on the same device. The game runs locally after the first online visit.
 
-## Update from 0.8.0
+## Update from 1.0.0
 
-1. Extract **Arnak-Offline-1.0.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add the new files and keep everything else. There is no build step or intervening 0.9.0 update. Suggested tag — v1.0.0.
-2. Publish the merged folder at the same HTTPS address. Open the game online in the same browser profile. Allow the new files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.0.0** and **Offline ready** before disconnecting.
-3. Check the temple, round and active expedition. If a choice was pending, select **Resolve**. Migration copies the position into a new save slot and leaves the 0.8.0 position untouched. Both board scans and the v2 pack stay in the existing artwork store.
+1. Extract **Arnak-Offline-1.0.1-update.zip** over the existing GitHub Pages folder. Replace matching files, add the new files and keep everything else. No build step is required. Suggested tag — v1.0.1.
+2. Publish the merged folder at the same HTTPS address. Open the game online in the same browser profile. Allow the new files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.0.1** and **Offline ready** before disconnecting.
+3. Check the temple, round and active expedition. If a choice was pending, select **Resolve**. This version uses the same save format and artwork as 1.0.0. No reimport is needed.
 
 For a new installation, open the merged site online and use the browser’s install or home screen command where supported. On browsers without an install option, use the same address in a normal tab. Do not open index.html directly from the file system. A different browser, profile or site path has its own save and artwork.
+
+## Playing on different screens
+
+- **Phone.** Open **Menu** for Saves, Artwork or New setup. The turn strip shows the active colour, resources, unslotted idols and archaeologists in camp when artwork is installed. **Hand** puts cards before the player board. Turn the phone sideways to see card details beside the artwork.
+- **Tablet.** From 740 pixels wide, the expedition sits beside the board in portrait and landscape. Use **Hand** for larger cards. The turn strip continues to show the active expedition when inspecting another colour. Use **Back to** followed by the active colour to return.
+- **Desktop.** Scroll the board and expedition independently. **Fit all** shows a whole board region. **Zoom in** keeps the centre of the current view where possible. Switching to another tab within the game and back preserves your position. Select the current view again to reset it.
+- **Actions.** Open **Free actions** directly from the turn strip when available. The destination groups show how many locations you can pay for now. You can still inspect the others. **Close** remains visible in long action lists, and you can end your turn from the free actions panel after taking a main action.
+- **Upkeep.** Keep or discard all remaining cards from the top of the panel, or discard individual cards first. Closing a pending choice leaves it available under **Resolve**.
+- **Fixes.** If an idol needs a decision before the site is revealed, the island shows **Resolve** in its place. Reloading during the choice is supported. A guardian moved to camp now opens the matching camp from the action list.
 
 ## Back up and restore
 
@@ -29,13 +38,14 @@ For a new installation, open the merged site online and use the browser’s inst
 
 Run `node --test` in the merged folder with Node 22 or later. The suite includes the [component audit](COMPONENTS.md), all 75 market cards on both sides, five-round simulations, save validation during play, damaged files, interrupted choices, storage failures, offline file coverage and final scoring.
 
-Browser checks used Chromium on a local project path. They covered a fresh cache, an upgrade during upkeep, offline restarts, retained artwork, exporting and restoring JSON, and five-round passes on all six combinations. The Snake two-seat check also included an island discovery. Touch and screen sizes were emulated. See the [roadmap](ROADMAP.md) for physical device checks and expansion plans.
+Chromium checks covered screen widths from 320 to 1920 pixels, desktop mouse and keyboard interaction, emulated touch, an offline update from 1.0.0 and a restart during an idol choice. Both temples reached final scoring with two, three and four expeditions using a purchase and passes. The automated rules suite also plays mixed actions. Physical devices remain on the [roadmap](ROADMAP.md).
 
 ## Release history
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
-| 0.8.0 | Snake Temple, component audit, mixed travel and relocation fixes | Required baseline for 1.0.0 |
+| 1.0.0 | Base release, save recovery, backup export and restore | Required baseline for 1.0.1 |
+| 0.8.0 | Snake Temple, component audit, mixed travel and relocation fixes | Update over 0.7.0 |
 | 0.7.0 | Bird Temple final scoring, tie-breaks and score breakdown | Update over 0.6.0 |
 | 0.6.0 | Bird Temple research, assistants, bonuses and temple purchases | Update over 0.5.0 |
 | 0.5.0 | Market purchases, card effects, travel, exile, nested choices and refills | Update over 0.4.0 |

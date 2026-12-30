@@ -15,19 +15,21 @@ One person can set up either temple, play every seat, finish five rounds and ver
 | 0.7 | Delivered | Full Bird Temple game | Pass, resolve Fear, return workers, recycle cards, refresh assistants, shift the market and rotate the starting player. End after round five. Audit each scoring category and tie-break. |
 | 0.8 | Delivered | Component audit and Snake Temple | Test every distinct effect and interaction. Verify the reverse board’s setup, costs and research rules independently. |
 | 1.0 | Delivered | Base release and save recovery | Finish all six combinations offline. Check a fresh cache, an upgrade with a choice pending, touch controls and recovery on simulated screen sizes. |
-| Expansions | Next | Add the supplied expansion content in stages | Check each component list, keep artwork separate, make content selectable and rerun base game tests. |
+| 1.0.1 | Delivered | Phone, tablet and desktop interface review | Keep the active resources visible with artwork. Check hand access, zoom, touch targets, interrupted idol choices and final scoring. |
+| Expedition Leaders | Awaiting assets | Check the supplied leader scans against the rulebook before implementation | Confirm uncertain quantities with the owner. |
+| Other expansions | Planned | Add the remaining expansion content in stages | Check each component list, keep artwork separate, make content selectable and rerun base game tests. |
 | Strategy tools | Deferred until expansion content is complete | Checkpoints, branching, replay and score comparisons | Restore a position with its chosen modules and compare alternative lines of play. |
 
-## Current position · 1.0.0
+## Current position · 1.0.1
 
-The update applies directly to 0.8.0. The originally proposed 0.9 milestone was split. Backup and recovery ship with 1.0.0. No strategy release is required before installing it.
+The interface update applies directly to 1.0.0 and preserves the existing artwork and saved position. Expedition Leaders will follow once the owner supplies the scans. Strategy features remain deferred until after the expansion content.
 
 | Release check | Evidence |
 | --- | --- |
 | Bird and Snake, two to four seats | All six reached final scoring offline in Chromium. The engine suite also checks mixed actions over five rounds. |
 | Installation and update | A fresh cache reopened offline under a project path. Chromium reported no manifest or installability errors. Upgrading 0.8.0 retained both boards and an unfinished keep-or-discard choice. |
 | Recovery | JSON export, preview, cancellation, restore, damaged input, a corrupted local save, storage errors, a stale window and finished games covered. |
-| Responsive controls | Chromium checks at 320, 360, 768, 1024 and 1360 pixels, including emulated touch and both tablet orientations. |
+| Responsive controls | Chromium checks at 15 viewport sizes from 320 to 1920 pixels, including emulated touch, landscape phones and both tablet orientations. The 360 × 800 Hand view shows all five starting cards before the player board. |
 | Physical devices | Still to verify on Android Brave, tablet and Windows Firefox. Open offline after closing all windows, resolve an unfinished action and check the exported file in Downloads. Test standalone launch where supported. |
 
 ## Expansion work

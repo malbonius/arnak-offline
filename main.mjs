@@ -27,7 +27,8 @@ function img(id,alt=''){
 }
 function inspect(id,label,note=''){
   const look=$('#look')
-  look.replaceChildren(make('h2','',label))
+  look.replaceChildren(Object.assign(make('h2','',label),{id:'lookTitle'}))
+  $('#detail').scrollTop=0
   if(art[id])look.append(img(id,label))
   look.append(make('p','',note))
   $('#detail').showModal()
@@ -41,13 +42,14 @@ function tile(id,label,note='',caption=false){
   }else b.classList.add('fallback')
   return b
 }
-let state={n:2,s:42,i:0,order:colours.slice(0,2),view:'Board'},game,zoom=false
+let state={n:2,s:42,i:0,order:colours.slice(0,2),view:'Board'},game,zoom=false,whole=false
+const places=new Map()
 const store=openStore(key)
 let recovered=store.position?store.notice:''
 function usePosition({game:restored,...settings}){
   state=settings
   game=restored
-  zoom=false
+  resetViewport()
 }
 if(store.position)usePosition(store.position)
 else game=start(state.n,state.s,state.order)
@@ -121,6 +123,72 @@ restore.onclick=()=>{
   focusView()
   window.scrollTo(0,0)
 }
+// Navigation state belongs to this window. A save contains only the selected view.
+function resetViewport(){
+  places.clear()
+  whole=zoom=false
+}
+function centre(){
+  const s=$('#surface')
+  return {x:(s.scrollLeft+s.clientWidth/2)/s.scrollWidth,y:(s.scrollTop+s.clientHeight/2)/s.scrollHeight}
+}
+function panTo({x,y}){
+  const s=$('#surface')
+  s.scrollTo(x*s.scrollWidth-s.clientWidth/2,y*s.scrollHeight-s.clientHeight/2)
+}
+function changeScale(mode){
+  const pos=centre()
+  whole=mode==='whole'
+  zoom=mode==='zoom'
+  renderSurface()
+  panTo(pos)
+}
+function switchView(view){
+  const s=$('#surface')
+  if(!s.hidden)places.set(state.view,{zoom,whole,...centre()})
+  const remembered=view!==state.view&&places.get(view)
+  state.view=view
+  zoom=!!remembered?.zoom
+  whole=!!remembered?.whole
+  render()
+  $('aside').scrollTop=0
+  if(remembered)panTo(remembered)
+  else focusView()
+  const top=$('#views').getBoundingClientRect().top-$('.bar').offsetHeight-6
+  if(top<0)window.scrollBy(0,top)
+}
+for(const v of views)$('#views').append(button(v,()=>switchView(v)))
+function tools(open){
+  $('#toolsToggle').setAttribute('aria-expanded',String(open))
+}
+$('#toolsToggle').onclick=()=>tools($('#toolsToggle').getAttribute('aria-expanded')!=='true')
+document.addEventListener('click',e=>{if(!e.target.closest('#toolsToggle'))tools(false)})
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('#toolsToggle').getAttribute('aria-expanded')==='true'){
+    tools(false)
+    $('#toolsToggle').focus()
+  }
+})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))tools(false)})
+$('#quickFree').onclick=()=>menu('free')
+function stockBar(){
+  const p=active(game),stock=$('#stock')
+  stock.replaceChildren()
+  stock.hidden=game.done||game.pending?.kind==='returnFear'||!art.board
+  if(!stock.hidden){
+    stock.setAttribute('aria-label',p.colour+' resources')
+    for(const k of ['coin','compass','tablet','arrowhead','jewel','idols']){
+      const el=make('span'),label=k==='idols'?'Unslotted idols':labels[k]
+      el.title=label
+      el.append(img(k==='idols'?'idolTokenBack':k,label),String(p[k]))
+      stock.append(el)
+    }
+    const workers=make('span','campCount',p.archaeologists+' in camp')
+    stock.append(workers)
+  }
+  $('#quickFree').hidden=game.done||!!game.pending||!actions(game).some(a=>a.free)
+  if(game.main&&!game.done&&!game.pending&&$('#quickFree').hidden&&!game.forcePass)$('#meta').textContent='Main action complete'
+}
 function render(replace=false){
   save(replace)
   const snake=game.board==='snake',name=trackFor(game).name
@@ -132,11 +200,9 @@ function render(replace=false){
   $('#meta').textContent=game.done?headline(finalResults(game)):['keep','returnFear'].includes(game.pending?.kind)?'Round upkeep':game.pending?'Resolve effect':game.forcePass?'Passing this round':game.main?'Free actions':'Main action available'
   $('#turn').textContent=game.done?'Results':game.pending?'Resolve':game.main?'Finish turn':'Actions'
   $('#latest').textContent=game.done?'All archaeologists have returned. Open Results to check the final scores.':game.log.at(-1)||'Tap a camp or idol on the island, or choose Actions.'
-  $('#views').replaceChildren(...views.map(v=>{
-    const b=button(v,()=>{state.view=v;zoom=false;render();focusView()})
-    b.setAttribute('aria-pressed',state.view===v)
-    return b
-  }))
+  $('#latest').title=$('#latest').textContent
+  stockBar()
+  for(const b of $('#views').children)b.setAttribute('aria-pressed',b.textContent===state.view)
   $('#players').replaceChildren(...game.players.map(({colour},i)=>{
     const b=button(colour,()=>{state.i=i;renderPlayer();save()})
     b.style.setProperty('--colour',hues[colour])
@@ -149,13 +215,15 @@ function focusView(){
   const surface=$('#surface')
   const target=surface.querySelector('.readyRoute.glassRoute')||surface.querySelector('.readyRoute')||surface.querySelector('.nextRoute.glassRoute')||surface.querySelector('.nextRoute')||surface.querySelector('.currentRow')
   const y=state.view==='Research'&&target?target.offsetTop-surface.clientHeight/2:0
-  surface.scrollTo(0,y)
+  surface.scrollTo(0,state.view==='Island'&&surface.querySelector('.scene')?surface.scrollHeight:y)
 }
 function renderPlayer(){
   const p=game.players[state.i],e=$('#expedition')
   Array.from($('#players').children).forEach((el,i)=>el.setAttribute('aria-pressed',i===state.i))
   const heading=make('div','heading')
+  const inspecting=state.i!==game.active&&!game.done
   heading.append(make('h3','',p.colour+' expedition'),make('span','sub',p.seat===game.first+1?'Starting player':'Seat '+p.seat))
+  if(inspecting)heading.append(button('Back to '+active(game).colour,()=>$('#players').children[game.active].click(),'backSeat'))
   const stats=make('div','stats')
   for(const [id,label] of [['coin','coin'],['compass','compass'],['tablet','tablet'],['arrowhead','arrowhead'],['jewel','jewel']]){
     const t=make('span')
@@ -165,6 +233,7 @@ function renderPlayer(){
   }
   stats.append(make('span','','·  '+p.archaeologists+' in camp'))
   e.replaceChildren(heading,stats)
+  stats.hidden=!!art.board&&state.i===game.active&&!$('#stock').hidden
   if(art.board){
     const mat=tile('player'+p.colour,p.colour+' player board',p.archaeologists+' in camp · '+p.deck.length+' in deck')
     mat.className='mat'
@@ -231,7 +300,8 @@ function renderPlayer(){
     e.append(assistants)
   }
   const headingText=p.hand.length+' in hand · '+p.deck.length+' in deck · '+p.play.length+' in play'
-  e.append(make('p','sub',headingText))
+  const counts=make('p','sub handCount',headingText)
+  e.append(counts)
   function row(list,hand){
     const h=make('div','hand')
     for(const c of list){
@@ -250,6 +320,10 @@ function renderPlayer(){
     e.append(h)
   }
   row(p.hand,true)
+  if(state.view==='Hand'||matchMedia('(max-height:520px) and (min-width:530px)').matches){
+    const cards=e.lastElementChild
+    stats.after(counts,cards)
+  }
   if(p.play.length){e.append(make('p','sub','In play'));row(p.play,false)}
   e.append(make('p','sub',p.idols+' available idol'+(p.idols===1?'':'s')+' · '+p.slots.filter(Boolean).length+' of 4 slots used'+(p.fearTiles?' · '+p.fearTiles+' Fear tiles':'')))
   if(p.sacrificed)e.append(make('p','sub','Idols returned at the rescue bridge · '+p.sacrificed))
@@ -268,11 +342,11 @@ function renderPlayer(){
 function renderSurface(){
   const surface=$('#surface'),hint=$('#hint'),view=state.view
   $('main').classList.toggle('handOnly',view==='Hand')
+  surface.dataset.view=view
   surface.replaceChildren()
   hint.replaceChildren()
   if(view==='Hand'){
     surface.hidden=true
-    hint.append(make('span','','Select a colour to inspect its cards.'))
     return
   }
   surface.hidden=false
@@ -281,6 +355,7 @@ function renderSurface(){
   const scene=make('div','scene')
   scene.style.aspectRatio=w+'/'+h
   if(zoom)scene.style.width='185%'
+  if(whole)scene.style.width='min(100%, calc(var(--room) * '+w/h+'))'
   const base=img(view==='Supply'?'supply':game.board==='snake'?'snake':'board',view)
   base.className='base'
   Object.assign(base.style,{position:'absolute',width:(view==='Supply'?660:700)*100/w+'%',left:-100*left/w+'%',top:-100*top/h+'%'})
@@ -319,11 +394,16 @@ function renderSurface(){
       if(tile){
         piece(tile,'Dig at site '+(i+1),x,y-31,76).onclick=open
         if(guard)piece(guard,'Guardian at site '+(i+1),x,y-43,62).onclick=open
-      }else{
+      }else if(face){
         if(hidden.length)piece('idolTokenBack','Face-down idol',x-17,y,31,'Take both idols. Resolve only the face-up one.').onclick=open
         piece(face,idolNames[Number(face.slice(-1))]+' idol',x+(level===2?17:0),y,31).onclick=open
       }
-      mark(worker,x,y+26,open)
+      if(!face&&!tile){
+        zone.classList.add('waitingIdol')
+        zone.textContent='Resolve'
+        zone.onclick=()=>menu()
+      }
+      mark(worker,x,y+26,!face&&!tile?()=>menu():open)
     })
     game.camps.forEach(({name,blocked,workers},i)=>{
       const [x,y,bx,by]=camps[i],open=()=>locationMenu('camp',i)
@@ -359,24 +439,30 @@ function renderSurface(){
   }
   surface.append(scene)
   const descriptions={Board:'Tap a card or tile to inspect it.',Island:game.camps.filter(c=>c.blocked).length+' double-boot spaces blocked',Research:'Gold · affordable. Dashed · missing resources.',Supply:game.assistants.flat().length+' assistants remaining'}
-  hint.append(make('span','',descriptions[view]),button(zoom?'Fit width':'Zoom in',()=>{zoom=!zoom;renderSurface()}))
+  hint.append(make('span','',descriptions[view]))
+  if(['Board','Island','Research'].includes(view)){
+    hint.append(button(whole?'Fit width':'Fit all',()=>changeScale(whole?'width':'whole')))
+  }
+  hint.append(button(zoom?'Fit width':'Zoom in',()=>changeScale(zoom?'width':'zoom')))
 }
 function listing(view,surface){
-  const pad=make('div','pad')
+  const pad=make('div',view==='Market'?'pad marketList':'pad')
   const title=t=>pad.append(make('h2','',t))
   const line=t=>pad.append(make('p','',t))
   if(view==='Board'||view==='Market'){
-    title('Round '+roman[game.round]+' · Market')
+    if(view==='Board')title('Round '+roman[game.round]+' · Market')
     const p=active(game)
-    if(!game.done)line(p.colour+' · '+p.coin+' coins · '+p.compass+' compasses')
-    line(game.done?'Final market · Tap a card to inspect it.':game.main?'Refill at the end of the turn.':'Tap a card for its price and purchase options.')
-    const grid=make('div','grid')
+    if(!game.done&&!art.board)line(p.colour+' · '+p.coin+' coins · '+p.compass+' compasses')
     const legal=actions(game)
+    line(game.done?'Final market':game.main?'Refill at the end of the turn.':game.pending?'Resolve the current choice before buying.':legal.some(a=>a.id.startsWith('buy:'))?'Gold outline · affordable now':'No affordable cards at the moment.')
+    const grid=make('div','grid')
     for(const id of game.market){
       if(!id){grid.append(make('div','gap','Refill at turn end'));continue}
       const b=tile(id,labels[id],'',true)
       b.onclick=()=>marketCard(id)
-      if(legal.some(a=>a.id==='buy:'+id))b.classList.add('canBuy')
+      const affordable=legal.some(a=>a.id==='buy:'+id)
+      if(affordable)b.classList.add('canBuy')
+      b.setAttribute('aria-description',price(catalogue[id])+(affordable?' · Affordable':''))
       b.append(make('small','',price(catalogue[id])))
       grid.append(b)
     }
@@ -404,6 +490,11 @@ function listing(view,surface){
   }
   surface.append(pad)
 }
+// An orientation change can turn the side panel into a much shorter column.
+matchMedia('(max-height:520px) and (min-width:530px)').addEventListener('change',()=>{
+  renderPlayer()
+  $('aside').scrollTop=0
+})
 let draft=[]
 function boardInfo(){
   const snake=$('#boardChoice').value==='snake'
@@ -441,10 +532,12 @@ $('#options').onsubmit=e=>{
   const n=+$('#count').value,s=+$('#seed').value,order=draft.slice(0,n)
   game=start(n,s,order,$('#boardChoice').value)
   state={n,s,order,i:0,view:'Board'}
-  zoom=false
+  resetViewport()
   $('#settings').close()
   render(true)
+  $('aside').scrollTop=0
   $('#surface').scrollTo(0,0)
+  window.scrollTo(0,0)
 }
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close())
 $('#art').onclick=$('#load').onclick=()=>$('#import').showModal()
@@ -472,7 +565,8 @@ const move=$('#move'),box=$('#moves')
 const choiceTitle={idolRefresh:'Refresh an assistant',keep:'Keep or discard',discard:'Discard for a jewel',upgrade:'Upgrade a resource',exile:'Exile a card',draw:'Draw a card',choice:'Choose a site reward'}
 function panel(title,subtitle=''){
   const p=active(game)
-  box.replaceChildren(make('small','',(game.done?trackFor(game).name.toUpperCase():game.pending?.kind==='returnFear'?'ALL EXPEDITIONS':p.colour.toUpperCase())+'  /  ROUND '+roman[game.round]),make('h2','',title))
+  $('#movePlayer').textContent=(game.done?trackFor(game).name.toUpperCase():game.pending?.kind==='returnFear'?'ALL EXPEDITIONS':p.colour.toUpperCase())+'  /  ROUND '+roman[game.round]
+  box.replaceChildren(Object.assign(make('h2','',title),{id:'moveTitle',tabIndex:-1}))
   if(subtitle)box.append(make('p','sub',subtitle))
   const bar=make('div','stats')
   for(const id of ['coin','compass','tablet','arrowhead','jewel']){
@@ -484,6 +578,7 @@ function panel(title,subtitle=''){
   bar.append(make('span','',p.archaeologists+' in camp'))
   if(!game.done&&game.pending?.kind!=='returnFear')box.append(bar)
   if(!move.open)move.showModal()
+  $('#moveTitle').focus({preventScroll:true})
   move.scrollTop=0
 }
 function showPiece(id,name){
@@ -712,19 +807,29 @@ function dispatch(cmd,back){
   if(back)return back()
   if(cmd==='pass'||cmd==='end'||before.pending?.kind==='keep'){
     move.close()
-    if(old!==game.active||game.round!==before.round)window.scrollTo(0,0)
+    if(old!==game.active||game.round!==before.round){
+      $('aside').scrollTop=0
+      places.delete('Research')
+      if(state.view==='Research'&&!zoom)focusView()
+      window.scrollTo(0,0)
+    }
     return
   }
   if(game.main)return result()
   move.close()
 }
+function endButton(){
+  return button(game.forcePass?'End turn and pass':'End turn',()=>dispatch('end'),'gold wide')
+}
 function result(){
-  panel('Main action complete','You can still use free actions before ending your turn.')
+  const free=actions(game).some(a=>a.free)
+  panel('Main action complete',free?'You can still use free actions before ending your turn.':'')
   for(const text of game.log.slice(game.lastMain??-1))box.append(make('div','event',text))
   const s=game.sites[game.lastSite]
   if(s?.tile)showPiece(s.tile,'Site '+(game.lastSite+1))
   if(s?.guardian)showPiece(s.guardian,'Guardian · '+describe(guardian(s.guardian).cost))
-  box.append(button(game.forcePass?'End turn and pass':'End turn',()=>dispatch('end'),'gold wide'),button('Free actions',()=>menu('free'),'wide'))
+  box.append(endButton())
+  if(free)box.append(button('Free actions',()=>menu('free'),'wide'))
 }
 function boon(w){
   const power=guardian(w.id).boon
@@ -773,7 +878,13 @@ function menu(mode){
     }
     if(q.op==='fromStack')showPiece(q.tile,'Revealed site')
     if(q.i!==undefined&&game.sites[q.i].tile)showPiece(game.sites[q.i].tile,'Site '+(q.i+1))
-    for(const a of actions(game).filter(a=>!a.free))option(a)
+    const choices=actions(game).filter(a=>!a.free)
+    if(q.kind==='keep'){
+      const quick=make('div','shortcuts')
+      for(const a of choices.filter(a=>a.id==='keep'||a.id==='dropAll'))quick.append(button(a.label,()=>dispatch(a.id),'wide'))
+      box.append(quick)
+      for(const a of choices.filter(a=>a.id.startsWith('drop:')))option(a)
+    }else for(const a of choices)option(a)
     if(q.kind!=='keep'&&actions(game).some(a=>a.free)){
       const d=make('details')
       d.append(make('summary','','Free actions during this effect'))
@@ -789,17 +900,21 @@ function menu(mode){
   if(mode==='free'){
     panel('Free actions','Cards played for their effects cannot also pay for travel.')
     freeOptions(()=>menu('free'))
-    box.append(button('Back to actions',()=>menu(),'wide'))
+    if(game.main)box.append(endButton())
+    box.append(button(game.main?'Review action':'Back to actions',()=>menu(),'wide'))
     return
   }
   if(game.main)return result()
   panel('Choose an action','Play free effects now or choose a destination to review payment.')
-  box.append(button('Free actions',()=>menu('free'),'gold wide'),button('Pass for this round',confirmPass,'wide'))
   const opts=actions(game)
-  box.append(button('Research · '+opts.filter(a=>a.id.startsWith('research:')).length+' affordable',()=>researchMenu(),'wide'))
+  const shortcuts=make('div','shortcuts')
+  if(opts.some(a=>a.free))shortcuts.append(button('Free actions',()=>menu('free'),'gold wide'))
+  shortcuts.append(button('Pass for this round',confirmPass,'wide'))
+  box.append(shortcuts)
+  shortcuts.append(button('Research · '+opts.filter(a=>a.id.startsWith('research:')).length+' affordable',()=>researchMenu(),'wide'))
   const buys=opts.filter(a=>a.id.startsWith('buy:'))
   const plays=opts.filter(a=>!a.free&&/^(use|passCard|assist):/.test(a.id))
-  box.append(button('Buy a card · '+buys.length+' affordable',()=>{
+  shortcuts.append(button('Buy a card · '+buys.length+' affordable',()=>{
     panel('Buy a card','Tap a picture to inspect. Choose a price to buy.')
     for(const id of game.market.filter(Boolean)){
       const opt=buys.find(a=>a.image===id)
@@ -816,14 +931,19 @@ function menu(mode){
   for(const [type,heading] of [['guard','Overcome a guardian'],['camp','Dig at camp'],['site','Island sites']]){
     const group=all.filter(t=>t.type===type&&(type!=='camp'||!t.slot)||type==='guard'&&t.type==='campGuard')
     if(!group.length)continue
-    box.append(make('h3','',heading))
+    const section=make('div','destinations')
+    let count=0
     for(const t of group){
       const available=type==='camp'?all.filter(a=>a.type==='camp'&&a.i===t.i&&!a.reason):t.reason?[]:[t]
-      const b=button(type==='camp'?game.camps[t.i].name:t.label,()=>locationMenu(type,t.i),'place')
+      const ready=available.some(a=>payments(game,a).length)
+      if(ready)count++
+      const b=button(type==='camp'?game.camps[t.i].name:t.label,()=>locationMenu(t.type,t.i),'place'+(ready?' payable':''))
       const detail=available.length?available.map(a=>describe(a.cost)).join(' / '):t.reason
       b.append(make('span','sub',detail+(type==='site'?' · '+t.note:'')))
-      box.append(b)
+      if(!ready&&available.length)b.append(make('span','shortfall','Cannot pay yet'))
+      section.append(b)
     }
+    box.append(make('h3','',heading+' · '+count+' available'),section)
   }
 }
 function confirmPass(){
@@ -842,6 +962,7 @@ function confirmPass(){
 }
 function locationMenu(type,i){
   const camp=type==='camp'||type==='campGuard',s=game.sites[i],again=()=>locationMenu(type,i)
+  if(!camp&&!s.face&&!s.tile)return menu()
   const list=camp?[target(game,'camp',i),target(game,'camp',i,1)]:[target(game,'site',i)]
   if(camp&&game.camps[i].guardian)list.unshift(target(game,'campGuard',i))
   if(!camp&&s.guardian)list.unshift(target(game,'guard',i))
@@ -859,10 +980,10 @@ function locationMenu(type,i){
       box.append(button('Confirm payment',()=>dispatch({type:t.type,i,slot:t.slot,payment:j}),'gold wide'),button('Cancel',again,'wide'))
     },'option')))
   }
-  if(!game.pending&&!game.done){
-    box.append(make('h3','','Free actions'))
+  if(!game.pending&&!game.done&&actions(game).some(a=>a.free)){
     freeOptions(again)
   }
+  if(!game.done)box.append(button(game.pending?'Back to choice':'Back to actions',()=>menu(),'wide'))
 }
 $('#turn').onclick=()=>menu()
 $('#log').onclick=()=>{
