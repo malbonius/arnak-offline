@@ -1,3 +1,6 @@
+import {catalogue} from './catalogue.mjs'
+import {refill,shiftStaff} from './market.mjs'
+import {cardActions,effectChoices,runEffects,migrate} from './effects.mjs'
 // Inputs are the image IDs of the v2 pack. IDs stay stable when decks are shuffled.
 import {cards} from './cards.mjs'
 import {setup,idolNames} from './setup.mjs'
@@ -26,9 +29,9 @@ const itemTravel={
  '2-16':'ship','2-18':'car','2-19':'ship','2-20':'car','2-22':'ship',
  '3-2':'ship','3-4':'ship','3-8':'car car','3-15':'ship ship','3-19':'plane','3-23':'car','4-0':'car','4-1':'ship'
 }
-export const artId=(p,c)=>c.type==='item'?c.id:c.type==='fear'?'fear':p.colour.toLowerCase()+c.id.split('-')[1]
-export const travel=c=>c.type==='item'?itemTravel[c.id.slice(5)]:c.type==='fear'?'boot':Number(c.id.split('-')[1])%2?'ship':'car'
-export const cardName=c=>(cards.item[c.id]||({funding:'Funding',exploration:'Exploration',fear:'Fear'})[c.type])+' · '+travel(c)
+export const artId=(p,c)=>catalogue[c.id]?c.id:c.type==='fear'?'fear':p.colour.toLowerCase()+c.id.split('-')[1]
+export const travel=c=>c.type==='artefact'?(c.id==='artefact-1-8'?'plane plane':'plane'):c.type==='item'?itemTravel[c.id.slice(5)]:c.type==='fear'?'boot':Number(c.id.split('-')[1])%2?'ship':'car'
+export const cardName=c=>(catalogue[c.id]?.name||({funding:'Funding',exploration:'Exploration',fear:'Fear'})[c.type])+' · '+travel(c)
 export const roman=['','I','II','III','IV','V']
 export function describe(text){
  if(text==='choice')return '2 compasses or a free item'
@@ -42,11 +45,11 @@ export function describe(text){
 }
 export function start(n,seed,order){
  const g=setup(n,seed,order)
- Object.assign(g,{version:4,main:false,passed:[],first:0,pending:null,exile:[],serial:0,log:[],done:false})
+ Object.assign(g,{version:5,main:false,passed:[],first:0,pending:null,exile:[],serial:0,log:[],done:false})
  for(const p of g.players)Object.assign(p,{tablet:0,arrowhead:0,jewel:0,play:[],idols:0,slots:[],won:[],fearTiles:0})
  for(const c of g.camps)c.workers=[null,null]
  for(const s of g.sites)Object.assign(s,{worker:null,tile:null,guardian:null})
- return g
+ return migrate(g)
 }
 const check=(v,msg='That action is unavailable')=>{if(!v)throw Error(msg)}
 export const active=g=>g.players[g.active]
@@ -99,6 +102,10 @@ function uncover(g,i){
    g.pending={kind:face===3?'exile':'upgrade',i,discover:true}
    return
  }
+ if(face===5&&p.assistants.some(a=>a.used)){
+   g.pending={kind:'idolRefresh',i,discover:true}
+   return
+ }
  if(face===5)log(g,'No exhausted assistant to refresh')
  else change(g,['coin','compass','tablet'][face])
  reward(g,i,true)
@@ -119,10 +126,9 @@ function cleanup(g){
  if(g.active<n){g.pending={kind:'keep'};return}
  g.pending=null
  g.players.forEach((p,i)=>recycle(p,g.seed+Math.imul(g.round*4+i,0x9e3779b9)))
- g.exile.push(...g.market.splice(g.staff-1,2))
- g.market.unshift(g.artefacts.shift(),g.artefacts.shift())
+ shiftStaff(g)
  g.round++
- g.staff++
+
  g.first=(g.first+1)%n
  g.active=g.first
  g.passed=[]
@@ -130,21 +136,34 @@ function cleanup(g){
 }
 function advance(g,pass){
  const n=g.players.length
- if(pass)g.passed.push(g.active)
+ active(g).travelPool=[]
+ if(pass||g.forcePass)g.passed.push(g.active)
+ g.forcePass=false
  g.main=false
  if(g.passed.length<n){
    do{g.active=(g.active+1)%n}while(g.passed.includes(g.active))
    return
  }
  for(const s of g.sites){
-   if(s.worker!==null&&s.guardian){
+   if(s.worker!==null&&s.guardian&&!g.players[s.worker].mask){
      fear(g,g.players[s.worker])
      g.log.push(roman[g.round]+' · '+g.players[s.worker].colour+' · Gained Fear on return')
    }
    s.worker=null
  }
- for(const c of g.camps)c.workers=[null,null]
- for(const p of g.players)p.archaeologists=2
+ for(const c of g.camps){
+   if(c.guardian)for(const w of c.workers)if(w!==null&&!g.players[w].mask){
+     fear(g,g.players[w])
+     g.log.push(roman[g.round]+' · '+g.players[w].colour+' · Gained Fear on return')
+   }
+   c.workers=[null,null]
+ }
+ for(const p of g.players){
+   p.archaeologists=2
+   p.mask=false
+   p.flight=false
+   if(g.round<5)p.assistants.forEach(a=>a.used=false)
+ }
  if(g.round===5){g.done=true;return}
  g.active=0
  cleanup(g)
@@ -160,6 +179,14 @@ export function target(g,type,i,slot=0){
    note=describe(campRewards[i])
    if(slot&&c.blocked)reason='Blocked for this game'
    else if(c.workers[slot]!==null)reason='Occupied by '+g.players[c.workers[slot]].colour
+ }else if(type==='campGuard'){
+   check(c?.guardian)
+   const guard=guardian(c.guardian)
+   cost=guard.cost
+   label='Overcome · '+c.name
+   note='Boon · '+guard.boon+' · 5 points'
+   image=c.guardian
+   if(!c.workers.includes(g.active))reason='Your archaeologist must be here'
  }else if(type==='guard'){
    check(s?.guardian)
    const guard=guardian(s.guardian)
@@ -177,7 +204,7 @@ export function target(g,type,i,slot=0){
    image=s.tile||s.face
    if(s.worker!==null)reason='Occupied by '+g.players[s.worker].colour
  }
- if(!reason&&type!=='guard'&&!p.archaeologists)reason='Both archaeologists are out'
+ if(!reason&&type!=='guard'&&type!=='campGuard'&&!p.archaeologists)reason='Both archaeologists are out'
  if(g.done||g.main||g.pending)reason='No main action available'
  return {type,i,slot,cost,label,note,reason,image}
 }
@@ -192,6 +219,8 @@ export function payments(g,t){
    const {boon}=guardian(w.id)
    if(!w.used&&transport.includes(boon))sources.push({id:w.id,label:'Boon · '+boon,icons:[boon]})
  }
+ p.travelPool.forEach((icon,i)=>sources.push({id:'pool'+i,label:'Travel · '+icon,icons:[icon]}))
+ if(p.flight)for(const source of sources)source.icons.fill('plane')
  const coins=p.coin-fixed.filter(k=>k==='coin').length
  for(let j=0;j<Math.min(route.length,Math.floor(coins/2));j++)sources.push({id:'pilot'+j,label:'Pilot · 2 coins',icons:['plane']})
  const options=[],seen=new Set()
@@ -211,20 +240,27 @@ export function payments(g,t){
  search(0,route.length,[])
  return cost.includes('discard')?p.hand.flatMap(c=>options.map(o=>({...o,discard:c.id,label:'Discard '+cardName(c)}))):options
 }
-function commit(g,t,pay){
- const p=active(g),s=g.sites[t.i]
+function payCost(g,pay){
+ const p=active(g)
  for(const k of pay.fixed)change(g,k,-1)
  for(const id of pay.ids){
    if(id.startsWith('pilot'))change(g,'coin',-2)
+   else if(id.startsWith('pool'))p.travelPool[Number(id.slice(4))]=null
    else if(id.startsWith('guardian'))p.won.find(w=>w.id===id).used=true
    else p.play.push(take(p.hand,id))
  }
+ p.travelPool=p.travelPool.filter(Boolean)
+ // A double icon used by a free action can pay a second cost this turn.
  if(pay.discard)p.play.push(take(p.hand,pay.discard))
+}
+function commit(g,t,pay){
+ const p=active(g),s=t.type==='campGuard'?g.camps[t.i]:g.sites[t.i]
+ payCost(g,pay)
+ if(!g.main)g.lastMain=g.log.length
  g.main=true
- g.lastMain=g.log.length
- g.lastSite=t.type==="camp"?null:t.i
+ g.lastSite=t.type.startsWith("camp")?null:t.i
  log(g,t.label+' · '+describe(t.cost)+(pay.label===describe(t.cost)?'':' · '+pay.label))
- if(t.type==='guard'){
+ if(t.type==='guard'||t.type==='campGuard'){
    p.won.push({id:s.guardian,used:false})
    s.guardian=null
    return
@@ -241,7 +277,7 @@ function commit(g,t,pay){
  }
 }
 export function targets(g){
- return [...g.camps.flatMap((_,i)=>[target(g,'camp',i),target(g,'camp',i,1)]),
+ return [...g.camps.flatMap((c,i)=>[target(g,'camp',i),target(g,'camp',i,1),...(c.guardian?[target(g,'campGuard',i)]:[])]),
  ...g.sites.flatMap((s,i)=>[target(g,'site',i),...(s.guardian?[target(g,'guard',i)]:[])])]
 }
 // The same choices drive the interface and validate replayed commands.
@@ -257,7 +293,7 @@ function choices(g){
  }
  function finish(){
    g.pending=null
-   if(q.kind==='upgrade'||q.kind==='exile')reward(g,q.i,true)
+   if(q.kind==='upgrade'||q.kind==='exile'||q.kind==='idolRefresh')reward(g,q.i,true)
    else if(q.kind!=='discard')complete(g,q.i,q.discover)
  }
  function exile(prefix,after,free){
@@ -275,7 +311,11 @@ function choices(g){
    for(const [a,b] of [['tablet','arrowhead'],['arrowhead','jewel']])if(p[a])
      add(prefix+a,'Trade '+a+' for '+b,()=>{change(g,a,-1);change(g,b);after()},b,free)
  }
- if(q){
+ if(q?.kind==='effect'){
+   effectChoices(g,api,add)
+   if(['keepOne','putBack','mustDiscard'].includes(q.op))return list
+ }else if(q){
+   if(q.kind==='idolRefresh')for(const a of p.assistants)if(a.used)add('refresh:'+a.id,'Refresh assistant',()=>{a.used=false;finish()},a.id)
    if(q.kind==='exile')exile('exile:',finish,false)
    if(q.kind==='upgrade')trades('trade:',finish,false)
    if(q.kind==='discard')for(const c of p.hand)add('discard:'+c.id,'Discard '+cardName(c)+' for 1 jewel',()=>{
@@ -293,20 +333,19 @@ function choices(g){
      })
    }else add('skip','Skip optional effect',finish)
  }else if(g.main)add('end','End turn',()=>{
-   if(g.market.includes(null)&&g.items.length){
-     g.market=g.market.filter(Boolean)
-     g.market.push(g.items.shift())
-   }
+   refill(g)
    advance(g,false)
  })
  else add('pass','Pass for this round',()=>advance(g,true))
+ cardActions(g,api,add)
  for(const c of p.hand)if(['funding','exploration'].includes(c.type)){
    const key=c.type==='funding'?'coin':'compass'
    add('play:'+c.id,cardName(c)+' · gain 1 '+key,()=>{p.play.push(take(p.hand,c.id));change(g,key)},artId(p,c),true)
  }
- if(p.idols&&p.slots.length<4){
-   const slot=(id,label,fn,image)=>add('slot:'+id,'Slot '+(p.slots.length+1)+' · '+label,()=>{
-     p.idols--;p.slots.push(id);fn()
+ if(p.idols&&p.slots.filter(Boolean).length<4){
+   const next=p.slots.includes(null)?p.slots.indexOf(null):p.slots.length
+   const slot=(id,label,fn,image)=>add('slot:'+id,'Slot '+(next+1)+' · '+label,()=>{
+     p.idols--;p.slots[next]=id;fn()
    },image,true)
    if(p.coin)slot('jewel','Pay 1 coin for 1 jewel',()=>{change(g,'coin',-1);change(g,'jewel')},'jewel')
    slot('arrowhead','Gain 1 arrowhead',()=>change(g,'arrowhead'),'arrowhead')
@@ -326,7 +365,7 @@ function choices(g){
 }
 export const actions=g=>choices(g).map(({run,...a})=>a)
 export function step(previous,command){
- const g=structuredClone(previous)
+ const g=migrate(structuredClone(previous))
  check(!g.done)
  if(typeof command==='string'){
    const a=choices(g).find(a=>a.id===command)
@@ -341,5 +380,8 @@ export function step(previous,command){
    check(pay)
    commit(g,t,pay)
  }
+ runEffects(g,api)
  return g
 }
+
+const api={active,log,change,take,fear,draw,cardName,artId,sites,describe,targets,payments,commit,travel,pay:payCost}

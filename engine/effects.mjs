@@ -1,0 +1,351 @@
+import {catalogue,freeItem} from './catalogue.mjs'
+import {acquire,offers} from './market.mjs'
+import {researchChoices,assistantPower} from './research.mjs'
+const trips={aeroplane:['plane',2],balloon:['plane',3],boots:['boot boot',0],turtle:['ship',0],ostrich:['car',0]}
+const shopping={
+ rod:{type:'item',discount:3,peek:true},precision:{type:'artefact',discount:3,peek:true},
+ whip:{type:'artefact',discount:4},airdrop:{type:'item',gain:true,destination:'hand'},
+ monkey:{type:'item',gain:true,destination:'top'},discount:{discount:1},discount2:{discount:2},
+ freeArtefact:{type:'artefact',gain:true}
+}
+const titles={
+ first:'Use the new artefact?',draw:'Draw a card',bottom:'Draw from the bottom',exile:'Exile a card',upgrade:'Upgrade a resource',
+ staff:'Relocate to camp or level I',sandals:'Relocate to camp',return:'Return an archaeologist',crown:'Move a guardian',
+ starSecond:'Activate a different camp',stars:'Activate two different camps',tent:'Activate an occupied site',dog:'Choose an empty camp',
+ lantern:'Activate a camp',binoculars:'Activate a discovered level I site',trap:'Overcome an unoccupied or friendly guardian',
+ club:'Overcome a guardian',revolver:'Spend a compass to overcome',shell:'Send a worker to camp for free',
+ twice:'Activate this camp again?',knife:'Choose two different benefits',key:'Return a slotted idol',
+ sundial:'Choose a reward',obsidian:'Draw from the bottom',crystal:'Draw from the top',keepOne:'Choose one to keep',
+ putBack:'Return one to the top?',salvage:'Recover an exiled item',stone:'Reveal a level I tile',skull:'Reveal a level II tile',
+ journal:'Move the notebook for free',blade:'Research with a discount',idolResearch:'Research with a discount',
+ order:'Choose the reward order',recruit:'Recruit a silver assistant',promote:'Upgrade an assistant',templeBonus:'Choose a temple bonus',
+ refresh:'Refresh an assistant',horn:'Exchange an assistant',coconut:'Copy a silver effect',wine:'Copy a gold effect',
+ hook:'Discard to draw and exile',rope:'Discard to draw twice',parrot:'Discard for a jewel',drum:'Discard to refresh two assistants',
+ trowel:'Trade for a jewel',pickaxe:'Trade for a tablet and arrowhead',drawDiscard:'Draw, then discard',mustDiscard:'Discard one card',
+ fromStack:'Activate the revealed tile',drawPile:'Choose an item or two compasses',campTrade:'Discard for a jewel'
+}
+const push=(g,...ops)=>g.effects.unshift(...ops.map(x=>typeof x==='string'?{op:x}:x))
+const put=(g,text)=>push(g,...text.split(' '))
+export function migrate(g){
+ g.version=5
+ if(!g.effects)g.effects=[]
+ for(const p of g.players){
+   p.assistants??=[]
+   p.templeTiles??=[]
+   p.travelPool??=[]
+ }
+ return g
+}
+export function runEffects(g,api){
+ const p=api.active(g)
+ while(!g.pending&&g.effects.length){
+   const q=g.effects.shift(),op=q.op
+   if(op in g.supply)api.change(g,op)
+   else if(op==='fear')api.fear(g,p)
+   else if(op==='resume')g.pending=q.value
+   else if(op==='flight')p.flight=true
+   else if(op==='mask')p.mask=true
+   else if(op==='brush')api.change(g,'compass',Math.min(3,p.idols+p.slots.filter(Boolean).length))
+   else if(op==='theodolite')api.change(g,'compass',2-p.archaeologists)
+   else if(op==='bow')api.change(g,'compass',Math.min(3,p.won.length+g.camps.filter(c=>c.guardian&&c.workers.includes(g.active)).length+g.sites.filter(s=>s.guardian&&s.worker===g.active).length))
+   else if(op==='hammer'){
+     const i=g.market.findLastIndex(id=>catalogue[id]?.type==='item')
+     if(i>=0){g.exile.push(g.market[i]);g.market[i]=null}
+   }else if(op==='draw'&&!p.deck.length||op==='bottom'&&!p.deck.length)api.log(g,'Deck empty')
+   else if(op==='refresh'&&!p.assistants.some(a=>a.used))api.log(g,'No exhausted assistant')
+   else {
+     const title=shopping[op]?'Choose a card':trips[op]?'Dig or discover with a discount':titles[op]||'Choose an assistant effect'
+     g.pending={...q,kind:'effect',title}
+   }
+ }
+}
+function begin(g){
+ g.main=true
+ g.lastMain=g.log.length-1
+ g.lastSite=null
+}
+function interrupt(g,effect){
+ if(g.pending)push(g,{op:'resume',value:g.pending})
+ g.pending=null
+ put(g,effect)
+}
+export function cardActions(g,api,add){
+ const p=api.active(g),main=!g.main&&!g.pending
+ if(main)for(const o of offers(g))if(o.afford){
+   add('buy:'+o.id,'Buy '+o.label,()=>{begin(g);acquire(g,o,null,api)},o.id)
+ }
+ if(g.pending?.kind==='effect'&&['keepOne','putBack','mustDiscard'].includes(g.pending.op))return
+ for(const c of p.hand){
+   const d=catalogue[c.id]
+   if(!d)continue
+   const free=freeItem(d)
+   if(!free&&!main||d.type==='artefact'&&!p.tablet)continue
+   const use=(effect,pass=false)=>{
+     if(!free||pass)begin(g)
+     if(d.type==='artefact')api.change(g,'tablet',-1)
+     api.take(p.hand,c.id)
+     if(d.mode==='exile')g.exile.push(c.id)
+     else p.play.push(c)
+     if(pass)g.forcePass=true
+     interrupt(g,effect)
+   }
+   const label=d.mode==='exile'?'Exile to use ':d.type==='artefact'?'Pay 1 tablet · ':free?'Free · ':'Play '
+   add('use:'+c.id,label+d.name+(free?' · '+api.describe(d.effect):''),()=>use(d.effect),c.id,free)
+   if(main&&['chronometer','watch'].includes(d.mode)){
+     const key=d.mode==='watch'?'coin':'compass'
+     add('passCard:'+c.id,d.name+' · Pass for '+api.describe([key,key,key].join(' ')),()=>use([key,key,key].join(' '),true),c.id)
+   }
+ }
+ p.assistants.forEach(a=>{
+   const free=a.id!=='assistant9'
+   if(!a.used&&(free||main)){
+     const power=assistantPower(a.id,a.gold)
+     add('assist:'+a.id,(a.gold?'Gold':'Silver')+' assistant · '+api.describe(power),()=>{
+       if(!free)begin(g)
+       a.used=true
+       interrupt(g,power)
+     },a.id,free)
+   }
+ })
+}
+function guarded(g){
+ return [
+   ...g.sites.map((s,i)=>({s,name:'site '+(i+1),mine:s.worker===g.active,other:s.worker!==null&&s.worker!==g.active})),
+   ...g.camps.map(s=>({s,name:s.name,mine:s.workers.includes(g.active),other:s.workers.some(w=>w!==null&&w!==g.active)}))
+ ].filter(x=>x.s.guardian)
+}
+function workers(g){
+ const out=[]
+ g.camps.forEach((c,i)=>c.workers.forEach((worker,j)=>{
+   if(worker===g.active)out.push({label:c.name+' · '+(j+1),remove:()=>{c.workers[j]=null}})
+ }))
+ g.sites.forEach((s,i)=>{
+   if(s.worker===g.active)out.push({label:'Site '+(i+1),remove:()=>{s.worker=null}})
+ })
+ return out
+}
+function activate(g,api,loc){
+ if(loc.camp!==undefined){
+   put(g,['coin coin','compass compass','tablet tablet','arrowhead','campTrade'][loc.camp])
+ }else{
+   const tile=loc.tile
+   api.log(g,'Activation · '+api.describe(api.sites[tile]))
+   put(g,api.sites[tile].replace('choice','drawPile'))
+ }
+}
+function discountedTravel(g,api,op,option){
+ const [icons,discount]=trips[op]
+ for(const t of api.targets({...g,main:false,pending:null})){
+   if(t.reason||!['camp','site'].includes(t.type))continue
+   const due=t.cost.split(' ')
+   for(let j=0;j<discount;j++)if(due.includes('compass'))due.splice(due.indexOf('compass'),1)
+   for(const icon of icons.split(' ')){
+     const i=due.findIndex(k=>['boot','car','ship'].includes(k)&&(k==='boot'||icon==='plane'||icon===k))
+     if(i>=0)due.splice(i,1)
+   }
+   const cost=due.join(' '),reduced={...t,cost}
+   for(const pay of api.payments(g,reduced)){
+     const label=[t.label,api.describe(pay.fixed.join(' ')),pay.ids.length?pay.label:''].filter(Boolean).join(' · ')
+     option(label,()=>api.commit(g,reduced,pay),t.image)
+   }
+ }
+}
+export function effectChoices(g,api,add){
+ const p=api.active(g),q=g.pending,op=q.op
+ let index=0,required=false
+ const more=(...ops)=>push(g,...ops)
+ const option=(label,fn,image)=>add('resolve:'+op+':'+index++,label,()=>{
+   g.pending=null
+   fn()
+ },image)
+ const spend=(key,amount=1)=>api.change(g,key,-amount)
+ const cardOption=(c,label,fn)=>option(label+api.cardName(c),fn,api.artId(p,c))
+ const trade=(a,b)=>{if(p[a])option('Pay 1 '+a+' · gain '+api.describe(b),()=>{spend(a);put(g,b)})}
+ const buy=settings=>{
+   const opts=offers(g,settings)
+   for(const o of opts)if(o.afford)option(o.label,()=>acquire(g,o,settings.destination,api),o.id)
+ }
+ if(shopping[op])buy(shopping[op])
+ else if(trips[op])discountedTravel(g,api,op,option)
+ else if(op==='first'){
+   option('Use '+catalogue[q.id].name+' · no tablet',()=>put(g,catalogue[q.id].effect),q.id)
+ }else if(op==='draw'||op==='bottom'){
+   if(p.deck.length)option(op==='bottom'?'Draw bottom card':'Draw top card',()=>p.hand.push(op==='bottom'?p.deck.pop():p.deck.shift()))
+ }else if(op==='drawPile'){
+   option('Gain 2 compasses',()=>api.change(g,'compass',2))
+   buy({type:'item',gain:true})
+   required=true
+ }else if(op==='exile'){
+   for(const zone of ['hand','play'])for(const c of p[zone])cardOption(c,zone==='play'?'In play · ':'Hand · ',()=>{
+     api.take(p[zone],c.id)
+     if(c.type==='fear')g.fear++
+     else g.exile.push(c.id)
+   })
+   if(p.fearTiles)option('Exile a Fear tile',()=>p.fearTiles--)
+ }else if(op==='upgrade'){trade('tablet','arrowhead');trade('arrowhead','jewel')}
+ else if(op==='trowel')trade('compass','jewel')
+ else if(op==='pickaxe')trade('compass','tablet arrowhead')
+ else if(['parrot','hook','rope','drum','campTrade','mustDiscard'].includes(op)){
+   const rewards={parrot:'jewel',hook:'draw exile',rope:'draw draw',drum:'refresh refresh',campTrade:'jewel'}
+   for(const c of p.hand)cardOption(c,'Discard ',()=>{
+     p.play.push(api.take(p.hand,c.id))
+     if(rewards[op])put(g,rewards[op])
+   })
+   required=op==='mustDiscard'
+ }else if(op==='knife'){
+   for(const k of ['coin','compass','tablet','exile'])if(k!==q.first)option('Choose '+k,()=>{
+     if(q.first)more(k)
+     else more(k,{op:'knife',first:k})
+   },k==='exile'?null:k)
+   required=true
+ }else if(op==='obsidian'||op==='crystal'){
+   for(let n=1;n<=Math.min(p.deck.length,op==='crystal'?3:2);n++)option('Draw '+n+' from the '+(op==='crystal'?'top':'bottom'),()=>{
+     const drawn=p.deck.splice(op==='crystal'?0:p.deck.length-n,n)
+     if(n===1)p.hand.push(drawn[0])
+     else more({op:'keepOne',drawn,crystal:op==='crystal'})
+   })
+ }else if(op==='keepOne'||op==='putBack'){
+   for(const c of q.drawn)cardOption(c,op==='keepOne'?'Keep ':'Return to top · ',()=>{
+     const chosen=api.take(q.drawn,c.id)
+     if(op==='keepOne')p.hand.push(chosen)
+     else p.deck.unshift(chosen)
+     if(q.crystal)more({op:'putBack',drawn:q.drawn})
+     else p.play.push(...q.drawn)
+   })
+   if(op==='putBack')option('Put all remaining cards in play',()=>p.play.push(...q.drawn))
+   required=true
+ }else if(op==='salvage'){
+   for(const id of g.exile)if(catalogue[id]?.type==='item')option('Recover '+catalogue[id].name,()=>{
+     g.exile.splice(g.exile.indexOf(id),1)
+     p.deck.push({type:'item',id})
+   },id)
+ }else if(op==='key'){
+   p.slots.forEach((v,i)=>{if(v)option('Empty slot '+(i+1),()=>{p.slots[i]=null;p.idols++})})
+ }else if(op==='sundial'){
+   option('Gain 2 tablets',()=>api.change(g,'tablet',2))
+   option('Pass for this round · gain 1 jewel',()=>{api.change(g,'jewel');g.forcePass=true})
+ }else if(op==='return'){
+   for(const w of workers(g))option('Return from '+w.label,()=>{w.remove();p.archaeologists++})
+   required=true
+ }else if(['club','trap','revolver'].includes(op)){
+   guarded(g).forEach(({s,name,mine,other})=>{
+     if((op==='trap'?other:!mine)||op==='revolver'&&!p.compass)return
+     option('Overcome at '+name,()=>{
+       if(op==='revolver')spend('compass')
+       p.won.push({id:s.guardian,used:false});s.guardian=null
+     },s.guardian)
+   })
+ }else if(['stone','skull'].includes(op)){
+   const deck=g.siteDecks[op==='stone'?0:1]
+   if(deck.length&&(op==='stone'||p.compass))option(op==='stone'?'Reveal level I':'Pay 1 compass · reveal level II',()=>{
+     if(op==='skull')spend('compass')
+     const tile=deck.shift()
+     deck.push(tile)
+     more({op:'fromStack',tile})
+   })
+ }else if(op==='fromStack'){
+   option('Activate · '+api.describe(api.sites[q.tile]),()=>activate(g,api,q),q.tile)
+   required=true
+ }else if(op==='twice'){
+   option('Activate '+g.camps[q.camp].name+' again',()=>activate(g,api,q))
+ }else if(['tent','lantern','dog','binoculars','shell','stars','starSecond','staff','sandals','crown'].includes(op)){
+   const places=[
+     ...g.camps.map((c,camp)=>({camp,guardian:c.guardian,label:c.name,level:0,occupied:c.workers.some(w=>w!==null),mine:c.workers.includes(g.active),space:c.workers.findIndex((w,j)=>w===null&&!(j&&c.blocked))})),
+     ...g.sites.map((s,i)=>({...s,i,label:'Site '+(i+1)+' · '+(s.tile?api.describe(api.sites[s.tile]):''),occupied:s.worker!==null,mine:s.worker===g.active})).filter(s=>s.tile)
+   ]
+   for(const loc of places){
+     const {camp,level,occupied,label,mine,tile}=loc
+     if(op==='tent'&&mine&&(level!==2||p.compass>=2))option(label+(level===2?' · 2 compasses':''),()=>{
+       if(level===2)spend('compass',2)
+       activate(g,api,loc)
+     },tile)
+     if(op==='lantern'&&!level||op==='dog'&&!level&&!occupied||op==='binoculars'&&level===1||op==='starSecond'&&!level&&camp!==q.camp)option(label,()=>activate(g,api,loc),tile)
+     if(op==='stars'&&!level&&p.coin)option('Pay 1 coin · '+label,()=>{spend('coin');more({op:'starSecond',camp});activate(g,api,loc)})
+     if(op==='shell'&&!level&&p.archaeologists){
+       g.camps[camp].workers.forEach((w,j)=>{
+         if(w===null&&!(j&&g.camps[camp].blocked))option(label+' · '+(j?'double':'single')+' boot',()=>{
+           p.archaeologists--;g.camps[camp].workers[j]=g.active
+           more({op:'twice',camp});activate(g,api,loc)
+         })
+       })
+     }
+     if((op==='staff'&&level<=1||op==='sandals'&&!level)&&!occupied){
+       for(const w of workers(g)){
+         const positions=level?[0]:g.camps[camp].blocked?[0]:[0,1]
+         for(const j of positions)option(w.label+' → '+label+(level?'':j?' · double boot':' · single boot'),()=>{
+           w.remove()
+           if(level)g.sites[loc.i].worker=g.active
+           else g.camps[camp].workers[j]=g.active
+           activate(g,api,loc)
+         },tile)
+       }
+     }
+     if(op==='crown'&&level<=1&&!occupied&&!loc.guardian){
+       guarded(g).forEach(({s,name,mine})=>{
+         if(mine)option(name+' → '+label,()=>{
+           if(level)g.sites[loc.i].guardian=s.guardian
+           else g.camps[camp].guardian=s.guardian
+           s.guardian=null;activate(g,api,loc)
+         },tile)
+       })
+     }
+   }
+   required=op==='starSecond'
+ }else if(['journal','blade','idolResearch'].includes(op)){
+   researchChoices(g,op,api,option,more)
+ }else if(op==='order'){
+   option('Bonus first · '+q.bonus+' then '+q.row,()=>more(q.bonus,q.row),q.image)
+   option('Row first · '+q.row+' then '+q.bonus,()=>more(q.row,q.bonus),q.image)
+   required=true
+ }else if(op==='templeBonus'){
+   g.templeBonuses.forEach((face,i)=>{
+     const effect=['exile','compass','draw','upgrade','coin','tablet'][Number(face.slice(-1))]
+     option('Gain '+effect,()=>{g.templeBonuses.splice(i,1);more(effect)},face)
+   })
+   required=true
+ }else if(['recruit','horn','wine','coconut'].includes(op)){
+   for(const stack of g.assistants){
+     const id=stack[0]
+     if(!id)continue
+     if(op==='recruit')option('Recruit · '+assistantPower(id,false),()=>p.assistants.push({id:stack.shift(),gold:false,used:false}),id)
+     else if(op==='horn'){
+       for(const a of p.assistants)option('Replace '+assistantPower(a.id,a.gold)+' with '+assistantPower(id,a.gold),()=>{
+         stack[0]=a.id;a.id=id;a.used=false
+       },id)
+     }else{
+       const power=assistantPower(id,op==='wine')
+       option('Copy · '+power,()=>put(g,power),id)
+     }
+   }
+   required=op==='recruit'
+ }else if(['promote','refresh'].includes(op)){
+   for(const a of p.assistants)if(op==='promote'?!a.gold:a.used)option(op==='promote'?'Upgrade to gold':'Refresh',()=>{
+     if(op==='promote')a.gold=true
+     a.used=false
+   },a.id)
+   required=op==='promote'
+ }else if(op==='bootTrade'){
+   for(const pay of api.payments(g,{cost:'boot'})){
+     const c=p.hand.find(c=>c.id===pay.ids[0])
+     const icons=c?api.travel(c).split(' '):[]
+     const spare=icons.length===2?[...new Set(icons)]:[null]
+     for(const icon of spare)option(pay.label+' → arrowhead'+(icon?' · retain '+icon:''),()=>{
+       api.pay(g,pay)
+       if(icon)p.travelPool.push(icon)
+       api.change(g,'arrowhead')
+     })
+   }
+ }else if(op==='coinTrade'||op==='coinChoice'){
+   trade('coin','arrowhead')
+   if(op==='coinChoice')trade('coin','jewel')
+ }else if(op==='drawDiscard'){
+   if(p.deck.length)option('Draw a card, then discard one',()=>{api.draw(p);more('mustDiscard')})
+ }else if(op.endsWith('Option')){
+   const double=op.endsWith('sOption'),icon=op.replace(/s?Option$/,'')
+   const resource=icon==='plane'?'coin':'compass'
+   const gain=double?'coin '+resource:resource
+   option('Gain '+api.describe(gain),()=>put(g,gain))
+   option('Travel this turn · '+(double?'2 ':'1 ')+icon,()=>p.travelPool.push(...Array(double?2:1).fill(icon)))
+ }else throw Error('Unknown effect '+op)
+ if(!required||!index)option(index?'Skip effect':'Continue · no eligible target',()=>{})
+}
