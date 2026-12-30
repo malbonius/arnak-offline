@@ -1,6 +1,6 @@
 import {catalogue,freeItem} from './catalogue.mjs'
 import {acquire,offers} from './market.mjs'
-import {researchChoices,assistantPower} from './research.mjs'
+import {researchChoices,assistantPower,assistantText,bonusEffect,rewardName} from './research.mjs'
 const trips={aeroplane:['plane',2],balloon:['plane',3],boots:['boot boot',0],turtle:['ship',0],ostrich:['car',0]}
 const shopping={
  rod:{type:'item',discount:3,peek:true},precision:{type:'artefact',discount:3,peek:true},
@@ -24,11 +24,18 @@ const titles={
  trowel:'Trade for a jewel',pickaxe:'Trade for a tablet and arrowhead',drawDiscard:'Draw, then discard',mustDiscard:'Discard one card',
  fromStack:'Activate the revealed tile',drawPile:'Choose an item or two compasses',campTrade:'Discard for a jewel'
 }
-const push=(g,...ops)=>g.effects.unshift(...ops.map(x=>typeof x==='string'?{op:x}:x))
-const put=(g,text)=>push(g,...text.split(' '))
+const push=(g,...ops)=>g.effects.unshift(...ops.flatMap(x=>typeof x==='string'?x.split(' ').map(op=>({op})):x))
+const put=(g,text)=>push(g,text)
 export function migrate(g){
- g.version=5
- if(!g.effects)g.effects=[]
+ g.effects??=[]
+ // Older card research could leave a compound reward waiting as one operation.
+ if(g.pending?.op==='compass compass compass'){
+   g.pending=null
+   g.players[g.active].compass+=3
+   g.supply.compass-=3
+ }
+ if(g.version<6)g.effects=g.effects.flatMap(q=>q.op==='compass compass compass'?Array.from({length:3},()=>({op:'compass'})):q)
+ g.version=6
  for(const p of g.players){
    p.assistants??=[]
    p.templeTiles??=[]
@@ -71,6 +78,9 @@ function interrupt(g,effect){
 }
 export function cardActions(g,api,add){
  const p=api.active(g),main=!g.main&&!g.pending
+ if(main)researchChoices(g,'standard',api,(label,run,id)=>{
+   add(id,label,()=>{begin(g);run()})
+ },(...ops)=>push(g,...ops))
  if(main)for(const o of offers(g))if(o.afford){
    add('buy:'+o.id,'Buy '+o.label,()=>{begin(g);acquire(g,o,null,api)},o.id)
  }
@@ -100,7 +110,13 @@ export function cardActions(g,api,add){
    const free=a.id!=='assistant9'
    if(!a.used&&(free||main)){
      const power=assistantPower(a.id,a.gold)
-     add('assist:'+a.id,(a.gold?'Gold':'Silver')+' assistant · '+api.describe(power),()=>{
+     if(!free&&!offers(g,shopping[power]).some(o=>o.afford))return
+     if((power==='draw'||power==='drawDiscard')&&!p.deck.length)return
+     if((power==='coinTrade'||power==='coinChoice')&&!p.coin)return
+     if(power==='bootTrade'&&!api.payments(g,{cost:'boot'}).length)return
+     if(power==='upgrade'&&!p.tablet&&!p.arrowhead)return
+     if(power==='exile'&&!p.hand.length&&!p.play.length&&!p.fearTiles)return
+     add('assist:'+a.id,(a.gold?'Gold':'Silver')+' assistant · '+assistantText(a.id,a.gold),()=>{
        if(!free)begin(g)
        a.used=true
        interrupt(g,power)
@@ -165,7 +181,10 @@ export function effectChoices(g,api,add){
    const opts=offers(g,settings)
    for(const o of opts)if(o.afford)option(o.label,()=>acquire(g,o,settings.destination,api),o.id)
  }
- if(shopping[op])buy(shopping[op])
+ if(shopping[op]){
+   buy(shopping[op])
+   required=op==='freeArtefact'
+ }
  else if(trips[op])discountedTravel(g,api,op,option)
  else if(op==='first'){
    option('Use '+catalogue[q.id].name+' · no tablet',()=>put(g,catalogue[q.id].effect),q.id)
@@ -294,32 +313,32 @@ export function effectChoices(g,api,add){
  }else if(['journal','blade','idolResearch'].includes(op)){
    researchChoices(g,op,api,option,more)
  }else if(op==='order'){
-   option('Bonus first · '+q.bonus+' then '+q.row,()=>more(q.bonus,q.row),q.image)
-   option('Row first · '+q.row+' then '+q.bonus,()=>more(q.row,q.bonus),q.image)
+   option('Bonus first · '+rewardName(q.bonus)+' then '+rewardName(q.row),()=>more(q.bonus,q.row),q.image)
+   option('Row first · '+rewardName(q.row)+' then '+rewardName(q.bonus),()=>more(q.row,q.bonus),q.image)
    required=true
  }else if(op==='templeBonus'){
    g.templeBonuses.forEach((face,i)=>{
-     const effect=['exile','compass','draw','upgrade','coin','tablet'][Number(face.slice(-1))]
-     option('Gain '+effect,()=>{g.templeBonuses.splice(i,1);more(effect)},face)
+     const effect=bonusEffect(face)
+     option('Take · '+rewardName(effect),()=>{g.templeBonuses.splice(i,1);more(effect)},face)
    })
    required=true
  }else if(['recruit','horn','wine','coconut'].includes(op)){
    for(const stack of g.assistants){
      const id=stack[0]
      if(!id)continue
-     if(op==='recruit')option('Recruit · '+assistantPower(id,false),()=>p.assistants.push({id:stack.shift(),gold:false,used:false}),id)
+     if(op==='recruit')option('Recruit · '+assistantText(id,false)+' · Gold · '+assistantText(id,true),()=>p.assistants.push({id:stack.shift(),gold:false,used:false}),id)
      else if(op==='horn'){
-       for(const a of p.assistants)option('Replace '+assistantPower(a.id,a.gold)+' with '+assistantPower(id,a.gold),()=>{
+       for(const a of p.assistants)option('Replace '+assistantText(a.id,a.gold)+' with '+assistantText(id,a.gold),()=>{
          stack[0]=a.id;a.id=id;a.used=false
        },id)
      }else{
        const power=assistantPower(id,op==='wine')
-       option('Copy · '+power,()=>put(g,power),id)
+       option('Copy · '+assistantText(id,op==='wine'),()=>put(g,power),id)
      }
    }
    required=op==='recruit'
  }else if(['promote','refresh'].includes(op)){
-   for(const a of p.assistants)if(op==='promote'?!a.gold:a.used)option(op==='promote'?'Upgrade to gold':'Refresh',()=>{
+   for(const a of p.assistants)if(op==='promote'?!a.gold:a.used)option(op==='promote'?'Upgrade to gold · '+assistantText(a.id,true)+(a.used?' · Refresh':''):'Refresh · '+assistantText(a.id,a.gold),()=>{
      if(op==='promote')a.gold=true
      a.used=false
    },a.id)

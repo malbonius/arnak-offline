@@ -45,7 +45,7 @@ export function describe(text){
 }
 export function start(n,seed,order){
  const g=setup(n,seed,order)
- Object.assign(g,{version:5,main:false,passed:[],first:0,pending:null,exile:[],serial:0,log:[],done:false})
+ Object.assign(g,{version:6,main:false,passed:[],first:0,pending:null,exile:[],serial:0,log:[],done:false})
  for(const p of g.players)Object.assign(p,{tablet:0,arrowhead:0,jewel:0,play:[],idols:0,slots:[],won:[],fearTiles:0})
  for(const c of g.camps)c.workers=[null,null]
  for(const s of g.sites)Object.assign(s,{worker:null,tile:null,guardian:null})
