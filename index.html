@@ -1,15 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#103931">
+<link rel="apple-touch-icon" href="icon192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
 <title>Arnak Offline · Bird Temple</title>
 </head>
 <body>
-<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 0.8.0</small><h1>Bird Temple</h1></div></div><div class="tools"><span id="network">Checking offline access…</span><button id="art">Artwork</button><button class="gold" id="new">New setup</button></div></header>
+<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 1.0.0</small><h1>Bird Temple</h1></div></div><div class="tools"><span id="network">Checking offline access…</span><button id="saveMenu">Saves</button><button id="art">Artwork</button><button class="gold" id="new">New setup</button></div></header>
+<div id="saveNotice" role="alert" hidden></div>
 <div id="banner" hidden><span id="missingArt">Import your artwork to see the board.</span> <button id="load">Import artwork</button></div>
 <div class="bar"><span id="active"></span><span id="meta"></span><button id="turn" class="gold">Actions</button><button id="log">Log</button></div>
 <div id="latest" role="status"></div><main>
@@ -26,6 +28,19 @@
 <footer>Base game &nbsp; · &nbsp; Bird and Snake Temples &nbsp; · &nbsp; Five rounds and final scoring</footer>
 <dialog id="results" aria-labelledby="outcome"><section></section><button class="gold wide" data-close>Return to board</button></dialog>
 <dialog id="move"><div id="moves"></div><button data-close>Close</button></dialog>
+<dialog id="saves" aria-labelledby="saveTitle">
+<small>BASE GAME &nbsp; / &nbsp; 1.0.0</small><h2 id="saveTitle">Saves</h2>
+<p id="updateHint" hidden>Update ready. Close all Arnak windows and reopen the app to finish updating.</p>
+<div class="saveBlock">
+<strong id="currentGame"></strong>
+<p class="sub" id="savedStatus"></p>
+<button id="exportGame" class="wide gold">Export save</button>
+<p class="sub" id="exportInfo" role="status">Includes the log and hidden cards. Keep your JSON file private. Artwork stays on this device.</p>
+</div>
+<label>Restore from a backup<input type="file" id="saveFile" accept=".json,application/json"></label>
+<p id="preview" role="status">Select a save to check it before replacing your current game.</p>
+<div class="row"><button id="restoreGame" class="gold" disabled>Restore game</button><button data-close>Close</button></div>
+</dialog>
 <dialog id="settings">
 <form id="options">
 <small>BASE GAME</small><h2>New setup</h2>

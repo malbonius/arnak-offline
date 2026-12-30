@@ -1,0 +1,163 @@
+import {start,actions} from './engine/field.mjs'
+import {migrate} from './engine/effects.mjs'
+import {catalogue} from './engine/catalogue.mjs'
+import {finalResults} from './engine/scoring.mjs'
+import {colours} from './engine/setup.mjs'
+import {views} from './layout.mjs'
+
+const check=v=>{if(!v)throw Error('Incomplete or incompatible Arnak save')}
+const int=(x,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=max
+const list=(x,n)=>Array.isArray(x)&&(n===undefined||x.length===n)
+const sameBag=(a,b)=>a.length===b.length&&JSON.stringify([...a].sort())===JSON.stringify([...b].sort())
+const bonus=x=>typeof x==='string'&&/^bonus[0-5]$/.test(x)
+const resource=['coin','compass','jewel','tablet','arrowhead']
+function pending(q,n){
+ check(['effect','keep','returnFear','draw','choice','exile','upgrade','idolRefresh','discard'].includes(q.kind))
+ if(q.kind==='returnFear')check(list(q.needs,n)&&q.needs.every(x=>int(x,2)))
+ else if(q.kind==='effect'){
+   check(typeof q.op==='string'&&typeof q.title==='string')
+   if(['keepOne','putBack'].includes(q.op))check(list(q.drawn)&&q.drawn.length>0&&q.drawn.length<=3)
+ }else if(!['keep','discard'].includes(q.kind))check(int(q.i,11))
+}
+
+// Read into a detached object. The seed supplies the expected physical inventory.
+export function validate({n,s,i,order,view,game:g}){
+ check(list(order,n)&&int(i,n-1)&&views.includes(view)&&g.version===8&&g.seed===s)
+ check(['snake','bird'].includes(g.board))
+ const base=start(n,s,order,g.board)
+ check(list(g.players,n)&&int(g.active,n-1)&&int(g.first,n-1)&&int(g.round,5)&&g.round>0&&g.staff===g.round)
+ check(list(g.passed)&&new Set(g.passed).size===g.passed.length&&g.passed.every(x=>int(x,n-1)))
+ check(typeof g.done==='boolean'&&typeof g.main==='boolean'&&int(g.serial)&&int(g.fear,19))
+ check(list(g.log)&&g.log.every(x=>typeof x==='string')&&list(g.effects))
+ check(resource.every(k=>Number.isSafeInteger(g.supply[k])))
+ check(!g.effects.length||g.pending)
+ if(g.pending!==null)pending(g.pending,n)
+ for(const q of g.effects){
+   check(typeof q.op==='string')
+   if(q.op==='resume')pending(q.value,n)
+ }
+ if(g.done)check(g.round===5&&!g.pending&&g.passed.length===n)
+ else if(['keep','returnFear'].includes(g.pending?.kind))check(g.passed.length===n)
+ else check(!g.passed.includes(g.active))
+ check(list(g.sites,12)&&list(g.camps,5)&&list(g.siteDecks,2)&&list(g.guardians))
+ const locations=[...g.sites,...g.camps],workers=[]
+ let idols=0
+ for(const c of g.camps){
+   check(list(c.workers,2)&&typeof c.name==='string'&&typeof c.blocked==='boolean')
+   check(!c.blocked||c.workers[1]===null)
+   workers.push(...c.workers)
+ }
+ for(const [j,t] of g.sites.entries()){
+   check(t.level===base.sites[j].level&&list(t.hidden,t.face?t.level-1:0))
+   check(t.face===null||typeof t.face==='string'&&/^idol[0-5]$/.test(t.face))
+   if(t.face)idols+=t.level
+   workers.push(t.worker)
+ }
+ check(workers.every(w=>w===null||int(w,n-1)))
+ g.siteDecks.forEach((deck,k)=>check(list(deck)&&sameBag([...deck,...g.sites.filter(t=>t.level===k+1&&t.tile).map(t=>t.tile)],base.siteDecks[k])))
+ check(list(g.assistants,3)&&g.assistants.every(a=>list(a))&&list(g.rescue))
+ check(list(g.research,base.research.length)&&g.research.every(x=>x===null||bonus(x.face)))
+ check(list(g.templeBonuses)&&g.templeBonuses.every(bonus))
+ check(list(g.temple,6)&&g.temple.every((t,j)=>t.points===base.temple[j].points&&int(t.count,n)))
+ const owned=[...(g.pending?.drawn||[])],tiles=[]
+ for(const [seat,p] of g.players.entries()){
+   check(p.seat===seat+1&&p.colour===order[seat]&&p.board===g.board)
+   check(resource.every(k=>int(p[k]))&&int(p.fearTiles)&&int(p.idols,16)&&int(p.sacrificed??0,16))
+   check(int(p.glass,8)&&int(p.book,Math.min(p.glass,7)))
+   if(p.glass===8)check([23,21,20,19].includes(p.templeScore))
+   check(list(p.slots)&&p.slots.length<=4&&list(p.won)&&list(p.assistants)&&list(p.templeTiles)&&list(p.travelPool))
+   check(int(p.archaeologists,2)&&p.archaeologists+workers.filter(w=>w===seat).length===2)
+   idols+=p.idols+p.slots.filter(Boolean).length+(p.sacrificed||0)
+   tiles.push(...p.templeTiles)
+   for(const zone of [p.hand,p.deck,p.play]){check(list(zone));owned.push(...zone)}
+ }
+ check(idols===16&&sameBag(tiles,g.temple.flatMap(t=>Array(n-t.count).fill(t.points))))
+ check(sameBag([...g.assistants.flat(),...g.rescue,...g.players.flatMap(p=>p.assistants.map(a=>a.id))],[...base.assistants.flat(),...base.rescue]))
+ check(sameBag([...g.guardians,...locations.map(l=>l.guardian).filter(Boolean),...g.players.flatMap(p=>p.won.map(w=>w.id))],base.guardians))
+ check(list(g.market,6)&&list(g.exile)&&list(g.items)&&list(g.artefacts))
+ check(g.items.every(id=>catalogue[id]?.type==='item')&&g.artefacts.every(id=>catalogue[id]?.type==='artefact'))
+ check(g.market.every((id,j)=>id===null||catalogue[id]?.type===(j<g.staff?'artefact':'item')))
+ const starters=new Map(base.players.flatMap(p=>[...p.hand,...p.deck].map(c=>[c.id,c.type])))
+ for(const c of owned){
+   const type=catalogue[c.id]?.type||starters.get(c.id)||(/^fear-\d+$/.test(c.id)?'fear':null)
+   check(typeof c.id==='string'&&type&&c.type===type)
+ }
+ const ids=[...g.items,...g.artefacts,...g.market.filter(Boolean),...g.exile,...owned.map(c=>c.id)]
+ const unique=new Set(ids)
+ check(unique.size===ids.length&&Object.keys(catalogue).every(id=>unique.has(id)))
+ for(const [id,type] of starters)if(type!=='fear')check(unique.has(id))
+ check(g.fear+owned.filter(c=>c.type==='fear').length===19)
+ if(g.done)finalResults(g)
+ else check(actions(g).some(a=>!a.free))
+ return {n,s,i,order,view,game:g}
+}
+function legacy(raw,suffix){
+ const {n,s,i,order=colours.slice(0,n),view,game}=JSON.parse(raw)
+ if(suffix||game)check([4,5,6,7,8].includes(game?.version))
+ return validate({n,s,i,order,view:views.includes(view)?view:'Board',game:game?migrate(game):start(n,s,order)})
+}
+const envelope=position=>({format:'arnak-offline',schema:1,position})
+function unpack(data){
+ check(data.format==='arnak-offline'&&data.schema===1)
+ return validate(data.position)
+}
+async function digest(position){
+ const data=new TextEncoder().encode(JSON.stringify(position))
+ const bytes=await crypto.subtle.digest('SHA-256',data)
+ return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')
+}
+export async function exportSave(position){
+ const copy=validate(structuredClone(position))
+ return JSON.stringify({...envelope(copy),savedAt:new Date().toISOString(),checksum:await digest(copy)})
+}
+export async function readSave(file){
+ check(file.size>0&&file.size<=2*1024*1024)
+ const data=JSON.parse(await file.text())
+ check(typeof data.checksum==='string'&&data.checksum===await digest(data.position))
+ return unpack(data)
+}
+
+// The mirror duplicates the current position. It is not a turn history.
+export function openStore(key,storage=()=>localStorage){
+ const slot=key+'-base-v1',mirror=slot+'-mirror'
+ let db,expected,position,notice='',blocked=false
+ try{
+   db=storage()
+   expected=db.getItem(slot)
+   const spare=db.getItem(mirror)
+   if(expected!==null||spare!==null){
+     try{position=unpack(JSON.parse(expected))}
+     catch{
+       position=unpack(JSON.parse(spare))
+       notice='Recovered the game from the local safety copy. Export a backup from Saves.'
+     }
+   }else{
+     for(const suffix of ['-temples','-scoring','-research','-cards','-field','']){
+       const raw=db.getItem(key+suffix)
+       if(raw!==null){position=legacy(raw,suffix);break}
+     }
+   }
+ }catch{
+   blocked=true
+   notice=expected===undefined?'Browser storage unavailable. Export a backup from Saves before closing this window.':'The saved game could not be opened. This temporary deal will not overwrite it. Restore a backup in Saves or deal a new game.'
+ }
+ function commit(current,replace=false){
+   if(blocked&&!replace)return notice
+   try{
+     if(!db||expected===undefined)throw Error()
+     if(db.getItem(slot)!==expected)return 'Another window changed the game. This window is not saving. Export your position or reload to use the current game.'
+     const value=JSON.stringify(envelope(current))
+     if(value!==expected){
+       db.setItem(slot,value)
+       expected=value
+     }
+     blocked=false
+     if(db.getItem(mirror)!==value){
+       try{db.setItem(mirror,value)}
+       catch{return 'Game saved without a safety copy. Export a backup from Saves.'}
+     }
+     return ''
+   }catch{return 'Autosave unavailable. Export a backup from Saves before closing this window.'}
+ }
+ return {position,notice,commit}
+}

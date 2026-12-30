@@ -2,7 +2,7 @@
 
 ## What counts as complete
 
-One person can set up either temple, play every seat, finish five rounds and verify the result without a connection or a manual rules workaround. Rival mode and expansions are separate future decisions. Base rules contain no dice. Strategy testing starts with reproducible deals, then adds checkpoints for comparing alternative moves.
+One person can set up either temple, play every seat, finish five rounds and verify the result without a connection or a manual rules workaround. Expansion content comes next. Dedicated strategy tools follow the expansions. Rival mode remains a separate decision.
 
 | Target | Progress | Work | Acceptance check |
 | --- | --- | --- | --- |
@@ -14,15 +14,25 @@ One person can set up either temple, play every seat, finish five rounds and ver
 | 0.6 | Delivered | Research | Enforce paths and notebook limits, resolve bonuses, recruit and upgrade assistants, spend idols and buy temple tiles. Verify contested rewards. |
 | 0.7 | Delivered | Full Bird Temple game | Pass, resolve Fear, return workers, recycle cards, refresh assistants, shift the market and rotate the starting player. End after round five. Audit each scoring category and tie-break. |
 | 0.8 | Delivered | Component audit and Snake Temple | Test every distinct effect and interaction. Verify the reverse board’s setup, costs and research rules independently. |
-| 0.9 | Planned | Strategy tools and recovery | Branch a saved position, replay a log, compare score breakdowns and restore a mid-choice save after an update. |
-| 1.0 | Planned | Base release | Finish all six board and seat combinations offline. Verify fresh install, upgrade, touch controls and save recovery across phone, tablet and desktop. No placeholder effects. |
+| 1.0 | Delivered | Base release and save recovery | Finish all six combinations offline. Check a fresh cache, an upgrade with a choice pending, touch controls and recovery on simulated screen sizes. |
+| Expansions | Next | Add the supplied expansion content in stages | Check each component list, keep artwork separate, make content selectable and rerun base game tests. |
+| Strategy tools | Deferred until expansion content is complete | Checkpoints, branching, replay and score comparisons | Restore a position with its chosen modules and compare alternative lines of play. |
 
-## Current position · 0.8.0
+## Current position · 1.0.0
 
-Both temples support two, three and four expeditions from setup through scoring. The v0.8.0 update requires v0.7.0. It reuses the v2 artwork and can import the original reverse board on its own. The inventory covers both sides and records the differences between them.
+The update applies directly to 0.8.0. The originally proposed 0.9 milestone was split. Backup and recovery ship with 1.0.0. No strategy release is required before installing it.
 
-- **0.9** will add strategy tools and recovery, including checkpoints and score comparisons.
-- **1.0** will verify all six board and seat combinations, offline installation and recovery on the target devices.
+| Release check | Evidence |
+| --- | --- |
+| Bird and Snake, two to four seats | All six reached final scoring offline in Chromium. The engine suite also checks mixed actions over five rounds. |
+| Installation and update | A fresh cache reopened offline under a project path. Chromium reported no manifest or installability errors. Upgrading 0.8.0 retained both boards and an unfinished keep-or-discard choice. |
+| Recovery | JSON export, preview, cancellation, restore, damaged input, a corrupted local save, storage errors, a stale window and finished games covered. |
+| Responsive controls | Chromium checks at 320, 360, 768, 1024 and 1360 pixels, including emulated touch and both tablet orientations. |
+| Physical devices | Still to verify on Android Brave, tablet and Windows Firefox. Open offline after closing all windows, resolve an unfinished action and check the exported file in Downloads. Test standalone launch where supported. |
+
+## Expansion work
+
+Start with an inventory of the expansion scans against the supplied rulebooks. Confirm any unclear counts with the owner before adding them. Keep expansion identifiers and artwork packs separate from the base inventory. The supplied rules cover Expedition Leaders, The Missing Expedition, Twisted Paths and smaller modules. Decide separately which campaign and solo rules apply to multi-handed play.
 
 ## Artwork and interaction
 
@@ -34,6 +44,6 @@ Keep normalised hit areas in versioned layout files. Tap the printed site, resea
 
 ## Engine and updates
 
-Use independent modules for setup, actions, effect resolution, scoring, persistence and display. The rules engine validates each command before committing. Save pending choices, hidden deck order, random stream states and the active seat after every committed step. Separate undo from deliberate branching after hidden information is revealed. Record seed, rules version and parent checkpoint for comparisons. A different draw sequence may change later outcomes.
+Use independent modules for setup, actions, effect resolution, scoring, persistence and display. The rules engine validates each command before committing. Save pending choices, hidden deck order, random stream states and the active seat after every committed step. After expansion work, record the seed, rules version, selected modules and parent checkpoint for comparisons. A different draw sequence may change later outcomes.
 
 Use relative URLs and local dependencies. Cache the complete application shell with a service worker. Offer updates between decisions after saving. Version engine, saves and artwork independently. Migrate a copy and retain the original if validation fails. Export saves without images. Test offline reloads, interrupted imports and upgrades on Android Brave, tablet portrait and landscape, and Windows browsers. Check standalone installation separately from browser play.

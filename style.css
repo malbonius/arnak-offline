@@ -156,3 +156,22 @@ main{margin-top:4px}
  .scoreTable tfoot{font-size:15px}
  #results .decision{font-size:13px}
 }
+
+#saveNotice,#updateHint{padding:10px 12px;border:1px solid #dcb47666;background:#483722;color:#ffdfa8;border-radius:8px;margin-bottom:8px}
+.saveBlock{padding:14px;background:#133831;border-radius:10px;margin:14px 0}
+.saveBlock p{margin:8px 0;overflow-wrap:anywhere}
+#saves #saveFile{min-width:0;max-width:100%;margin-bottom:0}
+#saves .row button{flex:1}
+#saves,#settings,#import{max-height:92dvh;overflow-y:auto}
+.tools button,#saves button,#views button,.bar button{min-height:44px}
+@media(max-width:710px){
+  header{position:relative;margin:0;padding:10px 0}
+  .brand img{display:block;width:36px;height:36px}
+  .tools{width:100%;display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px}
+  #network{position:absolute;display:block;right:0;top:15px;text-align:right;font-size:12px;max-width:36%}
+  #saves{padding:16px}
+}
+@media(max-width:350px){
+  .brand img{display:none}
+  #saves{padding:12px}
+}

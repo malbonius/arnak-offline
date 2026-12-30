@@ -2,10 +2,10 @@ import {trackFor} from './engine/temples.mjs'
 import {showResults,headline} from './results.mjs'
 import {finalResults} from './engine/scoring.mjs'
 import {catalogue,price} from './engine/catalogue.mjs'
-import {migrate} from './engine/effects.mjs'
+import {openStore,readSave,exportSave} from './saves.mjs'
 import {assistantText,researchRoutes,researchPoints,arrivals,rewardName,spaceInfo,stackInfo} from './engine/research.mjs'
 import {start,active,guardianReturns,artId,cardName,guardian,actions,step,targets,target,payments,describe,roman} from './engine/field.mjs'
-import {setup,colours,idolNames,bonusNames} from './engine/setup.mjs'
+import {colours,idolNames,bonusNames} from './engine/setup.mjs'
 import {cards} from './engine/cards.mjs'
 import {initArt,art} from './artwork.mjs'
 import {views,regions,market,sites,camps,temple,research,resources,researchAreas,footprints,snakeAreas,snakeBonuses} from './layout.mjs'
@@ -42,22 +42,87 @@ function tile(id,label,note='',caption=false){
   return b
 }
 let state={n:2,s:42,i:0,order:colours.slice(0,2),view:'Board'},game,zoom=false
-try{
-  const saved=JSON.parse(localStorage.getItem(key+'-temples')||localStorage.getItem(key+'-scoring')||localStorage.getItem(key+'-research')||localStorage.getItem(key+'-cards')||localStorage.getItem(key+'-field')||localStorage.getItem(key))
-  if(saved&&Number.isInteger(saved.i)&&saved.i>=0&&saved.i<saved.n){
-    const order=saved.order||colours.slice(0,saved.n)
-    setup(saved.n,saved.s,order)
-    if([4,5,6,7,8].includes(saved.game?.version))game=migrate(saved.game)
-    state={n:saved.n,s:saved.s,i:saved.i,order,view:views.includes(saved.view)?saved.view:'Board'}
-  }
-}catch{}
-game??=start(state.n,state.s,state.order)
-function save(){
-  try{localStorage.setItem(key+'-temples',JSON.stringify({...state,game}))}
-  catch{$('#network').textContent='Setup cannot be saved'}
+const store=openStore(key)
+let recovered=store.position?store.notice:''
+function usePosition({game:restored,...settings}){
+  state=settings
+  game=restored
+  zoom=false
 }
-function render(){
-  save()
+if(store.position)usePosition(store.position)
+else game=start(state.n,state.s,state.order)
+function notice(message){
+  $('#saveNotice').textContent=message
+  $('#saveNotice').hidden=!message
+  $('#savedStatus').textContent=message||'Saved automatically in this browser.'
+}
+function save(replace=false){
+  if(replace)recovered=''
+  notice(store.commit({...state,game},replace)||recovered)
+}
+window.addEventListener('storage',e=>{
+  if(!e.key||e.key===key+'-base-v1')notice('The local save changed. Export this position or reload to use the current game.')
+})
+function summary(g){
+  const turn=g.done?'Final scores':g.pending?.kind==='returnFear'?'Allocate Fear':g.players[g.active].colour+
+    (g.pending?' · '+(g.pending.title||choiceTitle[g.pending.kind]||'Resolve choice'):g.main?' · Finish turn':' · Main action')
+  return [trackFor(g).name,g.players.length+' expeditions','Round '+roman[g.round],turn,'Seed '+g.seed].join(' · ')
+}
+let candidate,selection=0
+const saves=$('#saves'),file=$('#saveFile'),restore=$('#restoreGame'),preview=$('#preview')
+const exportHint=$('#exportInfo').textContent,previewHint=preview.textContent
+$('#saveMenu').onclick=()=>{
+  candidate=null
+  file.value=''
+  restore.disabled=true
+  $('#currentGame').textContent=summary(game)
+  $('#exportInfo').textContent=exportHint
+  preview.textContent=previewHint
+  saves.showModal()
+  saves.scrollTop=0
+}
+saves.onclose=()=>{selection++;candidate=null;file.value=''}
+$('#exportGame').onclick=async()=>{
+  try{
+    const json=await exportSave({...state,game})
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(new Blob([json],{type:'application/json'}))
+    link.download='Arnak-'+game.board+'-'+state.s+'-R'+game.round+'-'+Date.now()+'.json'
+    document.body.append(link)
+    link.click()
+    link.remove()
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+    $('#exportInfo').textContent='Check your downloads for '+link.download+'. Keep the file private.'
+    recovered=''
+    save()
+  }catch{$('#exportInfo').textContent='Export failed. Keep the game open and check that you are using the secure app address.'}
+}
+file.onchange=async()=>{
+  const number=++selection,backup=file.files[0]
+  restore.disabled=true
+  candidate=null
+  if(!backup){preview.textContent=previewHint;return}
+  preview.textContent='Checking save…'
+  try{
+    const checked=await readSave(backup)
+    if(number!==selection)return
+    preview.textContent=summary(checked.game)+'. Restoring replaces the current game. Export it first if you want to keep it.'
+    candidate=checked
+    restore.disabled=false
+  }catch{
+    if(number===selection)preview.textContent='Invalid, damaged or incompatible save. Select an Arnak save JSON file. Your game is unchanged.'
+  }
+}
+restore.onclick=()=>{
+  if(!candidate)return
+  usePosition(candidate)
+  saves.close()
+  render(true)
+  focusView()
+  window.scrollTo(0,0)
+}
+function render(replace=false){
+  save(replace)
   const snake=game.board==='snake',name=trackFor(game).name
   document.title='Arnak Offline · '+name
   $('h1').textContent=name
@@ -378,7 +443,7 @@ $('#options').onsubmit=e=>{
   state={n,s,order,i:0,view:'Board'}
   zoom=false
   $('#settings').close()
-  render()
+  render(true)
   $('#surface').scrollTo(0,0)
 }
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close())
@@ -386,7 +451,20 @@ $('#art').onclick=$('#load').onclick=()=>$('#import').showModal()
 render()
 initArt(key,()=>{render();focusView()})
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('#network').textContent='Offline ready').catch(()=>$('#network').textContent='Offline setup failed')
+  navigator.serviceWorker.register('./sw.js').then(async registration=>{
+    const report=()=>{
+      const pending=!!registration.waiting&&!!registration.active
+      $('#network').textContent=pending?'Update ready':registration.active?'Offline ready':'Preparing offline access…'
+      $('#updateHint').hidden=!pending
+    }
+    function watch(){
+      registration.installing?.addEventListener('statechange',report)
+    }
+    registration.addEventListener('updatefound',watch)
+    watch()
+    await navigator.serviceWorker.ready
+    report()
+  }).catch(()=>$('#network').textContent='Offline setup failed')
 }else $('#network').textContent='Offline unavailable'
 
 // Turn panel. Browsing and selecting a proposed payment never change game state.
