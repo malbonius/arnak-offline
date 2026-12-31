@@ -1,8 +1,8 @@
 # Arnak Offline · Expedition Leaders roadmap
 
-**Current playable version — 1.5.0.** All six leaders support two to four seats on Bird and Snake with either moon staff. Five-round simulations cover all 15 pairings and every three- and four-leader group. Standard expeditions remain available with either supply.
+**Current playable version — 1.6.0.** Monkey Temple works over either island with either staff. Keep standard expeditions or assign any two to four of the six leaders. The printed tracks and base-only setup remain available.
 
-**Next release — 1.6.0.** Add Monkey Temple over either island. Verify the fixed artefact, hidden bonuses, separate token routes and early temple purchases. See the [component inventory and test plan](EXPEDITION-LEADERS.md).
+**Next release — 1.7.0.** Add Lizard Temple with the hidden guardian, blocked paths, Fear penalties, volcanic site removal and rediscovery. See the [component inventory and test plan](EXPEDITION-LEADERS.md).
 
 ## Release plan
 
@@ -13,11 +13,11 @@
 | 1.3.0 · Delivered | Leader selection, tents, starting decks, clickable boards and choice of idol slot. Captain and Falconer. | Play both leaders together. Test the third archaeologist, specialist, eagle track, guardian boons and leader-specific scoring. |
 | 1.4.0 · Delivered | Baroness and Professor. Four distinct leaders now support four seats. | Check income at round changes, Special Delivery after exile, restricted suitcase resources and the single archive refill. |
 | 1.5.0 · Delivered | Explorer and Mystic. All six leaders available. | Check snack placement and reuse, site restrictions, Fear exhaustion, rituals and five idol slots. Save and resume each special choice. |
-| 1.6.0 | Monkey Temple over either island, with or without leaders | Check hidden stacks, the fixed artefact, separate research routes, travel payments and early temple purchases. |
+| 1.6.0 · Delivered | Monkey Temple over either island, with or without leaders | Check hidden stacks, the fixed artefact, separate research routes, travel payments and early temple purchases. |
 | 1.7.0 | Lizard Temple over either island, with or without leaders | Check the blocking guardian, Fear per token, volcanic destruction, rediscovery and separate arrival scores. |
 | 1.8.0 | Expedition Leaders completion and compatibility review | Run the full combination checks below, compare final scores with the boards and verify offline updates, backups and controls. Publish the release checks and any remaining device limitations. |
 
-Versions after 1.5.0 are proposed milestones. Keep the existing game playable throughout. If a feature is incomplete, leave it unavailable in normal setup. Every release should include the changed files only, a short installation note, current changes and a table of earlier versions. Keep scans and saves private.
+Versions after 1.6.0 are proposed milestones. Keep the existing game playable throughout. If a feature is incomplete, leave it unavailable in normal setup. Every release should include the changed files only, a short installation note, current changes and a table of earlier versions. Keep scans and saves private.
 
 ## How setup will work
 

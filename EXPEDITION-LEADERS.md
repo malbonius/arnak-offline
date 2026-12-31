@@ -107,7 +107,13 @@ Use the leader’s four cards and two ordinary Fear cards instead of the standar
 | Explorer, pp. 14–15 | Hike, Scouting, Cartography, Funding | One worker, two initial snacks and a third from round III. Charge the snack and travel correctly. Distinguish reuse from return and relocation. Other players may use sites she has marked. |
 | Mystic, pp. 16–17 | Divine Guidance, Meditation, Worldly Goods, Blindsight | Five slots, additional Fear after drawing when available, ritual pile, exiled Fear tiles and main-action rituals costing two, three or four Fear. Do not penalise ritual-pile cards in scoring. |
 
-### 1.6.0–1.7.0 · New research tracks
+### 1.6.0 · Monkey Temple delivered
+
+Use the island for travel and the overlay for research and assistant setup. Rows 3, 5 and 8 have separate face-down stacks. The fixed three-compass artefact is set aside before dealing the market and archive. Its effect is optional and its points never belong to an expedition.
+
+On the supplied Monkey board the two notebook spaces beside the artefact score 2 and 4 points. Both correspond to glass row 4, including for Hand Lens. The notebook then scores 7, 9 and 16. The row 5 icon matches the level I symbol on page 24. The left bridge into row 6 requires discarding a card and paying a jewel.
+
+### Research track checks and 1.7.0 plans
 
 Both overlays use the existing visual travel picker for travel costs. Two rows below the temple a player may buy a 2-point tile instead of advancing. One row below, 2- and 6-point tiles are available. Reserve the 11-point tile for the temple row. Check affordability and keep each purchase separate from movement. See pages 18–21.
 

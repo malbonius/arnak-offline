@@ -1,7 +1,7 @@
 import {fearCount} from './engine/paths.mjs'
 import {hiddenFear} from './engine/leaders.mjs'
 import {playerLabel} from './engine/setup.mjs'
-import {trackFor} from './engine/temples.mjs'
+import {trackFor,bookPosition} from './engine/temples.mjs'
 import {categories,finalResults} from './engine/scoring.mjs'
 import {arrivals} from './engine/research.mjs'
 import {art} from './artwork.mjs'
@@ -77,7 +77,7 @@ function breakdown(g,s,hues,inspect){
  }
  const points=s.points
  part('Magnifying glass',s.arrival?'Lost Temple · arrival '+(arrivals.indexOf(s.arrival)+1):'Row '+p.glass,points.glass)
- part('Notebook','Row '+p.book,points.book)
+ part('Notebook','Row '+bookPosition(p),points.book)
  if(p.templeTiles.length)part('Temple tiles',p.templeTiles.join(' + '),points.temple)
  part('Idols',p.idols+' in reserve · '+s.slotted+' slotted · 3 VP each',points.idols)
  if(p.sacrificed)details.append(node('p','Idols removed · '+p.sacrificed+' excluded from scoring','sub'))

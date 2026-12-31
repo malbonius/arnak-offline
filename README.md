@@ -1,33 +1,27 @@
-# Arnak Offline · 1.5.0
+# Arnak Offline · 1.6.0
 
-Play two to four expeditions with standard boards or choose from all six Expedition Leaders. Both temples and both moon staffs are available. One person controls every seat on the same device. The game runs locally after the first online visit.
+Play two to four expeditions with standard boards or choose from all six Expedition Leaders. Choose Bird or Snake island, the printed research track or Monkey Temple, and either moon staff. One person controls every seat on the same device. The game runs locally after the first online visit.
 
-## Update from 1.4.0
+## Update from 1.5.0
 
-1. Extract **Arnak-Offline-1.5.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add the new files and keep everything else. No build step is required. Suggested tag — v1.5.0.
-2. Publish the merged folder at the same HTTPS address. Open the game online in the same browser profile. Allow the new files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.5.0** and **Offline ready** before disconnecting.
+1. Extract **Arnak-Offline-1.6.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add the new files and keep everything else. No build step is required. Suggested tag — v1.6.0.
+2. Publish the merged folder at the same HTTPS address. Open the game online in the same browser profile. Allow the new files to download, close all Arnak tabs and installed app windows, wait a few seconds for the update to activate, then reopen. Check for **1.6.0** and **Offline ready** before disconnecting.
 3. Check the temple, round and active expedition. If a choice was pending, select **Resolve**. Saves and previously imported artwork are retained.
 4. Existing packs work as they are. If you have not installed the expansion artwork yet, open **Artwork** and choose the Expedition Leaders ZIP. On a phone, use **Menu → Artwork**.
 
-## What changed in 1.5.0
+## What changed in 1.6.0
 
-Choose **New setup → Game content → Expedition Leaders**. Assign any two to four different leaders or select **Randomise**. Base play and the expanded supply with ordinary player boards are still available.
+Choose **New setup → Research track → Monkey Temple**. The app enables the expanded supply automatically. Choose **Expedition Leaders** under **Game content** to assign leaders, or keep standard player boards. Selecting **Base game** restores the printed track. The rules recommend Snake island for its varied travel costs. The overlay replaces the rescue space and keeps all 15 assistants in three stacks of five.
 
-### Explorer
+### Research at Monkey Temple
 
-- Send your one archaeologist from camp as usual. To move again, choose another destination, select a snack and confirm travel. The app checks both costs together. You start with the free and coin snacks. The compass snack arrives in round III.
-- A snack marks the site you leave. You cannot move back there that round, even to a different space or by relocation. Other expeditions can still visit. Leaving a guardian this way gives no Fear. Returning or relocating an archaeologist does not spend a snack.
-- Tap **Snacks** to review each token. Hike can spend a snack to activate a camp. Cartography can spend one to gain a tablet and copy a face-up idol. The token stays spent if you exile the card. Scouting offers a choice between two site tiles after collecting the idols.
-- The blue slot benefit gives one coin, one compass and one boot for the turn.
+- Tap the board or open **Research → View routes**. The travel and discard bridges show your available cards. Check what you will spend and confirm the payment. The middle space on row 2 connects to both bridges to row 3.
+- Rows 3 and 5 and the temple each start with one face-down bonus per seat. Choose one on arrival. Unchosen tiles remain face down. The notebook can take another bonus on rows 3 and 5 while tiles remain.
+- The glass can activate the fixed three-compass artefact on row 4 without paying a tablet. The artefact stays there. The notebook follows spaces **4a** and **4b**, both accessible while the glass remains on row 4.
+- Using a silver supply assistant on row 2 sends it to the bottom of its stack. When choosing between recruiting and upgrading, a full board allows upgrades only. On row 5 the notebook can activate any discovered level I site, including one occupied by another expedition. The row 6 notebook reward refreshes two different assistants.
+- The glass unlocks 2-point tiles on row 6, 6-point tiles on row 7 and 11-point tiles at the temple. Buying a tile uses a research action and leaves both tokens in place. Arrival scores are 23, 21, 20 and 19.
 
-### Mystic
-
-- After drawing your opening hand each round, take a Fear card if one is available. Exiled Fear cards and tiles go into the ritual pile and cost no points there.
-- Tap **Rituals** or the pile on the board. Exile a starting card for its ritual effect or choose the ritual benefit of a blue idol slot. Either uses your main action. Simply exiling a starter by another means never triggers a ritual.
-- Spend two Fear for a coin and a compass, three to buy an artefact for three compasses less, or four to overcome a guardian at your location. When the pile contains cards and tiles, choose the mix to spend. Only cards replenish the Fear deck.
-- The five empty slots score 1, 2, 2, 3 and 4 points. Slots 1 and 3 give Fear before the benefit, so you can immediately exile it. Blue slots also offer a free exile and an arrowhead. Blindsight lets you replace the face-up idol effect with exile while keeping the idols.
-
-Next on the [roadmap](ROADMAP.md) is Monkey Temple in 1.6.0.
+Next on the [roadmap](ROADMAP.md) is Lizard Temple in 1.7.0. Strategy tools remain deferred until after the expansions.
 
 ## Private artwork packs
 
@@ -59,14 +53,15 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 Run `node --test` in the merged folder with Node 22 or later. The suite includes the [component audit](COMPONENTS.md), the 75 base and 31 expansion market faces on both boards, five-round simulations, save validation during play, damaged files, interrupted choices, storage failures, offline file coverage and final scoring.
 
-Five-round simulations cover 432 leader games and 144 games with ordinary player boards. Each pairing runs in both orders on Bird and Snake with both staffs. All three- and four-leader groups appear, with additional orders for the first four leaders. The checks include resource conservation, card and tile ownership, save validation and final scoring. Separate tests cover all 32 ways to fill the Mystic’s slots, mixed Fear payments, snack costs, relocation and pending choices.
+The five-round checks cover 576 games on the printed tracks and a further 72 games on Monkey Temple. The latter cover both islands, both staffs, all three seat counts and games with and without leaders. Targeted tests check the separate research paths, travel payments, the fixed artefact, hidden bonuses, assistant choices, temple scores and backup recovery.
 
-Browser checks used Chromium with emulated mobile, tablet and desktop screen sizes. They included updating from 1.4.0 with both artwork packs, playing a ritual across an offline reload and confirming a snack alongside travel. Physical Android Brave and Windows Firefox checks remain outstanding.
+Browser checks used Chromium with emulated mobile, tablet and desktop screen sizes. They included upgrading from 1.5.0 with both artwork packs, travelling to a hidden stack and resuming its choice offline. Physical Android Brave and Windows Firefox checks remain outstanding.
 
 ## Release history
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
+| 1.5.0 | Explorer and Mystic, snacks, rituals and all six leaders | Required baseline for 1.6.0 |
 | 1.4.0 | Baroness and Professor, Special Delivery, archive, suitcase and two to four leader seats | Required baseline for 1.5.0 |
 | 1.3.0 | Captain and Falconer, leader boards, starting decks, tents and individual idol slots | Required baseline for 1.4.0 |
 | 1.2.0 | Expanded supply, optional red staff and corrected board crops | Required baseline for 1.3.0 |

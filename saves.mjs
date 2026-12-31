@@ -1,3 +1,4 @@
+import {bookLimit,tokenRow,trackFor} from './engine/temples.mjs'
 import {slotValues} from './engine/paths.mjs'
 import {capacity,leaderCards,delivery} from './engine/leaders.mjs'
 import {validOptions,standardOptions} from './engine/game-options.mjs'
@@ -68,6 +69,20 @@ export function validate({n,s,i,order,view,game:g}){
  check(list(g.assistants,3)&&g.assistants.every(a=>list(a))&&list(g.rescue))
  check(list(g.research,base.research.length)&&g.research.every(x=>x===null||bonus(x.face)))
  check(list(g.templeBonuses)&&g.templeBonuses.every(bonus))
+ check(g.monkeyArtefact===base.monkeyArtefact)
+ if(base.monkeyArtefact){
+   check(g.rescue.length===0&&g.monkeyBonuses&&Object.keys(g.monkeyBonuses).length===2)
+   for(const row of [3,5,8]){
+     const left=row===8?g.templeBonuses:g.monkeyBonuses[row]
+     const pool=[...(row===8?base.templeBonuses:base.monkeyBonuses[row])]
+     check(list(left))
+     for(const face of left){check(pool.includes(face));pool.splice(pool.indexOf(face),1)}
+   }
+   for(const q of [g.pending,...g.effects.map(e=>e.value)].filter(Boolean)){
+     if(q.op==='monkeyBonus')check([3,5].includes(q.stack)&&g.monkeyBonuses[q.stack].length>0)
+     if(q.op==='fixedArtefact')check(q.id===g.monkeyArtefact)
+   }
+ }else check(g.monkeyBonuses===undefined)
  check(list(g.temple,6)&&g.temple.every((t,j)=>t.points===base.temple[j].points&&int(t.count,n)))
  for(const action of [g.pending,...g.effects.map(q=>q.value)])if(['trackOffer','trackPick'].includes(action?.op)){
    const site=g.sites[action.i]
@@ -92,7 +107,12 @@ export function validate({n,s,i,order,view,game:g}){
    if(p.name!==undefined)check(typeof p.name==='string'&&p.name.length<=24&&!/[\u0000-\u001f]/.test(p.name))
    check(p.seat===seat+1&&p.colour===order[seat]&&p.board===g.board)
    check(resource.every(k=>int(p[k]))&&int(p.fearTiles)&&int(p.idols,16)&&int(p.sacrificed??0,16))
-   check(int(p.glass,8)&&int(p.book,Math.min(p.glass,7)))
+   check(p.track===base.players[seat].track&&int(p.glass,8)&&int(p.book,bookLimit(p)))
+   if(base.monkeyArtefact)for(const token of ['glass','book']){
+     const row=tokenRow(p,token),col=p[token+'Col']
+     if(row===4)check(col===(token==='glass'?0:p.book-3))
+     else if(row)check(int(col,row===3?0:trackFor(g).bridges[row-1].length-1))
+   }
    if(p.glass===8)check([23,21,20,19].includes(p.templeScore))
    check(list(p.slots)&&p.slots.length<=slotValues(p).length&&list(p.won)&&list(p.assistants)&&list(p.templeTiles)&&list(p.travelPool))
    check((p.role??null)===g.options.leaders[seat])
