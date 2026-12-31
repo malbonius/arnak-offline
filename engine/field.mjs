@@ -1,9 +1,9 @@
-import {capacity,leaderCards,exileCard,blue,blueBenefit,roleArt,fly,deploy} from './leaders.mjs'
+import {capacity,leaderCards,exileCard,blue,blueBenefit,roleArt,fly,deploy,income,recoverDelivery,delivery,canDeliver} from './leaders.mjs'
 import {travelOptions,transport} from './travel.mjs'
 import {trackFor} from './temples.mjs'
 import {allCards as catalogue} from './catalogue.mjs'
 import {refill,shiftStaff,receiveItem} from './market.mjs'
-import {cardActions,effectChoices,runEffects,migrate} from './effects.mjs'
+import {cardActions,effectChoices,runEffects,migrate,interrupt} from './effects.mjs'
 // Image IDs stay stable when decks are shuffled.
 import {setup,idolNames,playerLabel} from './setup.mjs'
 export const sites={
@@ -142,13 +142,20 @@ function recycle(p,seed){
 }
 function cleanup(g){
  const n=g.players.length
- while(g.active<n&&!active(g).hand.length)g.active++
+ while(g.active<n&&!active(g).hand.some(c=>c.id!==delivery))g.active++
  if(g.active<n){g.pending={kind:'keep'};return}
  g.pending=null
  g.players.forEach((p,i)=>recycle(p,g.seed+Math.imul(g.round*4+i,0x9e3779b9)))
  shiftStaff(g)
  g.round++
- for(const p of g.players)if(p.role==='Falconer')fly(p)
+ for(const p of g.players){
+   if(p.role==='Falconer')fly(p)
+   const k=income(p,g.round)
+   if(!k)continue
+   const dest=p.suitcase||p
+   dest[k]++
+   g.log.push(roman[g.round]+' · '+playerLabel(p)+' · Income · 1 '+k+(p.suitcase?' in suitcase':''))
+ }
 
  g.first=(g.first+1)%n
  g.active=g.first
@@ -210,6 +217,7 @@ function settleReturns(g,needs){
    if(g.round<5)p.assistants.forEach(a=>a.used=false)
  }
  if(g.round===5){g.done=true;return}
+ for(const p of g.players)if(p.role==='Baroness')recoverDelivery(g,p)
  g.active=0
  cleanup(g)
 }
@@ -330,9 +338,13 @@ function choices(g){
    return list
  }
  if(q?.kind==='keep'){
-   add('keep','Keep remaining cards',()=>{g.active++;cleanup(g)})
-   for(const c of p.hand)add('drop:'+c.id,'Discard '+cardName(c),()=>{p.play.push(take(p.hand,c.id));cleanup(g)},artId(p,c))
-   add('dropAll','Discard all remaining cards',()=>{p.play.push(...p.hand.splice(0));cleanup(g)})
+   if(p.role!=='Baroness'||p.hand.length<=5)add('keep','Keep remaining cards',()=>{g.active++;cleanup(g)})
+   for(const c of p.hand)if(c.id!==delivery)add('drop:'+c.id,'Discard '+cardName(c),()=>{p.play.push(take(p.hand,c.id));cleanup(g)},artId(p,c))
+   add('dropAll',canDeliver(p)?'Keep Special Delivery only':'Discard all remaining cards',()=>{
+     const held=p.hand.splice(0)
+     for(const c of held)(c.id===delivery?p.hand:p.play).push(c)
+     cleanup(g)
+   })
    return list
  }
  function finish(){
@@ -368,7 +380,7 @@ function choices(g){
    if(q.kind==='choice'){
      add('compasses','Gain 2 compasses',()=>{change(g,'compass',2);finish()},'compass')
      g.market.forEach((id,i)=>{
-       if(i>=g.staff&&catalogue[id]?.type==='item')add('item:'+id,'Take '+catalogue[id].name+(p.net?' · choose placement':' · bottom of deck'),()=>{
+       if(i>=g.staff&&catalogue[id]?.type==='item')add('item:'+id,'Take '+catalogue[id].name+(p.net||canDeliver(p)?' · choose placement':' · bottom of deck'),()=>{
          receiveItem(g,p,{type:'item',id})
          g.market[i]=null
          finish()
@@ -451,4 +463,4 @@ export function step(previous,command){
  return g
 }
 
-const api={active,guardian,complete,log,change,take,fear,draw,cardName,artId,sites,describe,targets,payments,commit,travel,pay:payCost}
+const api={interrupt,active,guardian,complete,log,change,take,fear,draw,cardName,artId,sites,describe,targets,payments,commit,travel,pay:payCost}

@@ -1,9 +1,10 @@
-import {blue,blueBenefit,roleArt,exileCard} from './leaders.mjs'
+import {blue,blueBenefit,roleArt,exileCard,canDeliver,delivery} from './leaders.mjs'
 import {allCards as cards} from './catalogue.mjs'
 import {acquire,offers,refill} from './market.mjs'
 import {assistantPower,assistantText} from './research.mjs'
 
 export const extraTitles={
+ connections:'Exile the leftmost item?',archiveSwap:'Choose an archive card to swap',rowSwap:'Choose a replacement from the row',
  toolbox:'Copy an item from the row',belt:'Army Belt · choose two different benefits',lens:'Hand Lens · choose different benefits',
  shovel:'Buy an artefact for 2 less, then exile it',cat:'Activate an occupied camp',camera:'Activate a level I site in your row',
  parachute:'Exile for a two-plane discount?',netTop:'Landing Net · choose where to put the item',
@@ -76,11 +77,34 @@ export function extraChoice(g,api,{option,cardOption,more,trade}){
    },source)
    break
  }
+ case 'connections':{
+   const i=g.market.findIndex((id,j)=>j>=g.staff&&id)
+   if(i>=0)option('Exile '+cards[g.market[i]].name+' and refill',()=>{
+     g.exile.push(g.market[i]);g.market[i]=null;refill(g)
+   },g.market[i])
+   break
+ }
+ case 'archiveSwap':
+   for(const id of p.archive)option('Swap out '+cards[id].name,()=>more({op:'rowSwap',id}),id)
+   break
+ case 'rowSwap':
+   g.market.forEach((id,i)=>{
+     if(!id||i>=g.staff||!p.archive.includes(q.id))return
+     option('Take '+cards[id].name+' into the archive',()=>{
+       p.archive[p.archive.indexOf(q.id)]=id;g.market[i]=q.id
+     },id)
+   })
+   option('Choose another archive card',()=>more('archiveSwap'))
+   break
  case 'netTop':{
    const label=cards[q.id].name
    if(p[q.zone].some(c=>c.id===q.id)){
-     option('Put '+label+' on top of your deck',()=>p.deck.unshift(api.take(p[q.zone],q.id)),q.id)
-     option(q.zone==='hand'?'Keep in hand':'Leave at the bottom of your deck',()=>{})
+     if(canDeliver(p)&&q.zone!=='hand')option('Play Special Delivery · take '+label+' into hand',()=>{
+       p.play.push(api.take(p.hand,delivery))
+       p.hand.push(api.take(p[q.zone],q.id))
+     },delivery)
+     if(p.net&&!q.top)option('Put '+label+' on top of your deck',()=>p.deck.unshift(api.take(p[q.zone],q.id)),q.id)
+     option(q.zone==='hand'?'Keep in hand':q.top?'Leave on top of your deck':'Leave at the bottom of your deck',()=>{},canDeliver(p)?q.id:null)
    }
    return true
  }

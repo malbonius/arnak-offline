@@ -1,3 +1,4 @@
+import {canDeliver,pack} from './leaders.mjs'
 import {allCards as catalogue,price} from './catalogue.mjs'
 export function refill(g){
  const segments=[g.market.slice(0,g.staff).reverse(),g.market.slice(g.staff)]
@@ -22,19 +23,43 @@ export function shiftStaff(g){
 }
 export function offers(g,{type,discount=0,peek=false,gain=false}={}){
  const row=g.market.filter(id=>id&&(!type||catalogue[id].type===type))
+ const p=g.players[g.active]
+ // The notebook reward performs Buy an Artefact with payment waived.
+ if(p.archive&&type!=='item')row.push(...p.archive)
  const top=peek?(type==='item'?g.items:g.artefacts)[0]:null
  if(top)row.push(top)
  return row.map(id=>{
    const d=catalogue[id],cost=gain?0:Math.max(0,d.cost-discount)
-   return {id,cost,top:id===top,afford:g.players[g.active][d.currency]>=cost,
-     label:(id===top?'Deck · ':'')+d.name+' · '+price(d,cost)}
+   const packed=d.type==='artefact'?p.suitcase?.compass||0:0
+   const archive=!!p.archive?.includes(id)
+   return {id,cost,archive,top:id===top,afford:p[d.currency]+packed>=cost,
+     label:(archive?'Archive · ':id===top?'Deck · ':'')+d.name+' · '+price(d,cost)+
+       (packed&&cost?' · '+Math.min(packed,cost)+' from suitcase':'')}
  })
+}
+// Spend restricted tokens first. Ordinary costs elsewhere never see these tokens.
+export function payArtefact(g,p,key,cost,api){
+ const packed=Math.min(cost,p.suitcase?.[key]||0)
+ if(packed){
+   p.suitcase[key]-=packed
+   g.supply[key]+=packed
+ }
+ if(cost>packed)api.change(g,key,packed-cost)
 }
 export function acquire(g,offer,destination,api){
  const {id,cost,top}=offer,d=catalogue[id],p=api.active(g)
- if(top)(d.type==='item'?g.items:g.artefacts).shift()
+ if(d.type==='artefact')payArtefact(g,p,'compass',cost,api)
+ else api.change(g,d.currency,-cost)
+ if(offer.archive){
+   p.archive.splice(p.archive.indexOf(id),1)
+   if(!p.archive.length&&!p.refilled){
+     p.refilled=true
+     p.archive=g.artefacts.splice(0,3)
+     pack(g,p,'compass')
+     api.log(g,'Archive refill · '+p.archive.length+' artefacts · 1 compass in suitcase')
+   }
+ }else if(top)(d.type==='item'?g.items:g.artefacts).shift()
  else g.market[g.market.indexOf(id)]=null
- api.change(g,d.currency,-cost)
  const c={id,type:d.type}
  if(d.type==='artefact'){
    p.play.push(c)
@@ -46,5 +71,9 @@ export function receiveItem(g,p,c,destination){
  if(destination==='hand')p.hand.push(c)
  else if(destination==='top')p.deck.unshift(c)
  else p.deck.push(c)
- if(p.net&&destination!=='top')g.effects.unshift({op:'netTop',id:c.id,zone:destination==='hand'?'hand':'deck'})
+ const deliver=canDeliver(p)&&destination!=='hand'
+ if(deliver||p.net&&destination!=='top'){
+   const title=deliver?(p.net&&destination!=='top'?'Special Delivery or Landing Net?':'Use Special Delivery?'):'Landing Net · choose placement'
+   g.effects.unshift({op:'netTop',title,id:c.id,top:destination==='top',zone:destination==='hand'?'hand':'deck'})
+ }
 }

@@ -1,21 +1,54 @@
-// Expedition Leaders, pp. 4–9. The original scan positions are stable IDs.
-export const roles=['Captain','Falconer']
-export const leaderCards=Object.fromEntries([
- ['Piloting','plane'],['Transmission','ship'],['Hidden Fear','boot'],['Funding','car'],
- ['Funding','car'],['Tracking','ship'],['Animal Bond','ship'],['Falconry','car']
-].map(([name,travel],i)=>['el-starter-'+(8+i),{name,travel,role:roles[Math.floor(i/4)]}]))
+// Expedition Leaders, pp. 4–13. Each group starts at its printed sheet index.
+export const roles=['Captain','Falconer','Baroness','Professor']
+const starters=[
+ ['Captain',8,['Piloting','plane'],['Transmission','ship'],['Hidden Fear','boot'],['Funding','car']],
+ ['Falconer',12,['Funding','car'],['Tracking','ship'],['Animal Bond','ship'],['Falconry','car']],
+ ['Baroness',20,['Resourcefulness','plane'],['Research Notes','car'],['Connections','ship'],['Special Delivery','plane']],
+ ['Professor',4,['Funding','ship'],['Linguistics','car'],['Preservation','ship'],['Arnakology','car']]
+]
+export const leaderCards=Object.fromEntries(starters.flatMap(([role,start,...cards])=>
+ cards.map(([name,travel],i)=>['el-starter-'+(start+i),{name,travel,role}])))
+export const delivery='el-starter-23'
+export const canDeliver=p=>p.role==='Baroness'&&p.hand.some(c=>c.id===delivery)
+export const income=(p,r)=>r<2||r>5?null:p.role==='Baroness'?'coin':p.suitcase?(r%2?'tablet':'compass'):null
+export function pack(g,p,key){
+ p.suitcase[key]++
+ g.supply[key]--
+}
+export function recoverDelivery(g,p){
+ if(canDeliver(p))return
+ const i=g.exile.indexOf(delivery)
+ if(i>=0)p.hand.push({id:g.exile.splice(i,1)[0],type:'leader'})
+ else{
+   const played=p.play.findIndex(c=>c.id===delivery)
+   if(played<0)throw Error('Missing Special Delivery')
+   p.hand.push(...p.play.splice(played,1))
+ }
+}
 export const hiddenFear='el-starter-10'
 export const capacity=p=>p.role==='Captain'?3:2
 export const placed=p=>capacity(p)-p.archaeologists-Number(!!p.specialist)
 export const roleArt=p=>'el-role-'+p.role.toLowerCase()
-export const blueBenefit=p=>p.role==='Captain'?'1 compass and 1 plane':'1 compass and advance the eagle'
+export const blueBenefit=p=>({
+ Captain:'1 compass and 1 plane',Falconer:'1 compass and advance the eagle',
+ Baroness:'1 coin and draw a card',Professor:'1 coin, upgrade a resource and pack 1 compass'
+})[p.role]
 export function fly(p){
  p.eagle=Math.min(4,p.eagle+1)
 }
 export function blue(p,g,api){
- api.change(g,'compass')
- if(p.role==='Captain')p.travelPool.push('plane')
- else fly(p)
+ if(p.role==='Professor'){
+   api.change(g,'coin')
+   pack(g,p,'compass')
+   api.interrupt(g,'upgrade')
+ }else if(p.role==='Baroness'){
+   api.change(g,'coin')
+   api.interrupt(g,'draw')
+ }else{
+   api.change(g,'compass')
+   if(p.role==='Captain')p.travelPool.push('plane')
+   else fly(p)
+ }
 }
 export function initialise(p,role){
  p.role=role
@@ -24,7 +57,10 @@ export function initialise(p,role){
    p.archaeologists=3
    p.specialist=false
    p.grey=null
- }else p.eagle=1 // Flight at the start of round I.
+ }else if(role==='Professor'){
+   p.suitcase={compass:0,tablet:0}
+   p.refilled=false
+ }else if(role==='Falconer')p.eagle=1 // Flight at the start of round I.
 }
 // The grey figure is the last available figure to leave the tent.
 export function deploy(p,where){
@@ -43,17 +79,54 @@ export function exileCard(g,p,c,api){
    api.log(g,'Hidden Fear exiled · gained Fear and 1 compass')
  }
 }
-export function starterActions(g,p,api,add,interrupt){
+export function starterActions(g,p,api,add,interrupt,begin){
  for(const c of p.hand){
    const d=leaderCards[c.id]
    if(!d)continue
-   const play=(key,label,apply)=>add('leader:'+key+':'+c.id,d.name+' · '+label,()=>{
+   const play=(key,label,apply,free=true)=>add('leader:'+key+':'+c.id,d.name+' · '+label,()=>{
+     if(!free)begin(g)
      p.play.push(api.take(p.hand,c.id))
      apply()
-   },c.id,true)
+   },c.id,free)
    const gain=k=>play(k,'Gain 1 '+k,()=>api.change(g,k))
    switch(d.name){
    case 'Funding':gain('coin');break
+   case 'Resourcefulness':{
+     const n=p.play.filter(x=>x.type==='item').length
+     gain('coin')
+     if(n)gain('compass')
+     if(n>=3&&p.won.some(w=>w.used))play('restore','Restore a spent guardian boon',()=>interrupt(g,'restoreBoon'))
+     break
+   }
+   case 'Research Notes':
+     gain('compass')
+     if(!g.main&&!g.pending&&p.coin>=2)play('jewel','Main action · pay 2 coins for 1 jewel',()=>{
+       api.change(g,'coin',-2);api.change(g,'jewel')
+     },false)
+     break
+   case 'Connections':
+     play('connections','Gain 1 coin and optionally exile the leftmost item',()=>{
+       api.change(g,'coin')
+       if(g.market.slice(g.staff).some(Boolean))interrupt(g,'connections')
+     })
+     break
+   case 'Linguistics':{
+     const n=p.play.filter(x=>x.type==='artefact').length
+     gain('coin')
+     if(n)play('pack','Pack 1 compass',()=>pack(g,p,'compass'))
+     if(n>=2)play('both','Pack 1 compass and 1 tablet',()=>{pack(g,p,'compass');pack(g,p,'tablet')})
+     break
+   }
+   case 'Preservation':
+     gain('compass')
+     if(p.tablet||p.arrowhead)play('upgrade','Upgrade a resource',()=>interrupt(g,'upgrade'))
+     break
+   case 'Arnakology':
+     play('swap','Gain 1 compass and optionally swap an archive artefact',()=>{
+       api.change(g,'compass')
+       if(p.archive.length&&g.market.slice(0,g.staff).some(Boolean))interrupt(g,'archiveSwap')
+     })
+     break
    case 'Piloting':
      gain('compass')
      if(p.coin)play('planes','Pay 1 coin for 2 planes this turn',()=>{

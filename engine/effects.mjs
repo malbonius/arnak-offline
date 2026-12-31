@@ -3,7 +3,7 @@ import {standardOptions} from './game-options.mjs'
 import {discountedRoutes} from './travel.mjs'
 import {allCards as catalogue,freeItem} from './catalogue.mjs'
 import {extraTitles,immediate,extraChoice} from './expedition.mjs'
-import {acquire,offers,receiveItem} from './market.mjs'
+import {acquire,offers,receiveItem,payArtefact} from './market.mjs'
 import {researchChoices,assistantPower,assistantText,bonusEffect,rewardName} from './research.mjs'
 const trips={canopy:['plane plane',0],goat:['boot',0],aeroplane:['plane',2],balloon:['plane',3],boots:['boot boot',0],turtle:['ship',0],ostrich:['car',0]}
 const shopping={
@@ -72,7 +72,7 @@ export function runEffects(g,api){
    }else if(op==='draw'&&!p.deck.length||op==='bottom'&&!p.deck.length)api.log(g,'Deck empty')
    else if(op==='refresh'&&!p.assistants.some(a=>a.used))api.log(g,'No exhausted assistant')
    else {
-     const title=shopping[op]?'Choose a card':trips[op]?'Dig or discover with a discount':titles[op]||'Choose an assistant effect'
+     const title=q.title||(shopping[op]?'Choose a card':trips[op]?'Dig or discover with a discount':titles[op]||'Choose an assistant effect')
      g.pending={...q,kind:'effect',title}
    }
  }
@@ -82,7 +82,7 @@ function begin(g){
  g.lastMain=g.log.length-1
  g.lastSite=null
 }
-function interrupt(g,effect){
+export function interrupt(g,effect){
  if(g.pending)push(g,{op:'resume',value:g.pending})
  g.pending=null
  put(g,effect)
@@ -97,7 +97,7 @@ export function cardActions(g,api,add){
  }
  if(g.pending?.kind==='effect'&&['keepOne','putBack','aidPick','aidReturn','netTop'].includes(g.pending.op))return
  if(p.role){
-   starterActions(g,p,api,add,interrupt)
+   starterActions(g,p,api,add,interrupt,begin)
    eagleActions(g,p,api,add,begin,activate)
    if(main&&p.role==='Captain'&&!p.specialist&&p.archaeologists){
      for(const [id] of g.assistants)if(id){
@@ -112,22 +112,22 @@ export function cardActions(g,api,add){
    const d=catalogue[c.id]
    if(!d)continue
    const free=freeItem(d)
-   if(!free&&!main||d.type==='artefact'&&!p.tablet)continue
+   if(!free&&!main||d.type==='artefact'&&!p.tablet&&!p.suitcase?.tablet)continue
    const use=(effect,pass=false)=>{
      if(!free||pass)begin(g)
-     if(d.type==='artefact')api.change(g,'tablet',-1)
+     if(d.type==='artefact')payArtefact(g,p,'tablet',1,api)
      api.take(p.hand,c.id)
      if(d.mode==='exile')g.exile.push(c.id)
      else p.play.push(c)
      if(pass)g.forcePass=true
      interrupt(g,effect)
    }
-   const label=d.mode==='exile'?'Exile to use ':d.type==='artefact'?'Pay 1 tablet · ':free?'Free · ':'Play '
+   const label=d.mode==='exile'?'Exile to use ':d.type==='artefact'?(p.suitcase?.tablet?'Pay 1 suitcase tablet · ':'Pay 1 tablet · '):free?'Free · ':'Play '
    add('use:'+c.id,label+d.name+(free?' · '+api.describe(d.effect):''),()=>use(d.effect),c.id,free)
    if(main&&['el-artefact-11','el-artefact-12'].includes(c.id)){
      const benefit=c.id==='el-artefact-11'?'jewel':'compass arrowhead'
-     add('candle:'+c.id,'Pay 1 tablet and exile '+d.name+' for '+api.describe(benefit),()=>{
-       begin(g);api.change(g,'tablet',-1);api.take(p.hand,c.id);g.exile.push(c.id);put(g,benefit)
+     add('candle:'+c.id,'Pay 1 '+(p.suitcase?.tablet?'suitcase ':'')+'tablet and exile '+d.name+' for '+api.describe(benefit),()=>{
+       begin(g);payArtefact(g,p,'tablet',1,api);api.take(p.hand,c.id);g.exile.push(c.id);put(g,benefit)
      },c.id)
    }
    if(main&&['chronometer','watch'].includes(d.mode)){

@@ -1,5 +1,5 @@
 import {tracks} from './temples.mjs'
-import {initialise} from './leaders.mjs'
+import {initialise,income} from './leaders.mjs'
 import {deal} from './deal.mjs'
 import {standardOptions,validOptions} from './game-options.mjs'
 import {cards} from './cards.mjs'
@@ -46,12 +46,20 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
     supply.compass-=compass
     Object.assign(p,{board,colour:order[i],coin,compass,archaeologists:2,glass:0,book:0})
     if(options.leaders[i])initialise(p,options.leaders[i])
+    // Income is already on the round track, outside the common supply.
+    for(let r=2;r<=5;r++){
+      const token=income(p,r)
+      if(token)supply[token]--
+    }
   })
   const mix=(arr,id)=>shuffled(arr,seed,id)
   const extra=(n,key)=>el?range(n).map(i=>'el-'+key+i):[]
   const stack=(n,key,id,added)=>mix([...range(n).map(i=>key+i),...extra(added,key==='guardian'?'guardian-':key)],id)
   const items=mix([...Object.keys(cards.item),...extra(18,'item-')],10)
   const artefacts=mix([...Object.keys(cards.artefact).filter(id=>!el||id!=='artefact-1-4'),...extra(13,'artefact-')],11)
+  const market=[...artefacts.splice(0,1),...items.splice(0,5)]
+  const professor=players.find(p=>p.suitcase)
+  if(professor)professor.archive=artefacts.splice(0,3)
   const assistants=mix([...range(12).slice(el?1:0).map(i=>'assistant'+i),...extra(4,'assistant')],12)
   const rescue=board==='snake'?assistants.splice(0,n):[]
   const perStack=(board==='snake'?3:4)+Number(el)
@@ -61,7 +69,7 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   const templeBonuses=bonuses.splice(0,n)
   return {
     version:1,options,board,rescue,seed,players,round:1,active:0,supply,
-    market:[...artefacts.splice(0,1),...items.splice(0,5)],staff:1,items,artefacts,fear:19-2*n,
+    market,staff:1,items,artefacts,fear:19-2*n,
     assistants:[assistants.splice(0,perStack),assistants.splice(0,perStack),assistants],
     camps:campNames.map((name,i)=>({name,blocked:blocked.includes(i)})),
     sites:range(12).map(i=>({level:i<8?1:2,face:idols.shift(),hidden:i<8?[]:[idols.shift()]})),
