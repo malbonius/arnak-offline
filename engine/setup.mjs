@@ -1,3 +1,4 @@
+import {preparePress} from './journalist.mjs'
 import {missingIdols} from '../missing-art.mjs'
 import {tracks} from './temples.mjs'
 import {initialise,income} from './leaders.mjs'
@@ -61,6 +62,8 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
     }
   })
   const mix=(arr,id)=>shuffled(arr,seed,id)
+  const journalist=players.find(p=>p.role==='Journalist')
+  if(journalist)journalist.press=preparePress(n,mix)
   const extra=(n,key)=>el?range(n).map(i=>'el-'+key+i):[]
   const stack=(n,key,id,added)=>mix([...range(n).map(i=>key+i),...extra(added,key==='guardian'?'guardian-':key),
     ...(options.encounters?range(key==='site1-'?4:1).map(i=>'me-'+key+i):[])],id)

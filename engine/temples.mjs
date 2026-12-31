@@ -84,6 +84,10 @@ for(const t of Object.values(tracks)){
  t.indices=t.bonuses.map(row=>row.map(()=>next++))
 }
 export const trackFor=x=>tracks[x.options?.track??x.track??x.board??'bird']
-export const bookLimit=p=>p.track==='monkey'&&p.glass>=4?Math.min(8,p.glass+1):Math.min(7,p.glass)
+export function bookLimit(p){
+ // Preliminary Findings counts printed rows. Both Monkey steps occupy row 4.
+ const row=Math.min(7,p.glass+Number(p.role==='Journalist'))
+ return row+Number(p.track==='monkey'&&row>=4)
+}
 export const tokenRow=(p,token)=>p[token]-Number(p.track==='monkey'&&token==='book'&&p.book>=5)
 export const bookPosition=p=>p.track==='monkey'&&[4,5].includes(p.book)?(p.book===4?'4a':'4b'):tokenRow(p,'book')

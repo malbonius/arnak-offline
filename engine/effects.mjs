@@ -1,3 +1,4 @@
+import {pressActions,pressChoice} from './journalist.mjs'
 import {encounterTitles,encounterNow,encounterChoice,heldActions,collectMine,revealDeck} from './encounters.mjs'
 import {occupants,removeWorker} from './paths.mjs'
 import {availableSnacks,marked,leave,snackCost,snackArt,snackLabel,ritualChoices,exileTile} from './paths.mjs'
@@ -13,6 +14,7 @@ import {acquire,offers,receiveItem,payArtefact} from './market.mjs'
 import {researchChoices,assistantPower,assistantText,bonusEffect,rewardName} from './research.mjs'
 const trips={leather:['car',0],walking:['boot',0],confused:['boot boot',0],canopy:['plane plane',0],goat:['boot',0],aeroplane:['plane',2],balloon:['plane',3],boots:['boot boot',0],turtle:['ship',0],ostrich:['car',0]}
 const shopping={
+ pressItem:{type:'item',discount:1},pressArtefact:{type:'artefact',discount:1},
  caveBuy:{type:'item',discount:1,destination:'hand'},convoyItem:{type:'item',gain:true},
  templeBuy:{type:'artefact',discount:2},
  gear:{type:'item',discount:2},
@@ -21,7 +23,8 @@ const shopping={
  monkey:{type:'item',gain:true,destination:'top'},discount:{discount:1},discount2:{discount:2},
  throneBuy:{type:'artefact',discount:3},ritualBuy:{type:'artefact',discount:3},freeArtefact:{type:'artefact',gain:true}
 }
-const titles={...encounterTitles,...extraTitles,...missingTitles,
+const titles={...encounterTitles,
+ interview:'Interview · move a supply assistant to the bottom?',feature:'Investigation · write a feature article?',pressIdol:'Use a face-up idol',...extraTitles,...missingTitles,
  ritual:'Choose a ritual',scoutPick:'Scouting · choose a site',snackHike:'Hike · choose a snack',
  snackMap:'Cartography · choose a snack',copyIdol:'Activate a face-up idol',trackPick:'Tracking · put the other guardian at the bottom',
  coinOrCompass:'Choose a coin or compass',volcano:'Activate a site before the eruption',
@@ -112,6 +115,7 @@ export function cardActions(g,api,add){
  if(p.held?.length)heldActions(g,api,add,(...ops)=>push(g,...ops),begin)
  if(p.role){
    starterActions(g,p,api,add,interrupt,begin)
+   if(p.press)pressActions(g,p,api,add,interrupt,begin,()=>guarded(g,true).some(t=>t.mine))
    eagleActions(g,p,api,add,begin,activate)
    if(main&&p.role==='Captain'&&!p.specialist&&p.archaeologists){
      for(const [id] of g.assistants)if(id){
@@ -176,8 +180,8 @@ export function cardActions(g,api,add){
 function guarded(g,includeTemple=false){
  const temple=includeTemple&&g.lizard?.revealed&&g.lizard.guardian
  return [
-   ...(temple?[{s:g.lizard,name:'Lizard Temple',mine:g.players[g.active].glass===4,
-     other:g.players.some((p,i)=>i!==g.active&&p.glass===4)}]:[]),
+   ...(temple?[{s:g.lizard,name:'Lizard Temple',mine:g.players[g.active].glass===4||g.players[g.active].book===4,
+     other:g.players.some((p,i)=>i!==g.active&&(p.glass===4||p.book===4))}]:[]),
    ...g.sites.map((s,i)=>({s,name:'site '+(i+1),mine:occupants(s).includes(g.active),other:occupants(s).some(seat=>seat!==g.active)})),
    ...g.camps.map(s=>({s,name:s.name,mine:s.workers.includes(g.active),other:s.workers.some(w=>w!==null&&w!==g.active)}))
  ].filter(x=>x.s.guardian)
@@ -250,7 +254,9 @@ export function effectChoices(g,api,add){
    const opts=offers(g,settings)
    for(const o of opts)if(o.afford)option(o.label,()=>acquire(g,o,settings.destination,api),o.id)
  }
- if(op==='scoutOffer'||op==='scoutPick'){
+ if(op==='feature'||op==='interview'){
+   pressChoice(g,p,api,option,assistantText)
+ }else if(op==='scoutOffer'||op==='scoutPick'){
    const deck=g.siteDecks[g.sites[q.i].level-1]
    const reveal=j=>{
      delete p.scouting
@@ -274,7 +280,7 @@ export function effectChoices(g,api,add){
      more(hike?'lantern':'tablet copyIdol')
    },snackArt(i))
    required=true
- }else if(op==='copyIdol'||op==='swimIdol'){
+ }else if(op==='copyIdol'||op==='swimIdol'||op==='pressIdol'){
    g.sites.forEach((s,i)=>{
      if(!s.face)return
      const n=idolIndex(s.face)

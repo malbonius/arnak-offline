@@ -1,3 +1,4 @@
+import {unlocked} from './journalist.mjs'
 import {encounterSites,collectMine,revealDeck} from './encounters.mjs'
 import {occupants} from './paths.mjs'
 import {availableSnacks,marked,location,leave,whispers,slotValues,fearSlot,canInvoke,exileTile} from './paths.mjs'
@@ -403,7 +404,7 @@ function choices(g){
    add('play:'+c.id,cardName(c)+' · gain 1 '+key,()=>{p.play.push(take(p.hand,c.id));change(g,key)},artId(p,c),true)
  }
  if(p.idols)for(let next=0;next<slotValues(p).length;next++){
-   if(p.slots[next])continue
+   if(p.slots[next]||!unlocked(p,next))continue
    const risk=fearSlot(p,next)
    const slot=(id,label,fn,image,free=true)=>add('slot:'+(p.role?next+':':'')+id,'Slot '+(next+1)+(risk?' · gain Fear':'')+' · '+label,()=>{
      p.idols--;p.slots[next]=id

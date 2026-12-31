@@ -38,7 +38,7 @@ export function leave(g,p,i){
  p.snacks[i]=where
  p.archaeologists++
 }
-export const slotValues=p=>p.role==='Mystic'?[1,2,2,3,4]:[1,2,3,4]
+export const slotValues=p=>p.role==='Journalist'?[2,3,4,0,0]:p.role==='Mystic'?[1,2,2,3,4]:[1,2,3,4]
 export const fearSlot=(p,i)=>p.role==='Mystic'&&(i===0||i===2)
 export const pileSize=p=>p.ritual?p.ritual.cards+p.ritual.tiles:0
 export function whispers(g,p){
