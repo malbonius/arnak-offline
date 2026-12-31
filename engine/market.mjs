@@ -1,4 +1,4 @@
-import {catalogue,price} from './catalogue.mjs'
+import {allCards as catalogue,price} from './catalogue.mjs'
 export function refill(g){
  const segments=[g.market.slice(0,g.staff).reverse(),g.market.slice(g.staff)]
  for(const [index,deck] of [g.artefacts,g.items].entries()){
@@ -11,8 +11,10 @@ export function refill(g){
  g.market=[...segments[0].reverse(),...segments[1]]
 }
 export function shiftStaff(g){
- for(const i of [g.staff-1,g.staff]){
-   if(g.market[i])g.exile.push(g.market[i])
+ const width=g.options?.staff==='red'?2:1
+ const positions=g.market.map((_,i)=>i).filter(i=>g.market[i])
+ for(const i of [...positions.filter(i=>i<g.staff).slice(-width),...positions.filter(i=>i>=g.staff).slice(0,width)]){
+   g.exile.push(g.market[i])
    g.market[i]=null
  }
  g.staff++
@@ -37,7 +39,12 @@ export function acquire(g,offer,destination,api){
  if(d.type==='artefact'){
    p.play.push(c)
    g.effects.unshift({op:'first',id})
- }else if(destination==='hand')p.hand.push(c)
+ }else receiveItem(g,p,c,destination)
+}
+// The item stays in its normal zone during the decision, so saves retain ownership.
+export function receiveItem(g,p,c,destination){
+ if(destination==='hand')p.hand.push(c)
  else if(destination==='top')p.deck.unshift(c)
  else p.deck.push(c)
+ if(p.net&&destination!=='top')g.effects.unshift({op:'netTop',id:c.id,zone:destination==='hand'?'hand':'deck'})
 }

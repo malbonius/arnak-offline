@@ -1,12 +1,14 @@
 import {travelOptions,transport} from './travel.mjs'
 import {trackFor} from './temples.mjs'
-import {catalogue} from './catalogue.mjs'
-import {refill,shiftStaff} from './market.mjs'
+import {allCards as catalogue} from './catalogue.mjs'
+import {refill,shiftStaff,receiveItem} from './market.mjs'
 import {cardActions,effectChoices,runEffects,migrate} from './effects.mjs'
-// Inputs are the image IDs of the v2 pack. IDs stay stable when decks are shuffled.
-import {cards} from './cards.mjs'
+// Image IDs stay stable when decks are shuffled.
 import {setup,idolNames,playerLabel} from './setup.mjs'
 export const sites={
+ 'el-site1-0':'fear coin tablet arrowhead','el-site1-1':'fear draw jewel','el-site1-2':'arrowhead upgrade',
+ 'el-site1-3':'compass compass tablet','el-site1-4':'tablet tablet upgrade',
+ 'el-site2-0':'fear compass arrowhead jewel','el-site2-1':'coin tablet tablet lantern','el-site2-2':'coin arrowhead upgrade draw',
  'site1-0':'draw coin tablet','site1-1':'tablet arrowhead','site1-2':'fear tablet jewel',
  'site1-3':'choice','site1-4':'coin arrowhead','site1-5':'fear compass jewel',
  'site1-6':'jewel','site1-7':'draw arrowhead','site1-8':'compass arrowhead','site1-9':'coin tablet tablet',
@@ -21,7 +23,11 @@ export const guardians=[
  ['car arrowhead','ship'],['ship arrowhead','car'],['boot coin arrowhead','car'],
  ['plane arrowhead','exile'],['coin coin coin coin','upgrade'],['compass coin arrowhead','ship']
 ].map(([cost,boon])=>({cost,boon}))
-export const guardian=id=>guardians[Number(id.slice(8))]
+const extraGuardians=[
+ ['ship arrowhead','discard for 2 tablets'],['car tablet tablet','discard for an arrowhead'],
+ ['plane coin compass','boot for 2 planes'],['coin jewel','upgrade'],['compass tablet arrowhead','coin and boot']
+].map(([cost,boon])=>({cost,boon}))
+export const guardian=id=>id.startsWith('el-')?extraGuardians[Number(id.at(-1))]:guardians[Number(id.slice(8))]
 const itemTravel={
  '0-6':'car','0-8':'ship','0-10':'car','0-11':'car','0-12':'plane plane','0-14':'car','0-15':'car car',
  '0-16':'car','0-17':'ship','0-18':'plane','0-22':'ship','0-23':'ship ship',
@@ -32,7 +38,8 @@ const itemTravel={
  '3-2':'ship','3-4':'ship','3-8':'car car','3-15':'ship ship','3-19':'plane','3-23':'car','4-0':'car','4-1':'ship'
 }
 export const artId=(p,c)=>catalogue[c.id]?c.id:c.type==='fear'?'fear':p.colour.toLowerCase()+c.id.split('-')[1]
-export const travel=c=>c.type==='artefact'?(c.id==='artefact-1-8'?'plane plane':'plane'):c.type==='item'?itemTravel[c.id.slice(5)]:c.type==='fear'?'boot':Number(c.id.split('-')[1])%2?'ship':'car'
+export const travel=c=>catalogue[c.id]?.icons||baseTravel(c)
+const baseTravel=c=>c.type==='artefact'?(c.id==='artefact-1-8'?'plane plane':'plane'):c.type==='item'?itemTravel[c.id.slice(5)]:c.type==='fear'?'boot':Number(c.id.split('-')[1])%2?'ship':'car'
 export const cardName=c=>(catalogue[c.id]?.name||({funding:'Funding',exploration:'Exploration',fear:'Fear'})[c.type])+' · '+travel(c)
 export const roman=['','I','II','III','IV','V']
 export function describe(text){
@@ -42,11 +49,11 @@ export function describe(text){
  return [...new Set(words)].map(w=>{
    const n=words.filter(x=>x===w).length
    if(n>1)return n+' '+w+(w==='compass'?'es':'s')
-   return ({fear:'Fear',discard:'discard a card',draw:'optional draw'})[w]||w
+   return ({upgrade:'upgrade a resource',lantern:'activate a camp',net:'optional top placement this round',little:'optional item exile',fear:'Fear',discard:'discard a card',draw:'optional draw'})[w]||w
  }).join(' + ')
 }
-export function start(n,seed,order,board='bird'){
- const g=setup(n,seed,order,undefined,board)
+export function start(n,seed,order,board='bird',options={}){
+ const g=setup(n,seed,order,undefined,board,options)
  Object.assign(g,{version:8,main:false,passed:[],first:0,pending:null,exile:[],serial:0,log:[],done:false})
  for(const p of g.players)Object.assign(p,{tablet:0,arrowhead:0,jewel:0,play:[],idols:0,slots:[],won:[],fearTiles:0})
  for(const c of g.camps)c.workers=[null,null]
@@ -86,6 +93,11 @@ function reward(g,i,discover){
  if(discover)s.tile=g.siteDecks[s.level-1].shift()
  const text=sites[s.tile]
  log(g,'Site '+(i+1)+' · '+describe(text))
+ if(s.tile.startsWith('el-')){
+   // Finish the reward (including camp choices) before revealing the guardian.
+   g.effects.unshift(...text.split(' ').map(op=>({op})),{op:'siteEnd',i,discover})
+   return
+ }
  for(const w of text.split(' ')){
    if(w==='fear')fear(g,active(g))
    else if(w==='draw'||w==='choice')g.pending={kind:w,i,discover}
@@ -108,7 +120,8 @@ function uncover(g,i){
    g.pending={kind:'idolRefresh',i,discover:true}
    return
  }
- if(face===5)log(g,'No exhausted assistant to refresh')
+ if(face===6){fear(g,p);change(g,'arrowhead')}
+ else if(face===5)log(g,'No exhausted assistant to refresh')
  else change(g,['coin','compass','tablet'][face])
  reward(g,i,true)
 }
@@ -182,6 +195,8 @@ function settleReturns(g,needs){
  g.pending=null
  for(const i of needs.keys())while(needs[i])takeReturnFear(g,needs,i)
  for(const p of g.players){
+   delete p.net
+   delete p.riders
    p.mask=false
    p.flight=false
    if(g.round<5)p.assistants.forEach(a=>a.used=false)
@@ -230,6 +245,9 @@ export function target(g,type,i,slot=0){
  return {type,i,slot,cost,label,note,reason,image}
 }
 // Enumerate distinct payments. Spare icons expire on passing or ending the turn.
+function reservedCards(g){
+ return Number(g.pending?.op==='mustDiscard')+g.effects.filter(e=>e.op==='resume'&&e.value.op==='mustDiscard').length
+}
 export function payments(g,t){
  if(t.reason)return []
  const p=active(g),cost=t.cost.split(' '),route=cost.filter(x=>transport.includes(x))
@@ -244,7 +262,9 @@ export function payments(g,t){
  if(p.flight)for(const source of sources)source.icons.fill('plane')
  const coins=p.coin-fixed.filter(k=>k==='coin').length
  for(let j=0;j<Math.min(route.length,Math.floor(coins/2));j++)sources.push({id:'pilot'+j,label:'Pilot · 2 coins',icons:['plane']})
- const options=travelOptions(sources,route,fixed,describe(t.cost))
+ const reserve=reservedCards(g)
+ const options=travelOptions(sources,route,fixed,describe(t.cost)).filter(o=>
+   !reserve||p.hand.filter(c=>!o.ids.includes(c.id)).length>=reserve)
  return cost.includes('discard')?p.hand.flatMap(c=>options.map(o=>({...o,discard:c.id,label:'Discard '+cardName(c)}))):options
 }
 function payCost(g,pay){
@@ -253,7 +273,7 @@ function payCost(g,pay){
  for(const id of pay.ids){
    if(id.startsWith('pilot'))change(g,'coin',-2)
    else if(id.startsWith('pool'))p.travelPool[Number(id.slice(4))]=null
-   else if(id.startsWith('guardian'))p.won.find(w=>w.id===id).used=true
+   else if(/^(el-)?guardian/.test(id))p.won.find(w=>w.id===id).used=true
    else p.play.push(take(p.hand,id))
  }
  p.travelPool=p.travelPool.filter(Boolean)
@@ -329,7 +349,7 @@ function choices(g){
  }
  if(q?.kind==='effect'){
    effectChoices(g,api,add)
-   if(['keepOne','putBack','mustDiscard'].includes(q.op))return list
+   if(['keepOne','putBack','aidPick','aidReturn','netTop'].includes(q.op))return list
  }else if(q){
    if(q.kind==='idolRefresh')for(const a of p.assistants)if(a.used)add('refresh:'+a.id,'Refresh assistant',()=>{a.used=false;finish()},a.id,false,a.gold)
    if(q.kind==='exile')exile('exile:',finish,false)
@@ -341,8 +361,8 @@ function choices(g){
    if(q.kind==='choice'){
      add('compasses','Gain 2 compasses',()=>{change(g,'compass',2);finish()},'compass')
      g.market.forEach((id,i)=>{
-       if(i>=g.staff&&cards.item[id])add('item:'+id,'Take '+cards.item[id]+' · bottom of deck',()=>{
-         p.deck.push({type:'item',id})
+       if(i>=g.staff&&catalogue[id]?.type==='item')add('item:'+id,'Take '+catalogue[id].name+(p.net?' · choose placement':' · bottom of deck'),()=>{
+         receiveItem(g,p,{type:'item',id})
          g.market[i]=null
          finish()
        },id)
@@ -374,9 +394,28 @@ function choices(g){
    const {boon}=guardian(w.id),prefix=w.id+':'
    const use=()=>{w.used=true}
    if(boon==='exile')exile(prefix,use,true)
-   if(boon==='upgrade')trades(prefix,use,true)
+   if(boon==='upgrade'||p.riders)trades(prefix,use,true)
+   if(boon==='coin and boot')add(prefix+'gain','Boon · Gain 1 coin and 1 boot',()=>{
+     use();change(g,'coin');p.travelPool.push('boot')
+   },w.id,true)
+   if(boon.startsWith('discard for'))for(const c of p.hand)add(prefix+c.id,'Discard '+cardName(c)+' for '+boon.slice(12),()=>{
+     use();p.play.push(take(p.hand,c.id))
+     if(boon.includes('tablets'))change(g,'tablet',2)
+     else change(g,'arrowhead')
+   },artId(p,c),true)
+   if(boon==='boot for 2 planes')payments(g,{cost:'boot'}).forEach((pay,j)=>
+     add(prefix+j,'Pay 1 boot for 2 planes · '+pay.label,()=>{
+       use();payCost(g,pay);p.travelPool.push('plane','plane')
+     },p.hand.some(c=>c.id===pay.ids[0])?artId(p,p.hand.find(c=>c.id===pay.ids[0])):w.id,true))
    if(boon==='draw'&&p.deck.length)add(prefix+'draw','Boon · Draw one card',()=>{draw(p);use()},w.id,true)
  }
+ // Allow free actions between draw and discard only if every outstanding
+ // compulsory discard can still be paid (including a suspended choice).
+ const due=reservedCards(g)
+ if(due&&p.hand.length<=due)return list.filter(a=>{
+   if(!a.free)return true
+   return !p.hand.some(c=>a.id.endsWith(':'+c.id))
+ })
  return list
 }
 export const actions=g=>choices(g).map(({run,...a})=>a)
@@ -386,7 +425,7 @@ export function step(previous,command){
  if(typeof command==='string'){
    const a=choices(g).find(a=>a.id===command)
    check(a)
-   if(!command.startsWith('returnFear:'))log(g,(command.startsWith('guardian')&&!a.label.startsWith('Boon')?'Guardian boon · ':'')+a.label)
+   if(!command.startsWith('returnFear:'))log(g,(/^(el-)?guardian/.test(command)&&!a.label.startsWith('Boon')?'Guardian boon · ':'')+a.label)
    a.run()
  }else{
    const {type,i,slot,payment}=command
@@ -400,4 +439,4 @@ export function step(previous,command){
  return g
 }
 
-const api={active,log,change,take,fear,draw,cardName,artId,sites,describe,targets,payments,commit,travel,pay:payCost}
+const api={active,guardian,complete,log,change,take,fear,draw,cardName,artId,sites,describe,targets,payments,commit,travel,pay:payCost}

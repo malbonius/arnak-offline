@@ -95,6 +95,9 @@ export function researchChoices(g,op,api,option,enqueue){
  }
 }
 export function assistantPower(id,gold){
+ if(id.startsWith('el-'))return [
+   ['scholar','tablet upgrade'],['trek','fear jewel'],['compass','arrowhead'],['coin boot','coin coin coin']
+ ][Number(id.at(-1))][Number(gold)]
  const index=Number(id.slice(9))
  return [
    ['coin coin','coin coin coin'],['tablet','coin tablet'],['bootTrade','arrowhead'],
@@ -107,6 +110,8 @@ export function assistantPower(id,gold){
 export function assistantText(id,gold){
  const power=assistantPower(id,gold)
  return ({
+   scholar:'Pay 1 boot for a coin and a tablet',trek:'1 coin or 2 boots','fear jewel':'1 Fear and 1 jewel',
+   'coin boot':'1 coin and 1 boot','tablet upgrade':'1 tablet and upgrade a resource',
    coinTrade:'Pay 1 coin for an arrowhead',coinChoice:'Pay 1 coin for an arrowhead or jewel',
    bootTrade:'Pay 1 boot for an arrowhead',drawDiscard:'Draw a card, then discard one',
    planeOption:'1 coin or 1 plane',planesOption:'2 coins or 2 planes',

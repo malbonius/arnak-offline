@@ -1,11 +1,12 @@
 import {tracks} from './temples.mjs'
 import {deal} from './deal.mjs'
+import {standardOptions,validOptions} from './game-options.mjs'
 import {cards} from './cards.mjs'
 
 export const colours=['Blue','Red','Green','Yellow']
 // The seat and colour remain the stable identifiers for ownership and artwork.
 export const playerLabel=p=>p.name?p.name+' ('+p.colour+')':p.colour
-export const idolNames=['Coin','Compass','Tablet','Exile','Upgrade a resource','Refresh an assistant']
+export const idolNames=['Coin','Compass','Tablet','Exile','Upgrade a resource','Refresh an assistant','Fear and arrowhead']
 export const bonusNames=['Exile','Compass','Draw','Upgrade a resource','Coin','Tablet']
 export const starting=[[2,0],[1,1],[2,1],[1,2]]
 export const campNames=['Two coins','Two compasses','Two tablets','Arrowhead','Discard for a jewel']
@@ -30,7 +31,10 @@ function bag(counts,types,total,prefix){
     counts.reduce((a,b)=>a+b,0)!==total)throw RangeError('Check '+prefix+' counts')
   return counts.flatMap((n,i)=>Array(n).fill(prefix+i))
 }
-export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board='bird'){
+export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board='bird',config={}){
+  const options={...standardOptions(board,n),...config}
+  if(!validOptions(options,board,n))throw RangeError('Invalid game settings')
+  const el=options.pool==='el'
   if(!Object.hasOwn(tracks,board))throw RangeError('Invalid temple')
   const players=deal(n,seed)
   if(order.length!==n||new Set(order).size!==n||order.some(c=>!colours.includes(c)))throw RangeError('Invalid colours')
@@ -42,22 +46,24 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
     Object.assign(p,{board,colour:order[i],coin,compass,archaeologists:2,glass:0,book:0})
   })
   const mix=(arr,id)=>shuffled(arr,seed,id)
-  const stack=(n,key,id)=>mix(range(n).map(i=>key+i),id)
-  const items=mix(Object.keys(cards.item),10),artefacts=mix(Object.keys(cards.artefact),11)
-  const assistants=stack(12,'assistant',12)
+  const extra=(n,key)=>el?range(n).map(i=>'el-'+key+i):[]
+  const stack=(n,key,id,added)=>mix([...range(n).map(i=>key+i),...extra(added,key==='guardian'?'guardian-':key)],id)
+  const items=mix([...Object.keys(cards.item),...extra(18,'item-')],10)
+  const artefacts=mix([...Object.keys(cards.artefact).filter(id=>!el||id!=='artefact-1-4'),...extra(13,'artefact-')],11)
+  const assistants=mix([...range(12).slice(el?1:0).map(i=>'assistant'+i),...extra(4,'assistant')],12)
   const rescue=board==='snake'?assistants.splice(0,n):[]
-  const perStack=board==='snake'?3:4
+  const perStack=(board==='snake'?3:4)+Number(el)
   const blocked=mix(range(5),13).slice(0,[5,3,0][n-2])
-  const idols=mix(bag(counts.idols,6,16,'idol'),14)
+  const idols=mix([...bag(counts.idols,6,16,'idol'),...(el?['el-idol-2','el-idol-3','el-idol-6','el-idol-6']:[])],14)
   const bonuses=mix(bag(counts.bonuses,6,18,'bonus'),15)
   const templeBonuses=bonuses.splice(0,n)
   return {
-    version:1,board,rescue,seed,players,round:1,active:0,supply,
+    version:1,options,board,rescue,seed,players,round:1,active:0,supply,
     market:[...artefacts.splice(0,1),...items.splice(0,5)],staff:1,items,artefacts,fear:19-2*n,
     assistants:[assistants.splice(0,perStack),assistants.splice(0,perStack),assistants],
     camps:campNames.map((name,i)=>({name,blocked:blocked.includes(i)})),
     sites:range(12).map(i=>({level:i<8?1:2,face:idols.shift(),hidden:i<8?[]:[idols.shift()]})),
-    siteDecks:[stack(10,'site1-',16),stack(6,'site2-',17)],guardians:stack(15,'guardian',18),
+    siteDecks:[stack(10,'site1-',16,5),stack(6,'site2-',17,3)],guardians:stack(15,'guardian',18,5),
     temple:[11,6,6,2,2,2].map(points=>({points,count:n})),templeBonuses,
     research:tracks[board].bonuses.flat().map(min=>n>=min?{face:bonuses.shift()}:null)
   }

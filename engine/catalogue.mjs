@@ -88,3 +88,49 @@ for(const [type,table] of Object.entries({item:items,artefact:artefacts})){
 }
 export const freeItem=def=>['free','watch','chronometer'].includes(def.mode)
 export const price=(def,n=def.cost)=>n===0?'free':n+' '+def.currency+(n===1?'':def.type==='item'?'s':'es')
+
+// Expedition Leaders, in scan order. Index 7 in the artefact sheet replaces Stone Key.
+const additions={
+ item:[
+  ['Tool Box',3,1,'toolbox','car ship'],
+  ['Cat',3,2,'coin cat','car'],
+  ['Army Belt',4,1,'belt','car ship'],
+  ['Shovel',1,1,'shovel','car car'],
+  ['Camera',4,2,'camera','ship ship'],
+  ['Sieve',1,1,'coin drawDiscard drawDiscard','car'],
+  ['Coffee',3,1,'compass refresh','car'],
+  ['Parachute',1,1,'compass parachute','plane'],
+  ['Landing Net',2,1,'coin coin net','ship ship','free'],
+  ['Crowbar',2,1,'crowbar','ship'],
+  ['Iron Rations',2,1,'rations','car car'],
+  ['Airship',3,2,'compass compass','plane plane','free'],
+  ['Little Monkey',1,1,'coin coin little','boot boot','free'],
+  ['Hammock',3,2,'hammock','ship'],
+  ['First Aid Kit',2,1,'aid','car ship'],
+  ['Fountain Pen',2,2,'coin tablet','ship','free'],
+  ['Hand Lens',2,1,'lens','car'],
+  ['Goat',1,1,'draw goat','boot boot']
+ ],
+ artefact:[
+  ['Cape of Dawn',3,1,'cape'],
+  ['Friendship Medallion',4,2,'friendship'],
+  ['Guardian’s Lute',3,1,'draw restoreBoon'],
+  ['Cursed Idol',2,1,'fear idolBenefit'],
+  ['Guardian’s Fang',3,2,'fang'],
+  ['Rod of Division',4,2,'division'],
+  ['Divine Riders',2,1,'tablet tablet riders'],
+  ['Stone Key',3,2,'key'],
+  ['Pedestal',3,1,'pedestal'],
+  ['One-Eyed Statue',4,2,'statue'],
+  ['Pathfinder’s Hat',2,1,'hat'],
+  ['Ruby Candleholder',2,1,'exile coin'],
+  ['Stone Candleholder',2,1,'exile tablet']
+ ]
+}
+export const allCards={...catalogue}
+for(const [type,rows] of Object.entries(additions)){
+ rows.forEach(([name,cost,points,effect,icons='plane',mode='main'],i)=>{
+   const id='el-'+type+'-'+i
+   allCards[id]={id,type,name,cost,points,effect,icons,mode,currency:type==='item'?'coin':'compass'}
+ })
+}

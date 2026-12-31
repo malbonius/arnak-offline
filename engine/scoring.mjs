@@ -1,5 +1,5 @@
 // Base game pp. 11, 17–18 and 23. Scores are derived, never written back to a save.
-import {catalogue} from './catalogue.mjs'
+import {allCards as catalogue} from './catalogue.mjs'
 import {researchBreakdown} from './research.mjs'
 
 export const categories=[
