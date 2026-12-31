@@ -1,3 +1,4 @@
+import {standardOptions} from './game-options.mjs'
 import {discountedRoutes} from './travel.mjs'
 import {catalogue,freeItem} from './catalogue.mjs'
 import {acquire,offers} from './market.mjs'
@@ -39,6 +40,7 @@ export function migrate(g){
  if(g.version<6)g.effects=g.effects.flatMap(q=>q.op==='compass compass compass'?Array.from({length:3},()=>({op:'compass'})):q)
  g.version=8
  g.board??='bird'
+ g.options??=standardOptions(g.board,g.players.length)
  g.rescue??=[]
  for(const p of g.players){
    p.board=g.board

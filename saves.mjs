@@ -1,3 +1,4 @@
+import {validOptions,standardOptions} from './engine/game-options.mjs'
 import {start,actions} from './engine/field.mjs'
 import {migrate} from './engine/effects.mjs'
 import {catalogue} from './engine/catalogue.mjs'
@@ -24,6 +25,8 @@ function pending(q,n){
 export function validate({n,s,i,order,view,game:g}){
  check(list(order,n)&&int(i,n-1)&&views.includes(view)&&g.version===8&&g.seed===s)
  check(['snake','bird'].includes(g.board))
+ if(g.options===undefined)g.options=standardOptions(g.board,n)
+ check(validOptions(g.options,g.board,n))
  const base=start(n,s,order,g.board)
  check(list(g.players,n)&&int(g.active,n-1)&&int(g.first,n-1)&&int(g.round,5)&&g.round>0&&g.staff===g.round)
  check(list(g.passed)&&new Set(g.passed).size===g.passed.length&&g.passed.every(x=>int(x,n-1)))

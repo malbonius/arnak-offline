@@ -242,7 +242,7 @@ function render(replace=false){
   document.title='Arnak Offline · '+name
   $('h1').textContent=name
   $('#banner').hidden=!!(art.board&&(!snake||art.snake))
-  $('#missingArt').textContent=!art.board?'Load Arnak-Artwork-Base-v2.json for the shared pieces.':'Load base.zip or snake temple.jpg once for the Snake Temple board. List controls are available now.'
+  $('#missingArt').textContent=!art.board?'Choose the base artwork pack to see the board and cards.':'Add the Snake Temple board from Artwork. List controls are available now.'
   $('#active').textContent='Round '+roman[game.round]+' · '+(game.done?'Finished':game.pending?.kind==='returnFear'?'Returns':playerLabel(active(game)))
   $('#meta').textContent=game.done?headline(finalResults(game)):['keep','returnFear'].includes(game.pending?.kind)?'Round upkeep':game.pending?'Resolve effect':game.forcePass?'Passing this round':game.main?'Free actions':'Main action available'
   $('#turn').textContent=game.done?'Results':game.pending?'Resolve':game.main?'Finish turn':'Actions'
@@ -619,7 +619,10 @@ $('#options').onsubmit=e=>{
   window.scrollTo(0,0)
 }
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close())
-$('#art').onclick=$('#load').onclick=()=>$('#import').showModal()
+$('#art').onclick=$('#load').onclick=()=>{
+  $('#import').showModal()
+  $('#import').scrollTop=0
+}
 render()
 initArt(key,()=>{render();focusView()})
 if('serviceWorker' in navigator){

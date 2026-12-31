@@ -1,8 +1,45 @@
-# Arnak Offline · Base game roadmap
+# Arnak Offline · Expedition Leaders roadmap
 
-## What counts as complete
+**Current playable version — 1.1.0.** Base play remains available with either temple and two to four seats. Both private artwork packs can now be installed, repaired and browsed offline. Importing the expansion leaves the rules of the current game unchanged.
 
-One person can set up either temple, play every seat, finish five rounds and verify the result without a connection or a manual rules workaround. Expansion content comes next. Dedicated strategy tools follow the expansions. Rival mode remains a separate decision.
+**Next release — 1.2.0.** Add the shared expansion components and optional red moon staff. The first leaders are planned for 1.3.0. See the [component inventory and test plan](EXPEDITION-LEADERS.md) for the confirmed quantities and source artwork.
+
+## Release plan
+
+| Target | What becomes available | How to check it |
+| --- | --- | --- |
+| 1.1.0 · Delivered | One private pack per set, component viewer, repairs and saved game settings | Import once, restart offline and inspect both sides of each assistant. Restore an unfinished 1.0.4 game with the original decks, rules, artwork and pending decision. |
+| 1.2.0 | Expanded market, sites, guardians, assistants and idols on Bird and Snake. Optional red moon staff. | Play five rounds without leaders. Check every new card against its printed price, points and travel. Check supply stacks, replacements and staff movement with a short market. |
+| 1.3.0 | Leader selection, tents, starting decks, clickable boards and choice of idol slot. Captain and Falconer. | Play both leaders together. Test the third archaeologist, specialist, eagle track, guardian boons and leader-specific scoring. |
+| 1.4.0 | Baroness and Professor. Four distinct leaders now support four seats. | Check income at round changes, Special Delivery after exile, restricted suitcase resources and the single archive refill. |
+| 1.5.0 | Explorer and Mystic. All six leaders available. | Check snack placement and reuse, site restrictions, Fear exhaustion, rituals and five idol slots. Save and resume each special choice. |
+| 1.6.0 | Monkey Temple over either island, with or without leaders | Check hidden stacks, the fixed artefact, separate research routes, travel payments and early temple purchases. |
+| 1.7.0 | Lizard Temple over either island, with or without leaders | Check the blocking guardian, Fear per token, volcanic destruction, rediscovery and separate arrival scores. |
+| 1.8.0 | Expedition Leaders completion and compatibility review | Run the full combination checks below, compare final scores with the boards and verify offline updates, backups and controls. Publish the release checks and any remaining device limitations. |
+
+Versions after 1.1.0 are proposed milestones. Keep the existing game playable throughout. If a feature is incomplete, leave it unavailable in normal setup. Every release should include the changed files only, a short installation note, current changes and a table of earlier versions. Keep scans and saves private.
+
+## How setup will work
+
+1. **Game content.** Keep a base-only game available. An expanded game mixes in the common components. Players may use this expanded pool without assigning leaders. Add the common pool automatically when a leader game or a new research overlay is selected.
+2. **Island and research.** Choose Bird or Snake for island travel. Keep its printed research track or overlay Monkey or Lizard. Offer Snake as the suggested island for either overlay, as recommended on page 18. An overlay replaces the printed research rules, including the Snake rescue space.
+3. **Leaders.** Choose standard expeditions or give each seat a different available leader. Allow direct selection and random assignment without replacement. Keep names and colours independent of roles. Only offer leader play when there are enough implemented leaders for all seats.
+4. **Moon staff.** Offer the standard or red staff independently of leader selection. Show a short preview of the end-of-round change. Keep the standard staff as the default.
+5. **Before dealing.** Show the selected modules, seats, island, track and staff. Preserve the active game until Deal is confirmed. Restoring a game uses its saved choices, regardless of what was most recently selected.
+
+## Completion checks
+
+- **Base regression.** Retain the 116 checks passing at 1.0.4. Recheck the six original island and player-count combinations with identical seeds. A base-only installation needs no expansion files.
+- **Expanded games.** Test the six island and track combinations at two, three and four seats with both staffs, with and without leaders. That gives 72 configurations before varying leaders and seeds. Complete five rounds and verify the component totals, turn order, scores and tie-breaks.
+- **Leaders.** Cover all 15 two-leader pairings and rotate first player, seat colours and ordered choices. Include three- and four-seat interactions. Test each leader on each research track. Report any gaps instead of counting one successful game as full coverage.
+- **Offline play.** Export, reload and restore at every new type of unfinished choice. Keep hidden tiles hidden and preserve shuffled order. Test interrupted imports, duplicate tabs, an update with an active game and a missing artwork pack.
+- **Displays.** Check phone portrait and landscape, tablet and desktop. Test direct taps, zoom, panning, labelled controls and access to a leader’s reference card. Record physical Android Brave and Windows Firefox checks separately from browser emulation.
+
+## After Expedition Leaders
+
+Review The Missing Expedition, Twisted Paths and smaller modules as their artwork becomes available. The campaign and automated rival need separate scope decisions. Keep strategy checkpoints, branching, replay and comparison tools deferred until the expansion content is complete.
+
+## Base game history
 
 | Target | Progress | Work | Acceptance check |
 | --- | --- | --- | --- |
@@ -19,13 +56,8 @@ One person can set up either temple, play every seat, finish five rounds and ver
 | 1.0.2 | Delivered | Names, board gestures and component artwork | Check both temple stacks, assistant slots, deployed archaeologists, combined idol reward and names through final scoring. |
 | 1.0.3 | Delivered | Gold assistant artwork and reverse previews | Match all 12 pairs and verify the correct side for upgrades, copying, exchanges, refresh and rescue. |
 | 1.0.4 | Delivered | Artwork imports, market prices, travel payments and player board controls | Check JPEG and WebP support, 75 prices, both upgrade paths, legal travel combinations and idol use. |
-| Expedition Leaders | Awaiting assets | Check the supplied leader scans against the rulebook before implementation | Confirm uncertain quantities with the owner. |
-| Other expansions | Planned | Add the remaining expansion content in stages | Check each component list, keep artwork separate, make content selectable and rerun base game tests. |
-| Strategy tools | Deferred until expansion content is complete | Checkpoints, branching, replay and score comparisons | Restore a position with its chosen modules and compare alternative lines of play. |
 
-## Current position · 1.0.4
-
-Apply 1.0.4 to 1.0.2 or 1.0.3. Load the research token back and gold assistant sheet in JPEG or WebP format once per device and browser profile. Existing saves and artwork are retained. Expedition Leaders will follow once the owner supplies the scans. Strategy features remain deferred until after the expansion content.
+### Base game checks at 1.0.4
 
 | Release check | Evidence |
 | --- | --- |
@@ -35,15 +67,11 @@ Apply 1.0.4 to 1.0.2 or 1.0.3. Load the research token back and gold assistant s
 | Responsive controls | Chromium checks at 15 viewport sizes from 320 to 1920 pixels, including emulated touch, landscape phones and both tablet orientations. The 360 × 800 Hand view shows all five starting cards before the player board. |
 | Physical devices | Still to verify on Android Brave, tablet and Windows Firefox. Open offline after closing all windows, resolve an unfinished action and check the exported file in Downloads. Test standalone launch where supported. |
 
-## Expansion work
-
-Start with an inventory of the expansion scans against the supplied rulebooks. Confirm any unclear counts with the owner before adding them. Keep expansion identifiers and artwork packs separate from the base inventory. The supplied rules cover Expedition Leaders, The Missing Expedition, Twisted Paths and smaller modules. Decide separately which campaign and solo rules apply to multi-handed play.
-
 ## Artwork and interaction
 
 See [the checked inventory](COMPONENTS.md) for both boards. The v2 pack supersedes the opening pack. Reconcile both board faces, supply and player boards, 40 items, 35 artefacts, starting and Fear cards, 16 sites, 15 guardians, 12 assistants and their upgraded faces, idols, bonuses, temple tiles, markers and resource icons against page 2. Record missing or illegible faces explicitly.
 
-Use a separate Arnak-Artwork-Base-v2.json containing a format version, pack ID and images indexed by stable component ID, with dimensions, MIME type and base64 data. No executable content or rules in the pack. Check size on a phone before committing to JSON for the full set. Validate IDs, dimensions, duplicates and decoding before switching packs. Store decoded blobs in IndexedDB separately from saves. Keep the previous pack if import fails. Import once per browser profile and device. Clearing site data can require another import.
+Use one pre-split ZIP per set with stable component IDs. Retain the old base v2 JSON import path. No executable content or rules in the pack. Check size on a phone before committing to JSON for the full set. Validate IDs, dimensions, duplicates and decoding before switching packs. Store decoded blobs in IndexedDB separately from saves. Keep the previous pack if import fails. Import once per browser profile and device. Clearing site data can require another import.
 
 Keep normalised hit areas in versioned layout files. Tap the printed site, research space or card to see legal choices, cost and outcome. Provide a separate inspect control. On phones use zoomable board regions, a fixed active-seat strip and a bottom sheet with enlarged targets. On wider screens show the board beside the active expedition. Always show whose turn it is when inspecting another seat. Offer equivalent labelled controls for keyboard access.
 

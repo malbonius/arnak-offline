@@ -7,7 +7,7 @@ Checked against the supplied English rulebook, pp. 2, 4–7 and 19, and the base
 | Starting cards | 16 | Four colours with car and ship versions of Funding and Exploration |
 | Fear | 19 | Two per expedition. The remainder form a face-up pile. |
 | Items / artefacts | 40 / 35 | Separate shuffled decks. Five items and one artefact in the row, with the staff at I. |
-| Idols | 16 | Three each of coin, compass, tablet and exile. Two each of upgrade and refresh. The Fear + arrowhead face belongs to Twisted Paths and is excluded. |
+| Idols | 16 | Three each of coin, compass, tablet and exile. Two each of upgrade and refresh. Fear + arrowhead is excluded from base setup. See the [expansion inventory](EXPEDITION-LEADERS.md) for the four confirmed additions. |
 | Research bonuses | 18 | Three each of exile, compass, draw, resource upgrade, coin and tablet |
 | Temple tiles | 24 | One 11-point stack, two 6-point stacks and three 2-point stacks. Each has one tile per player. |
 | Assistants | 12 | Bird uses three stacks of four. See below for Snake. The 1605 × 1506 gold assistant sheet contains the 12 reverse faces in the same order as the silver sides, four per row. Each pair represents one tile. |
@@ -67,6 +67,6 @@ The three Snake Temple tile prices along the bottom are a compass and two tablet
 
 ## Artwork and audit
 
-The v2 pack supplies the Bird board and common artwork. The optional reverse board is the original 2786 × 3921 JPEG from the owner's base.zip. Both are stored independently in IndexedDB. No game scans belong in the repository.
+The base v3 ZIP combines all 177 original v2 images, the Snake board, the research token back and the 12 gold assistant faces. Earlier imports are recognised in IndexedDB. No game scans belong in the repository.
 
 The v0.8 review checked the two board scans, cards, sites and guardian tiles against the engine, alongside the assistant faces and owner-confirmed distribution. Checks cover all 75 market cards on both sides, the 16 site effects, 15 guardians, assistant levels, both research tracks, discounted travel, rescue and the order of bonus effects. A passing test for an individual component does not exercise every possible sequence of nested effects.

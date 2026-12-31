@@ -10,7 +10,7 @@
 <title>Arnak Offline · Bird Temple</title>
 </head>
 <body>
-<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 1.0.4</small><h1>Bird Temple</h1></div></div><span id="network" role="status">Connecting…</span>
+<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 1.1.0</small><h1>Bird Temple</h1></div></div><span id="network" role="status">Connecting…</span>
 <button id="toolsToggle" aria-expanded="false" aria-controls="tools">Menu</button>
 <div class="tools" id="tools"><button id="saveMenu">Saves</button><button id="art">Artwork</button><button class="gold" id="new">New setup</button></div></header>
 <div id="saveNotice" role="alert" hidden></div>
@@ -33,7 +33,7 @@
 <dialog id="results" aria-labelledby="outcome"><section></section><button class="gold wide" data-close>Return to board</button></dialog>
 <dialog id="move" aria-labelledby="moveTitle"><div class="panelTop"><small id="movePlayer"></small><button data-close>Close</button></div><div id="moves"></div></dialog>
 <dialog id="saves" aria-labelledby="saveTitle">
-<small>BASE GAME &nbsp; / &nbsp; 1.0.4</small><h2 id="saveTitle">Saves</h2>
+<small>BASE GAME &nbsp; / &nbsp; 1.1.0</small><h2 id="saveTitle">Saves</h2>
 <p id="updateHint" hidden>Update ready. Close all Arnak windows and reopen the app to finish updating.</p>
 <div class="saveBlock">
 <strong id="currentGame"></strong>
@@ -57,17 +57,21 @@
 <div class="row"><button type="button" id="random">Random seed</button><button type="button" data-close>Cancel</button><button class="gold">Deal</button></div>
 </form>
 </dialog>
-<dialog id="import">
-<small>BASE GAME &nbsp; / &nbsp; V2</small><h2>Artwork</h2>
-<label>Base artwork · both temples<input id="basePack" type="file" accept=".json" aria-label="Choose artwork pack"></label>
-<p id="status" role="status">Choose Arnak-Artwork-Base-v2.json once.</p>
-<label>Snake Temple board<input id="snakeScan" type="file" accept=".zip,.jpg,.jpeg" aria-label="Choose snake board"></label>
-<p id="snakeStatus" role="status">Select your original base.zip or snake temple.jpg. Only the board scan is stored.</p>
-<label>Lost Temple bonus stack<input type="file" id="researchBack" accept=".jpg,.jpeg,.webp,image/jpeg,image/webp" aria-label="Choose research token back"></label>
-<p id="researchStatus" role="status">Choose the square researchTokenBack image once for both temples (JPG, JPEG or WebP).</p>
-<label>Gold assistants<input type="file" id="goldSheet" accept=".jpg,.jpeg,.webp,image/jpeg,image/webp" aria-label="Choose gold assistant sheet"></label>
-<p id="goldStatus" role="status">Choose the assistantsGold sheet once (JPG, JPEG or WebP). The app separates all 12 tiles.</p>
-<button data-close>Close</button>
+<dialog id="import" aria-labelledby="importTitle">
+<div class="artTop"><h2 id="importTitle">Artwork</h2><button data-close>Close</button></div>
+<p class="sub">Choose one ZIP or artwork JSON per set. You can also add individual scans. Artwork stays on this device.</p>
+<div id="artSets"></div>
+<p class="sub">Expedition Leaders is available to browse. Importing artwork leaves your current game and rules unchanged.</p>
+</dialog>
+<dialog id="artGallery" aria-labelledby="galleryTitle">
+<div class="artTop"><h2 id="galleryTitle"></h2><button data-close>Back</button></div>
+<label class="artSelect"><span id="groupName" aria-hidden="true"></span><select id="artGroup" aria-label="Component group"></select></label>
+<div id="artTiles"></div>
+</dialog>
+<dialog id="artPreview" aria-labelledby="artTitle">
+<div class="artTop"><h2 id="artTitle"></h2><button data-close>Back</button></div>
+<div class="artWindow"><img id="artImage" alt=""></div>
+<div class="artActions"><button id="artZoom">Enlarge</button><button id="artFlip" hidden></button></div>
 </dialog>
 <dialog id="detail" aria-labelledby="lookTitle"><div id="look"></div><button data-close>Close</button></dialog>
 <script type="module" src="main.mjs"></script>

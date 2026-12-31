@@ -1,142 +1,234 @@
-import {researchScan} from './scan.mjs'
-import {decodeGold} from './gold-art.mjs'
-import {snakeScan} from './snake-art.mjs'
 import {sizes} from './sizes.mjs'
 export const art={}
-export async function decode(pack,bitmapOf=createImageBitmap){
-  const ids=new Set(Object.keys(sizes))
-  if(pack.format!==2||pack.pack!=='arnak-bird-v2'||!Array.isArray(pack.images)||pack.images.length!==ids.size)throw Error('Incorrect pack')
-  const images={}
-  for(const {id,width,height,mime,data} of pack.images){
-    if(!ids.delete(id)||width!==sizes[id][0]||height!==sizes[id][1]||mime!=='image/webp'||typeof data!=='string')throw Error('Incorrect component')
-    const raw=atob(data)
-    if(!raw.startsWith('RIFF')||raw.slice(8,12)!=='WEBP')throw Error('Incorrect image type')
-    const bytes=new Uint8Array(raw.length)
-    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
-    const blob=new Blob([bytes],{type:mime})
-    const bitmap=await bitmapOf(blob)
-    const ok=bitmap.width===width&&bitmap.height===height
-    bitmap.close()
-    if(!ok)throw Error('Incorrect dimensions')
-    images[id]=blob
-  }
-  return images
+export {decode} from './art-reader.mjs'
+import {sets} from './art-index.mjs'
+import {readArtwork} from './art-reader.mjs'
+
+const $=s=>document.querySelector(s)
+const el=(tag,cls='',text='')=>Object.assign(document.createElement(tag),{className:cls,textContent:text})
+function button(label,fn,cls=''){
+  return Object.assign(el('button',cls,label),{type:'button',onclick:fn})
 }
-export function initArt(key,render){
-  const input=document.querySelector('#basePack'),status=document.querySelector('#status')
-  const board=document.querySelector('#snakeScan'),note=document.querySelector('#snakeStatus')
-  const db=new Promise((resolve,reject)=>{
+const core=Object.keys(sizes)
+const golds=Array.from({length:12},(_,i)=>'gold-assistant'+i)
+const loaded={base:{},el:{}}
+export function missingSheets(key,images){
+  return Object.values(sets[key].sources).map(src=>({
+    name:src.name,ids:src.ids.filter(id=>!images[id])
+  })).filter(group=>group.ids.length)
+}
+function connect(key){
+  return new Promise((resolve,reject)=>{
     const r=indexedDB.open(key+'-art',1)
     r.onupgradeneeded=()=>r.result.createObjectStore('packs')
     r.onsuccess=()=>resolve(r.result)
     r.onerror=()=>reject(r.error)
   })
-  async function storage(value,slot='bird-v2'){
-    const connection=await db
-    return new Promise((resolve,reject)=>{
-      const tx=connection.transaction('packs',value?'readwrite':'readonly')
-      const store=tx.objectStore('packs')
-      const r=value?store.put(value,slot):store.get(slot)
-      if(value&&slot==='bird-v2')store.delete('opening')
-      tx.oncomplete=()=>resolve(r.result)
-      tx.onabort=()=>reject(tx.error)
-    })
-  }
-  const gold=document.querySelector('#goldSheet'),goldStatus=document.querySelector('#goldStatus')
-  function showGold(images){
-    for(const [id,blob] of Object.entries(images)){
-      if(art[id])URL.revokeObjectURL(art[id])
-      art[id]=URL.createObjectURL(blob)
+}
+// Merge within a single transaction. A later repair never drops an earlier import.
+function storage(db,key,changes){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('packs',changes?'readwrite':'readonly')
+    const store=tx.objectStore('packs')
+    const slots=key==='base'?['bird-v2','base-parts','snake','research-back','gold-assistants']:['el-v1']
+    const requests=slots.map(slot=>store.get(slot))
+    let images
+    requests.at(-1).onsuccess=()=>{
+      const [old,partial,snake,back,gold]=requests.map(r=>r.result)
+      images={...partial,...old,...gold}
+      if(snake)images.snake=snake
+      if(back)images.researchBack=back
+      if(!changes)return
+      Object.assign(images,changes)
+      if(key==='el'){store.put(images,'el-v1');return}
+      const pick=ids=>Object.fromEntries(ids.filter(id=>images[id]).map(id=>[id,images[id]]))
+      if(core.some(id=>changes[id])){
+        const complete=core.every(id=>images[id])
+        store.put(pick(core),complete?'bird-v2':'base-parts')
+        if(complete)store.delete('base-parts')
+      }
+      if(changes.snake)store.put(images.snake,'snake')
+      if(changes.researchBack)store.put(images.researchBack,'research-back')
+      if(golds.some(id=>changes[id]))store.put(pick(golds),'gold-assistants')
     }
-    goldStatus.textContent='12 gold assistant faces stored on this device.'
-    render()
+    tx.oncomplete=()=>resolve(images)
+    tx.onabort=()=>reject(tx.error)
+  })
+}
+function update(key,images){
+  const urls=loaded[key]
+  for(const [id,blob] of Object.entries(images)){
+    if(!Object.hasOwn(sets[key].parts,id))continue
+    if(urls[id])URL.revokeObjectURL(urls[id])
+    urls[id]=URL.createObjectURL(blob)
   }
-  gold.disabled=true
-  storage(null,'gold-assistants').then(saved=>{
-    if(saved)showGold(saved)
-  }).catch(()=>goldStatus.textContent='Storage unavailable.').finally(()=>gold.disabled=false)
-  gold.onchange=async()=>{
-    const file=gold.files[0]
-    if(!file)return
-    gold.disabled=true
-    goldStatus.textContent='Checking and separating the tiles…'
+  if(key==='base'){
+    const complete=core.every(id=>urls[id])
+    for(const id in urls)if(complete||!Object.hasOwn(sizes,id))art[id]=urls[id]
+  }
+}
+
+function reverse(id){
+  if(/^(el-)?(gold-)?assistant\d+$/.test(id))
+    return id.includes('gold-')?id.replace('gold-',''):id.replace('assistant','gold-assistant')
+  if(id.startsWith('el-aid-')||id.startsWith('el-reference-'))return id.slice(0,-1)+(id.endsWith('1')?2:1)
+  if(/^el-(day|night)-/.test(id))return id.includes('-day-')?id.replace('-day-','-night-'):id.replace('-night-','-day-')
+  if(id==='el-starter-23')return 'el-delivery-back'
+  if(id==='el-delivery-back')return 'el-starter-23'
+}
+function preview(key,id){
+  const dialog=$('#artPreview'),urls=loaded[key],parts=sets[key].parts
+  function show(id){
+    const part=parts[id],other=reverse(id)
+    $('#artTitle').textContent=part.label
+    const picture=$('#artImage')
+    picture.src=urls[id]
+    picture.alt=part.label
+    picture.classList.remove('enlarged')
+    $('#artZoom').textContent='Enlarge'
+    $('#artZoom').onclick=()=>{
+      const zoom=picture.classList.toggle('enlarged')
+      $('#artZoom').textContent=zoom?'Fit':'Enlarge'
+      if(!zoom)picture.parentElement.scrollTo(0,0)
+    }
+    $('#artFlip').hidden=!urls[other]
+    $('#artFlip').onclick=()=>show(other)
+    $('#artFlip').textContent=urls[other]?'View '+parts[other].label:''
+    picture.parentElement.scrollTo(0,0)
+  }
+  show(id)
+  dialog.showModal()
+}
+function gallery(key){
+  const parts=Object.values(sets[key].parts).filter(p=>loaded[key][p.id])
+  const filter=$('#artGroup'),list=$('#artTiles')
+  $('#galleryTitle').textContent=sets[key].name
+  const groups=[...new Set(parts.map(p=>p.group))]
+  if(groups.includes('Role tokens'))groups.unshift(...groups.splice(groups.indexOf('Role tokens'),1))
+  filter.replaceChildren(...groups.map(group=>new Option(group+' · '+parts.filter(p=>p.group===group).length,group)))
+  filter.onchange=()=>{
+    $('#groupName').textContent=filter.selectedOptions[0].textContent
+    list.replaceChildren()
+    const rows=parts.filter(p=>p.group===filter.value)
+    for(const p of rows){
+      const b=button('',()=>preview(key,p.id),'artTile')
+      const img=new Image()
+      img.loading='lazy'
+      img.src=loaded[key][p.id]
+      img.alt=''
+      b.append(img,el('span','',p.label))
+      list.append(b)
+    }
+    $('#artGallery').scrollTop=0
+  }
+  filter.onchange()
+  $('#artGallery').showModal()
+}
+export function initArt(key,render){
+  const db=connect(key),inputs=[],controls={}
+  let busy=true
+  function lock(value){
+    busy=value
+    for(const input of inputs)input.disabled=value
+    for(const ctl of Object.values(controls)){
+      ctl.browse.disabled=value||!Object.keys(loaded[ctl.key]).length
+      for(const b of ctl.list.querySelectorAll('button'))b.disabled=value
+    }
+  }
+  function report(k){
+    const {count,meter,list,browse,choose}=controls[k],urls=loaded[k],set=sets[k]
+    const total=Object.keys(set.parts).length,have=Object.keys(urls).length
+    const groups=missingSheets(k,urls)
+    count.textContent=(total===have?'Complete · ':have?'Partial · ':'')+have+' / '+total+' images'
+    count.classList.toggle('installed',total===have)
+    meter.max=total
+    meter.value=have
+    browse.hidden=!have
+    choose.textContent=have===total?'Update files':have?'Add files':'Import pack'
+    list.replaceChildren()
+    if(!groups.length)list.open=false
+    list.hidden=!groups.length
+    if(!groups.length)return
+    list.append(el('summary','',have?'Missing artwork · '+(total-have)+' images':'Which files do I need?'))
+    list.append(el('p','sub',k==='base'?'Choose Arnak-Artwork-Base-v3.zip, or add the missing originals below.':'Choose Arnak-Artwork-Expedition-Leaders-v1.zip, or add the missing originals below. The extra idols come from the original base sheet.'))
+    for(const group of groups){
+      const row=el('div','missingRow')
+      const text=el('div')
+      const name=group.name
+      const title=name.startsWith('https')?'…'+name.slice(-17):name.replace(/\.webp$/i,' (JPG or WebP)')
+      const labels=group.ids.map(id=>set.parts[id].label)
+      text.append(el('strong','',title),el('span','sub',labels.length<=3?labels.join(', '):labels.length+' images · '+labels[0]+' … '+labels.at(-1)))
+      const add=button('Add',()=>{
+        const input=document.createElement('input')
+        input.type='file'
+        input.accept='image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp'
+        input.onchange=()=>{
+          const file=input.files[0]
+          if(file)importFiles(k,[new File([file],name,{type:file.type})])
+        }
+        input.click()
+      })
+      add.setAttribute('aria-label','Add '+title)
+      row.append(text,add)
+      list.append(row)
+    }
+  }
+  async function importFiles(k,files){
+    if(!files.length||busy)return
+    lock(true)
+    const {status,list}=controls[k]
+    status.textContent='Checking files…'
+    status.classList.remove('problem')
     try{
-      const faces=await decodeGold(file)
-      await storage(faces,'gold-assistants')
-      showGold(faces)
-    }catch{goldStatus.textContent='Import failed. Check free space and select the original 1605 × 1506 assistantsGold sheet (JPG, JPEG or WebP, up to 8 MB). Existing artwork unchanged.'}
-    finally{gold.value='';gold.disabled=false}
+      const data=await readArtwork(k,files,(name,n)=>{
+        status.textContent='Checking '+(name.startsWith('https')?'sheet …'+name.slice(-12):name)+' · '+n+' images prepared'
+      })
+      status.textContent='Saving on this device…'
+      const images=await storage(await db,k,data)
+      update(k,images)
+      report(k)
+      const n=Object.keys(data).length
+      status.textContent='Saved '+n+(n===1?' image':' images')+' on this device.'+(list.hidden?'':' Open the missing artwork list to finish.')
+      if(k==='base')render()
+    }catch(error){
+      status.classList.add('problem')
+      status.textContent=(error.name==='QuotaExceededError'?'Free some device storage and try again.':error.message)+' Existing artwork unchanged.'
+    }finally{lock(false)}
   }
-  function show(images){
-    for(const id of Object.keys(images))if(art[id])URL.revokeObjectURL(art[id])
-    for(const [id,blob] of Object.entries(images))art[id]=URL.createObjectURL(blob)
-    status.textContent='Base v2 · '+Object.keys(images).length+' images stored on this device.'
-    render()
+  for(const [k,set] of Object.entries(sets)){
+    const card=el('section','artSet'),title=el('div','artHeading')
+    const count=el('span','sub','Checking storage…'),meter=el('progress')
+    meter.setAttribute('aria-label',set.name+' artwork')
+    title.append(el('h3','',set.name),count)
+    const row=el('div','artActions'),input=el('input')
+    input.hidden=true
+    input.id=k==='base'?'basePack':'leaderPack'
+    input.type='file'
+    input.multiple=true
+    input.accept='.zip,.json,.png,.jpg,.jpeg,.webp,application/zip,application/json,image/jpeg,image/png,image/webp'
+    input.onchange=()=>{
+      const files=[...input.files]
+      input.value=''
+      importFiles(k,files)
+    }
+    const choose=button('Import pack',()=>input.click(),'gold'),browse=button('Browse',()=>gallery(k))
+    const status=el('p','artStatus'),list=el('details','artMissing')
+    status.setAttribute('role','status')
+    status.id=k==='base'?'status':'leaderStatus'
+    choose.setAttribute('aria-label','Import '+set.name+' artwork')
+    browse.setAttribute('aria-label','Browse '+set.name+' artwork')
+    row.append(choose,browse,input)
+    inputs.push(input,choose)
+    card.append(title,meter,row,status,list)
+    $('#artSets').append(card)
+    controls[k]={key:k,count,meter,status,list,browse,choose}
   }
-  function showSnake(blob){
-    if(art.snake)URL.revokeObjectURL(art.snake)
-    art.snake=URL.createObjectURL(blob)
-    note.textContent='Snake Temple board stored on this device.'
-    render()
-  }
-  const research=document.querySelector('#researchBack'),message=document.querySelector('#researchStatus')
-  function showBack(blob){
-    if(art.researchBack)URL.revokeObjectURL(art.researchBack)
-    art.researchBack=URL.createObjectURL(blob)
-    message.textContent='Research token back stored for both temples.'
-    render()
-  }
-  research.disabled=true
-  storage(null,'research-back').then(saved=>{
-    if(saved)showBack(saved)
-  }).catch(()=>message.textContent='Storage unavailable.').finally(()=>research.disabled=false)
-  research.onchange=async()=>{
-    const file=research.files[0]
-    if(!file)return
-    research.disabled=true
-    try{
-      const blob=await researchScan(file)
-      await storage(blob,'research-back')
-      showBack(blob)
-    }catch{message.textContent='Check free space and choose a square JPG, JPEG or WebP token back (64 to 2048 pixels per side, up to 4 MB). Existing artwork unchanged.'}
-    finally{research.value='';research.disabled=false}
-  }
-  board.disabled=true
-  storage(null,'snake').then(saved=>{
-    if(saved)showSnake(saved)
-  }).catch(()=>note.textContent='Storage unavailable.').finally(()=>board.disabled=false)
-  board.onchange=async()=>{
-    const file=board.files[0]
-    if(!file)return
-    board.disabled=true
-    note.textContent='Checking the Snake Temple scan…'
-    try{
-      const blob=await snakeScan(file)
-      const image=await createImageBitmap(blob)
-      const valid=image.width===2786&&image.height===3921
-      image.close()
-      if(!valid)throw Error()
-      await storage(blob,'snake')
-      showSnake(blob)
-    }catch{note.textContent='Could not load the board. Select the original snake temple.jpg from base.zip. Existing artwork unchanged.'}
-    finally{board.value='';board.disabled=false}
-  }
-  input.disabled=true
-  storage().then(saved=>{
-    if(saved)show(saved)
-    else status.textContent='Select the base v2 file for cards, tokens and both temples’ shared pieces.'
-  }).catch(()=>status.textContent='Storage unavailable. Check your browser settings.').finally(()=>input.disabled=false)
-  input.onchange=async()=>{
-    const file=input.files[0]
-    if(!file)return
-    input.disabled=true
-    status.textContent='Checking the artwork…'
-    try{
-      if(file.size>30000000)throw Error()
-      const images=await decode(JSON.parse(await file.text()))
-      await storage(images)
-      show(images)
-    }catch{status.textContent='Import failed. Check the v2 file and available space. Existing artwork unchanged.'}
-    finally{input.value='';input.disabled=false}
-  }
+  lock(true)
+  db.then(connection=>Promise.all(Object.keys(sets).map(async k=>{
+    const images=await storage(connection,k)
+    update(k,images)
+    report(k)
+  }))).then(()=>{lock(false);render()}).catch(()=>{
+    for(const {count} of Object.values(controls))count.textContent='Storage unavailable. Allow site data and reopen.'
+  })
 }
