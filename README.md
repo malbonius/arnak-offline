@@ -1,22 +1,22 @@
-# Arnak Offline · 1.1.0
+# Arnak Offline · 1.2.0
 
-Play the base game on either temple with two, three or four expeditions. One person controls every seat on the same device. The game runs locally after the first online visit.
+Play with the base game or the shared Expedition Leaders components on either temple with two, three or four expeditions. One person controls every seat on the same device. The game runs locally after the first online visit.
 
-## Update from 1.0.4
+## Update from 1.1.0
 
-1. Extract **Arnak-Offline-1.1.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add the new files and keep everything else. No build step is required. Suggested tag — v1.1.0.
-2. Publish the merged folder at the same HTTPS address. Open the game online in the same browser profile. Allow the new files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.1.0** and **Offline ready** before disconnecting.
+1. Extract **Arnak-Offline-1.2.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add the new files and keep everything else. No build step is required. Suggested tag — v1.2.0.
+2. Publish the merged folder at the same HTTPS address. Open the game online in the same browser profile. Allow the new files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.2.0** and **Offline ready** before disconnecting.
 3. Check the temple, round and active expedition. If a choice was pending, select **Resolve**. Saves and previously imported artwork are retained.
-4. Open **Artwork** (on a phone, **Menu → Artwork**). If the base game shows **Complete**, leave it in place. Choose **Import pack** under Expedition Leaders for the new artwork. The earlier roadmap-only ZIP is optional and its notes are included here.
+4. Existing packs work as they are. If you have not installed the expansion artwork yet, open **Artwork** and choose the Expedition Leaders ZIP. On a phone, use **Menu → Artwork**.
 
-For a new installation, open the merged site online and use the browser’s install or home screen command where supported. On browsers without an install option, use the same address in a normal tab. Do not open index.html directly from the file system. A different browser, profile or site path has its own save and artwork.
+## What changed in 1.2.0
 
-## What changed in 1.1.0
-
-- There is one artwork section per set. Import a complete pack in one go, view progress or add only the missing files. Existing 1.0.4 artwork is recognised automatically.
-- **Browse** opens a gallery. Choose a group and tap a tile. Use **Enlarge** to read fine print and pan the image. Flip assistants, reference cards, tents and Special Delivery when both faces are installed.
-- The six role tokens use the portraits from the first side of each leader aid. The [expansion inventory](EXPEDITION-LEADERS.md) includes the confirmed idol quantities.
-- The game records the rules used by a save independently of artwork installed on this device. Existing games retain their board, seat names, seed, decks and pending choices. Base rules remain active in 1.1.0. The [roadmap](ROADMAP.md) places the expanded common supply in 1.2.0 and first playable leaders in 1.3.0.
+- Choose **New setup → Game content → Base + Expedition Leaders** for the expanded supply. Keep standard players on Bird or Snake. Named leaders start with the Captain and Falconer in the next [roadmap](ROADMAP.md) milestone.
+- Expanded games use 58 items, 47 artefacts, 15 assistants, 20 guardians, 15 level I sites and 9 level II sites. The revised miner and Stone Key replace their originals. Base games keep both originals.
+- The [confirmed idol mix](EXPEDITION-LEADERS.md) includes two Fear and arrowhead idols. Deal 16 of 20 and return four to the box. Only visible idols trigger effects.
+- Choose **Moon staff → Red** with either pool to exile up to two cards on each side before advancing. After round I that means one artefact and two items. Standard is the default.
+- All six leader boards now display to the edge of their artwork, including images already on this device. Five have a transparent margin removed. The wider Mystic keeps its entire board.
+- **Saves** shows the selected pool and staff. Restoring a saved game uses its original settings. To switch settings, export any position you want to keep before dealing a new game.
 
 ## Private artwork packs
 
@@ -46,14 +46,15 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 ## Release checks
 
-Run `node --test` in the merged folder with Node 22 or later. The suite includes the [component audit](COMPONENTS.md), all 75 market cards on both sides, five-round simulations, save validation during play, damaged files, interrupted choices, storage failures, offline file coverage and final scoring.
+Run `node --test` in the merged folder with Node 22 or later. The suite includes the [component audit](COMPONENTS.md), the 75 base and 31 expansion market faces on both boards, five-round simulations, save validation during play, damaged files, interrupted choices, storage failures, offline file coverage and final scoring.
 
-Chromium checks covered a fresh installation, both complete ZIPs, the previous JSON, partial imports and repairs, a damaged replacement, browsing, offline restart, and updating 1.0.4 with a choice pending. Test physical devices separately.
+Chromium checks covered both artwork ZIPs, a new installation, an offline upgrade from 1.1.0 with a choice pending, and a four-seat expanded Snake game with the red staff. All six leader boards were checked on both import paths. Phone, tablet and desktop screen sizes were emulated. Physical Android Brave and Windows Firefox checks remain outstanding.
 
 ## Release history
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
+| 1.1.0 | One artwork pack per set, gallery, missing file repairs and saved rules | Required baseline for 1.2.0 |
 | 1.0.4 | Correct market prices, visual payments, direct idol use, token counts and JPEG support | Required baseline for 1.1.0 |
 | 1.0.3 | Gold assistant artwork and reverse previews | Included in 1.0.4 |
 | 1.0.2 | Optional names, pinch zoom, research token back, archaeologist figures, assistant slots and idol artwork | Earliest baseline for 1.0.4 |

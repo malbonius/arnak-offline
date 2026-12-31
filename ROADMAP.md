@@ -1,15 +1,15 @@
 # Arnak Offline · Expedition Leaders roadmap
 
-**Current playable version — 1.1.0.** Base play remains available with either temple and two to four seats. Both private artwork packs can now be installed, repaired and browsed offline. Importing the expansion leaves the rules of the current game unchanged.
+**Current playable version — 1.2.0.** Choose the base or expanded supply on Bird or Snake with two to four standard seats. Either pool supports the optional red moon staff. Existing artwork imports and games are retained.
 
-**Next release — 1.2.0.** Add the shared expansion components and optional red moon staff. The first leaders are planned for 1.3.0. See the [component inventory and test plan](EXPEDITION-LEADERS.md) for the confirmed quantities and source artwork.
+**Next release — 1.3.0.** Introduce leader selection, tents, starting decks, clickable boards and slot choice for the Captain and Falconer. See the [component inventory and test plan](EXPEDITION-LEADERS.md).
 
 ## Release plan
 
 | Target | What becomes available | How to check it |
 | --- | --- | --- |
 | 1.1.0 · Delivered | One private pack per set, component viewer, repairs and saved game settings | Import once, restart offline and inspect both sides of each assistant. Restore an unfinished 1.0.4 game with the original decks, rules, artwork and pending decision. |
-| 1.2.0 | Expanded market, sites, guardians, assistants and idols on Bird and Snake. Optional red moon staff. | Play five rounds without leaders. Check every new card against its printed price, points and travel. Check supply stacks, replacements and staff movement with a short market. |
+| 1.2.0 · Delivered | Expanded market, sites, guardians, assistants and idols on Bird and Snake. Optional red moon staff. | Play five rounds without leaders. Check every new card against its printed price, points and travel. Check supply stacks, replacements and staff movement with a short market. |
 | 1.3.0 | Leader selection, tents, starting decks, clickable boards and choice of idol slot. Captain and Falconer. | Play both leaders together. Test the third archaeologist, specialist, eagle track, guardian boons and leader-specific scoring. |
 | 1.4.0 | Baroness and Professor. Four distinct leaders now support four seats. | Check income at round changes, Special Delivery after exile, restricted suitcase resources and the single archive refill. |
 | 1.5.0 | Explorer and Mystic. All six leaders available. | Check snack placement and reuse, site restrictions, Fear exhaustion, rituals and five idol slots. Save and resume each special choice. |
@@ -17,7 +17,7 @@
 | 1.7.0 | Lizard Temple over either island, with or without leaders | Check the blocking guardian, Fear per token, volcanic destruction, rediscovery and separate arrival scores. |
 | 1.8.0 | Expedition Leaders completion and compatibility review | Run the full combination checks below, compare final scores with the boards and verify offline updates, backups and controls. Publish the release checks and any remaining device limitations. |
 
-Versions after 1.1.0 are proposed milestones. Keep the existing game playable throughout. If a feature is incomplete, leave it unavailable in normal setup. Every release should include the changed files only, a short installation note, current changes and a table of earlier versions. Keep scans and saves private.
+Versions after 1.2.0 are proposed milestones. Keep the existing game playable throughout. If a feature is incomplete, leave it unavailable in normal setup. Every release should include the changed files only, a short installation note, current changes and a table of earlier versions. Keep scans and saves private.
 
 ## How setup will work
 

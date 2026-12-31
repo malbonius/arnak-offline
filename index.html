@@ -10,7 +10,7 @@
 <title>Arnak Offline · Bird Temple</title>
 </head>
 <body>
-<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 1.1.0</small><h1>Bird Temple</h1></div></div><span id="network" role="status">Connecting…</span>
+<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 1.2.0</small><h1>Bird Temple</h1></div></div><span id="network" role="status">Connecting…</span>
 <button id="toolsToggle" aria-expanded="false" aria-controls="tools">Menu</button>
 <div class="tools" id="tools"><button id="saveMenu">Saves</button><button id="art">Artwork</button><button class="gold" id="new">New setup</button></div></header>
 <div id="saveNotice" role="alert" hidden></div>
@@ -29,11 +29,11 @@
 <div id="expedition"></div>
 </aside>
 </main>
-<footer>Base game &nbsp; · &nbsp; Bird and Snake Temples &nbsp; · &nbsp; Five rounds and final scoring</footer>
+<footer id="modules">Base game &nbsp; · &nbsp; Bird and Snake Temples &nbsp; · &nbsp; Five rounds and final scoring</footer>
 <dialog id="results" aria-labelledby="outcome"><section></section><button class="gold wide" data-close>Return to board</button></dialog>
 <dialog id="move" aria-labelledby="moveTitle"><div class="panelTop"><small id="movePlayer"></small><button data-close>Close</button></div><div id="moves"></div></dialog>
 <dialog id="saves" aria-labelledby="saveTitle">
-<small>BASE GAME &nbsp; / &nbsp; 1.1.0</small><h2 id="saveTitle">Saves</h2>
+<small>ARNAK OFFLINE &nbsp; / &nbsp; 1.2.0</small><h2 id="saveTitle">Saves</h2>
 <p id="updateHint" hidden>Update ready. Close all Arnak windows and reopen the app to finish updating.</p>
 <div class="saveBlock">
 <strong id="currentGame"></strong>
@@ -47,9 +47,13 @@
 </dialog>
 <dialog id="settings">
 <form id="options">
-<small>BASE GAME</small><h2>New setup</h2>
+<small>ARNAK OFFLINE</small><h2>New setup</h2>
+<label>Game content<select id="poolChoice"><option value="base">Base game</option><option value="el">Base + Expedition Leaders</option></select></label>
+<p class="sub" id="poolInfo"></p>
 <label>Temple<select id="boardChoice"><option value="bird">Bird Temple</option><option value="snake">Snake Temple</option></select></label>
 <p class="sub" id="boardInfo"></p>
+<label>Moon staff<select id="staffChoice"><option value="standard">Standard</option><option value="red">Red</option></select></label>
+<p class="sub" id="staffInfo"></p>
 <label>Expeditions<select id="count"><option>2</option><option>3</option><option>4</option></select></label>
 <p>Choose colours in clockwise order. Leave names blank to use the colours. Dealing replaces the current game.</p>
 <div id="order"></div>
@@ -61,7 +65,7 @@
 <div class="artTop"><h2 id="importTitle">Artwork</h2><button data-close>Close</button></div>
 <p class="sub">Choose one ZIP or artwork JSON per set. You can also add individual scans. Artwork stays on this device.</p>
 <div id="artSets"></div>
-<p class="sub">Expedition Leaders is available to browse. Importing artwork leaves your current game and rules unchanged.</p>
+<p class="sub">Choose the shared Expedition Leaders components in New setup. Importing artwork leaves your current game and rules unchanged.</p>
 </dialog>
 <dialog id="artGallery" aria-labelledby="galleryTitle">
 <div class="artTop"><h2 id="galleryTitle"></h2><button data-close>Back</button></div>

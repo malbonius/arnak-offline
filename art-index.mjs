@@ -67,7 +67,8 @@ sheet('siteTileLevel2EL.png',[2166,1644],3,722,822,[440,501],'Guardians and site
 for(const side of ['','Gold'])sheet('assistantsEL'+side+'.jpg',[1605,1004],4,401,502,[401,502],'Assistants',side?'gold-assistant':'assistant',range(4).map(i=>(side||'Silver')+' · '+(i===3?'Miner (replacement)':'Assistant '+(i+1))))
 for(const role of roles){
  const id=role.toLowerCase()
- file(el,id+(id==='mystic'?'.jpg':'.png'),[1270,328])('el-board-'+id,role,'Leader boards')
+ const width=id==='mystic'?1270:980
+ file(el,id+(id==='mystic'?'.jpg':'.png'),[1270,328])('el-board-'+id,role,'Leader boards',[width,328],width===980?[0,0,width,328]:null)
  const front=file(el,id+'Aid1.jpg',[1028,1440])
  front('el-aid-'+id+'-1',role+' · front','Reference cards')
  front('el-role-'+id,role,'Role tokens',[188,188],[800,28,188,188])

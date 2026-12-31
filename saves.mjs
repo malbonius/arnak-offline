@@ -1,7 +1,7 @@
 import {validOptions,standardOptions} from './engine/game-options.mjs'
 import {start,actions} from './engine/field.mjs'
 import {migrate} from './engine/effects.mjs'
-import {catalogue} from './engine/catalogue.mjs'
+import {allCards as catalogue} from './engine/catalogue.mjs'
 import {finalResults} from './engine/scoring.mjs'
 import {colours} from './engine/setup.mjs'
 import {views} from './layout.mjs'
@@ -17,6 +17,7 @@ function pending(q,n){
  if(q.kind==='returnFear')check(list(q.needs,n)&&q.needs.every(x=>int(x,2)))
  else if(q.kind==='effect'){
    check(typeof q.op==='string'&&typeof q.title==='string')
+   if(['aidPick','aidReturn'].includes(q.op))check(list(q.drawn)&&q.drawn.length>0&&q.drawn.length<=4)
    if(['keepOne','putBack'].includes(q.op))check(list(q.drawn)&&q.drawn.length>0&&q.drawn.length<=3)
  }else if(!['keep','discard'].includes(q.kind))check(int(q.i,11))
 }
@@ -27,7 +28,7 @@ export function validate({n,s,i,order,view,game:g}){
  check(['snake','bird'].includes(g.board))
  if(g.options===undefined)g.options=standardOptions(g.board,n)
  check(validOptions(g.options,g.board,n))
- const base=start(n,s,order,g.board)
+ const base=start(n,s,order,g.board,g.options)
  check(list(g.players,n)&&int(g.active,n-1)&&int(g.first,n-1)&&int(g.round,5)&&g.round>0&&g.staff===g.round)
  check(list(g.passed)&&new Set(g.passed).size===g.passed.length&&g.passed.every(x=>int(x,n-1)))
  check(typeof g.done==='boolean'&&typeof g.main==='boolean'&&int(g.serial)&&int(g.fear,19))
@@ -52,8 +53,11 @@ export function validate({n,s,i,order,view,game:g}){
  }
  for(const [j,t] of g.sites.entries()){
    check(t.level===base.sites[j].level&&list(t.hidden,t.face?t.level-1:0))
-   check(t.face===null||typeof t.face==='string'&&/^idol[0-5]$/.test(t.face))
-   if(t.face)idols+=t.level
+   check(t.face===null||t.face===base.sites[j].face)
+   if(t.face){
+     check(sameBag(t.hidden,base.sites[j].hidden))
+     idols+=t.level
+   }
    workers.push(t.worker)
  }
  check(workers.every(w=>w===null||int(w,n-1)))
@@ -88,7 +92,8 @@ export function validate({n,s,i,order,view,game:g}){
  }
  const ids=[...g.items,...g.artefacts,...g.market.filter(Boolean),...g.exile,...owned.map(c=>c.id)]
  const unique=new Set(ids)
- check(unique.size===ids.length&&Object.keys(catalogue).every(id=>unique.has(id)))
+ check(unique.size===ids.length&&sameBag(ids.filter(id=>catalogue[id]),[...base.items,...base.artefacts,...base.market]))
+ check(g.exile.every(id=>catalogue[id]||starters.has(id)))
  for(const [id,type] of starters)if(type!=='fear')check(unique.has(id))
  check(g.fear+owned.filter(c=>c.type==='fear').length===19)
  if(g.done)finalResults(g)

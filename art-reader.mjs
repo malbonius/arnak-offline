@@ -23,7 +23,7 @@ async function renderPart(bitmap,part){
     ctx.beginPath();ctx.arc(w/2,h/2,w/2,0,Math.PI*2);ctx.clip()
   }
   ctx.drawImage(bitmap,...(part.rect||[0,0,bitmap.width,bitmap.height]),0,0,w,h)
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.92))
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,part.id.startsWith('el-board-')?'image/png':'image/webp',.92))
   if(!blob)fail('Unable to prepare image. Try the pre-split pack.')
   return blob
 }
@@ -32,6 +32,15 @@ async function checkImage(blob,dim,fn){
   try{
     if(bitmap.width!==dim[0]||bitmap.height!==dim[1])fail('Expected '+dim.join(' × ')+' pixels.')
     return await fn(bitmap)
+  }finally{bitmap.close()}
+}
+// The original private pack and old IndexedDB records have 290 transparent
+// columns after five of the boards. Keep the last partially painted column.
+export async function boardFace(part,blob){
+  const bitmap=await createImageBitmap(blob)
+  try{
+    if(bitmap.height!==328||![part.output[0],1270].includes(bitmap.width))fail('Unexpected leader board size.')
+    return bitmap.width===part.output[0]?blob:await renderPart(bitmap,part)
   }finally{bitmap.close()}
 }
 export async function readArtwork(key,files,onProgress=()=>{}){
@@ -45,12 +54,14 @@ export async function readArtwork(key,files,onProgress=()=>{}){
   async function single(part,data){
     if(part.id==='researchBack')return put(part.id,await researchScan(data))
     const blob=await imageBlob(data)
+    if(part.id.startsWith('el-board-'))return put(part.id,await boardFace(part,blob))
     await checkImage(blob,part.output,()=>put(part.id,blob))
   }
   async function source(src,data){
     if(src.ids[0]==='researchBack')return put('researchBack',await researchScan(data))
     if(src.ids[0]==='snake')data=await snakeScan(data)
     const blob=await imageBlob(data)
+    if(src.ids[0].startsWith('el-board-'))return single(set.parts[src.ids[0]],blob)
     await checkImage(blob,src.dim,async bitmap=>{
       for(const id of src.ids){
         const p=set.parts[id]

@@ -59,7 +59,11 @@ Use this list in sheet order when comparing the private import with the rules ca
 - In `engine/setup.mjs`, `engine/deal.mjs` and `saves.mjs`, derive component totals, worker counts, starter identities and slot limits from the selected modules. Keep track of cards, idols and guardians removed from play so inventory checks can still detect duplication.
 - Separate island travel from research in `engine/temples.mjs`, `engine/research.mjs` and board rendering. Use the chosen track’s paths, bonus placement, arrival points and research positions. Preserve the island artwork, travel and camp spaces underneath.
 
-### 1.2.0 · Shared content and red staff
+### 1.2.0 · Delivered shared content and red staff
+
+In this version the expanded pool selects the revised pair automatically. All seats still use standard boards. Five leader scans have 290 transparent columns on the right, so the app displays the first 980 × 328 pixels. The Mystic retains all 1270 × 328 pixels. The same correction applies to earlier stored packs.
+
+#### Regression checks
 
 - Use the revised Stone Key and miner with leaders. Keep the original pair in base-only games. Never shuffle both versions of either into one game. The replacement miner’s silver face gives a coin and a boot. Its gold face gives three coins.
 - Use three stacks of five assistants unless playing the Snake research track. With Snake, put one assistant per seat on the rescue space. The supply stacks are 4/4/5 at two seats, 4/4/4 at three and 4/4/3 at four. A Monkey or Lizard overlay on the Snake island has no rescue stack.

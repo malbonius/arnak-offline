@@ -70,3 +70,8 @@ The three Snake Temple tile prices along the bottom are a compass and two tablet
 The base v3 ZIP combines all 177 original v2 images, the Snake board, the research token back and the 12 gold assistant faces. Earlier imports are recognised in IndexedDB. No game scans belong in the repository.
 
 The v0.8 review checked the two board scans, cards, sites and guardian tiles against the engine, alongside the assistant faces and owner-confirmed distribution. Checks cover all 75 market cards on both sides, the 16 site effects, 15 guardians, assistant levels, both research tracks, discounted travel, rescue and the order of bonus effects. A passing test for an individual component does not exercise every possible sequence of nested effects.
+
+
+## Expedition Leaders shared supply · 1.2.0
+
+For the expanded pool, use the [expanded inventory](EXPEDITION-LEADERS.md). The 31 market faces in the scan audit include the revised Stone Key. The expanded market therefore has 105 distinct cards. The red staff can be used with either supply. Its first change exiles only the one available artefact and two items. The staff stays at round V for scoring.

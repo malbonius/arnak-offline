@@ -2,7 +2,7 @@ import {sizes} from './sizes.mjs'
 export const art={}
 export {decode} from './art-reader.mjs'
 import {sets} from './art-index.mjs'
-import {readArtwork} from './art-reader.mjs'
+import {readArtwork,boardFace} from './art-reader.mjs'
 
 const $=s=>document.querySelector(s)
 const el=(tag,cls='',text='')=>Object.assign(document.createElement(tag),{className:cls,textContent:text})
@@ -55,13 +55,15 @@ function storage(db,key,changes){
     tx.onabort=()=>reject(tx.error)
   })
 }
-function update(key,images){
+async function update(key,images){
   const urls=loaded[key]
   for(const [id,blob] of Object.entries(images)){
     if(!Object.hasOwn(sets[key].parts,id))continue
+    const face=id.startsWith('el-board-')?await boardFace(sets[key].parts[id],blob):blob
     if(urls[id])URL.revokeObjectURL(urls[id])
-    urls[id]=URL.createObjectURL(blob)
+    urls[id]=URL.createObjectURL(face)
   }
+  if(key==='el')Object.assign(art,urls)
   if(key==='base'){
     const complete=core.every(id=>urls[id])
     for(const id in urls)if(complete||!Object.hasOwn(sizes,id))art[id]=urls[id]
@@ -185,11 +187,11 @@ export function initArt(key,render){
       })
       status.textContent='Saving on this device…'
       const images=await storage(await db,k,data)
-      update(k,images)
+      await update(k,images)
       report(k)
       const n=Object.keys(data).length
       status.textContent='Saved '+n+(n===1?' image':' images')+' on this device.'+(list.hidden?'':' Open the missing artwork list to finish.')
-      if(k==='base')render()
+      render()
     }catch(error){
       status.classList.add('problem')
       status.textContent=(error.name==='QuotaExceededError'?'Free some device storage and try again.':error.message)+' Existing artwork unchanged.'
@@ -226,7 +228,7 @@ export function initArt(key,render){
   lock(true)
   db.then(connection=>Promise.all(Object.keys(sets).map(async k=>{
     const images=await storage(connection,k)
-    update(k,images)
+    await update(k,images)
     report(k)
   }))).then(()=>{lock(false);render()}).catch(()=>{
     for(const {count} of Object.values(controls))count.textContent='Storage unavailable. Allow site data and reopen.'
