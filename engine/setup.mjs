@@ -1,3 +1,4 @@
+import {missingIdols} from '../missing-art.mjs'
 import {tracks} from './temples.mjs'
 import {initialise,income} from './leaders.mjs'
 import {deal} from './deal.mjs'
@@ -8,7 +9,10 @@ import {cards} from './cards.mjs'
 export const colours=['Blue','Red','Green','Yellow']
 // The seat and colour remain the stable identifiers for ownership and artwork.
 export const playerLabel=p=>p.name?p.name+' ('+p.colour+')':p.colour
-export const idolNames=['Coin','Compass','Tablet','Exile','Upgrade a resource','Refresh an assistant','Fear and arrowhead']
+export const idolNames=['Coin','Compass','Tablet','Exile','Upgrade a resource','Refresh an assistant','Fear and arrowhead',...missingIdols.map(([name])=>name)]
+export const idolIndex=id=>id.startsWith('me-')?7+Number(id.at(-1)):Number(id.at(-1))
+export const idolArt=n=>n>=7?'me-idol-'+(n-7):n===6?'el-idol-6':'idol'+n
+export const idolEffects=['coin','compass','tablet','exile','upgrade','refresh','fear arrowhead','draw','idolTile','restoreBoon','fear tablet tablet']
 export const bonusNames=['Exile','Compass','Draw','Upgrade a resource','Coin','Tablet']
 export const starting=[[2,0],[1,1],[2,1],[1,2]]
 export const campNames=['Two coins','Two compasses','Two tablets','Arrowhead','Discard for a jewel']
@@ -37,6 +41,7 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   const options={...standardOptions(board,n),...config}
   if(!validOptions(options,board,n))throw RangeError('Invalid game settings')
   const el=options.pool==='el'
+  const more=(n,key)=>options.me?range(n).map(i=>'me-'+key+i):[]
   const monkey=options.track==='monkey'
   if(!['bird','snake'].includes(board))throw RangeError('Invalid temple')
   const players=deal(n,seed,options.leaders)
@@ -58,8 +63,8 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   const mix=(arr,id)=>shuffled(arr,seed,id)
   const extra=(n,key)=>el?range(n).map(i=>'el-'+key+i):[]
   const stack=(n,key,id,added)=>mix([...range(n).map(i=>key+i),...extra(added,key==='guardian'?'guardian-':key)],id)
-  const items=mix([...Object.keys(cards.item),...extra(18,'item-')],10)
-  let artefacts=mix([...Object.keys(cards.artefact).filter(id=>!el||id!=='artefact-1-4'),...extra(13,'artefact-')],11)
+  const items=mix([...Object.keys(cards.item),...extra(18,'item-'),...more(21,'item-')],10)
+  let artefacts=mix([...Object.keys(cards.artefact).filter(id=>!el||id!=='artefact-1-4'),...extra(13,'artefact-'),...more(13,'artefact-')],11)
   const overlay={}
   if(monkey){
     const fixed=artefacts.findIndex(id=>allCards[id].cost===3)
@@ -70,14 +75,16 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   const market=[...artefacts.splice(0,1),...items.splice(0,5)]
   const professor=players.find(p=>p.suitcase)
   if(professor)professor.archive=artefacts.splice(0,3)
-  const assistants=mix([...range(12).slice(el?1:0).map(i=>'assistant'+i),...extra(4,'assistant')],12)
+  const assistants=mix([...range(12).slice(el?1:0).map(i=>'assistant'+i),...extra(4,'assistant'),...more(4,'assistant')],12)
   const rescue=options.track==='snake'?assistants.splice(0,n):[]
-  const perStack=(options.track==='snake'?3:4)+Number(el)
+  const perStack=options.me?Math.floor(assistants.length/3):(options.track==='snake'?3:4)+Number(el)
+  const second=perStack+Number(!!options.me&&assistants.length%3===2)
   const blocked=mix(range(5),13).slice(0,[5,3,0][n-2])
-  const idols=mix([...bag(counts.idols,6,16,'idol'),...(el?['el-idol-2','el-idol-3','el-idol-6','el-idol-6']:[])],14)
-  const guardians=stack(15,'guardian',18,5)
+  const meIdols=options.me?missingIdols.flatMap(([,n],i)=>Array(n).fill(idolArt(i+7))):[]
+  const idols=mix([...bag(counts.idols,6,16,'idol'),...(el?['el-idol-2','el-idol-3','el-idol-6','el-idol-6']:[]),...meIdols],14)
+  const guardians=mix([...range(15).map(i=>'guardian'+i),...extra(5,'guardian-'),...more(3,'guardian-')],18)
   if(options.track==='lizard'){
-    overlay.lizard={guardian:guardians.shift(),revealed:false,spares:mix(idols.splice(16),20),eruptions:[]}
+    overlay.lizard={guardian:guardians.shift(),revealed:false,spares:mix(idols.splice(16,4),20),eruptions:[]}
   }
   const bonuses=mix(bag(counts.bonuses,6,18,'bonus'),15)
   const templeBonuses=bonuses.splice(0,n)
@@ -85,7 +92,7 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   return {
     ...overlay,version:1,options,board,rescue,seed,players,round:1,active:0,supply,
     market,staff:1,items,artefacts,fear:19-2*n,
-    assistants:[assistants.splice(0,perStack),assistants.splice(0,perStack),assistants],
+    assistants:[assistants.splice(0,perStack),assistants.splice(0,second),assistants],
     camps:campNames.map((name,i)=>({name,blocked:blocked.includes(i)})),
     sites:range(12).map(i=>({level:i<8?1:2,face:idols.shift(),hidden:i<8?[]:[idols.shift()]})),
     siteDecks:[stack(10,'site1-',16,5),stack(6,'site2-',17,3)],guardians,

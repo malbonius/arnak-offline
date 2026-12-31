@@ -86,7 +86,7 @@ for(const [type,table] of Object.entries({item:items,artefact:artefacts})){
    catalogue[id]={id,type,name:cards[type][id],cost,points,effect,mode,currency:type==='item'?'coin':'compass'}
  }
 }
-export const freeItem=def=>['free','watch','chronometer'].includes(def.mode)
+export const freeItem=def=>['free','freeExile','watch','chronometer'].includes(def.mode)
 export const price=(def,n=def.cost)=>n===0?'free':n+' '+def.currency+(n===1?'':def.type==='item'?'s':'es')
 
 // Expedition Leaders, in scan order. Index 7 in the artefact sheet replaces Stone Key.
@@ -134,3 +134,6 @@ for(const [type,rows] of Object.entries(additions)){
    allCards[id]={id,type,name,cost,points,effect,icons,mode,currency:type==='item'?'coin':'compass'}
  })
 }
+
+import {registerCards} from './missing-cards.mjs'
+registerCards(allCards)

@@ -6,7 +6,8 @@ import {allCards as catalogue} from './catalogue.mjs'
 import {refill,shiftStaff,receiveItem} from './market.mjs'
 import {cardActions,effectChoices,runEffects,migrate,interrupt} from './effects.mjs'
 // Image IDs stay stable when decks are shuffled.
-import {setup,idolNames,playerLabel} from './setup.mjs'
+import {siteText} from './missing-effects.mjs'
+import {setup,idolNames,idolIndex,idolEffects,playerLabel} from './setup.mjs'
 export const sites={
  'el-site1-0':'fear coin tablet arrowhead','el-site1-1':'fear draw jewel','el-site1-2':'arrowhead upgrade',
  'el-site1-3':'compass compass tablet','el-site1-4':'tablet tablet upgrade',
@@ -72,7 +73,7 @@ function reward(g,i,discover){
    delete active(g).scouting
    s.tile=deck.shift()
  }
- const text=sites[s.tile]
+ const text=siteText(active(g),sites[s.tile])
  log(g,'Site '+(i+1)+' · '+describe(text))
  if(s.tile.startsWith('el-')){
    // Finish the reward (including camp choices) before revealing the guardian.
@@ -89,7 +90,7 @@ function reward(g,i,discover){
 function uncover(g,i){
  const s=g.sites[i],p=active(g)
  p.idols+=s.level
- const face=Number(s.face.slice(-1))
+ const face=idolIndex(s.face)
  s.face=null
  s.hidden=[]
  log(g,'Collected '+s.level+' idol'+(s.level===2?'s':'')+' · '+idolNames[face])
@@ -102,6 +103,10 @@ function uncover(g,i){
 }
 function resolveIdol(g,i,face){
  const p=active(g)
+ if(face>=7){
+   g.effects.unshift(...idolEffects[face].split(' ').map(op=>({op})),{op:'afterIdol',i})
+   return
+ }
  if(face===3||face===4){
    g.pending={kind:face===3?'exile':'upgrade',i,discover:true}
    return
@@ -123,7 +128,8 @@ function recycle(p,seed){
    ;[p.play[i],p.play[j]]=[p.play[j],p.play[i]]
  }
  p.deck.push(...p.play.splice(0))
- while(p.deck.length&&p.hand.length<5)draw(p)
+ while(p.deck.length&&p.hand.length<(p.calendar?6:5))draw(p)
+ delete p.calendar
 }
 function cleanup(g){
  const n=g.players.length
@@ -199,6 +205,9 @@ function settleReturns(g,needs){
  g.pending=null
  for(const i of needs.keys())while(needs[i])takeReturnFear(g,needs,i)
  for(const p of g.players){
+   delete p.origin
+   delete p.helmet
+   delete p.spectacles
    delete p.net
    delete p.riders
    p.mask=false
@@ -249,7 +258,7 @@ export function target(g,type,i,slot=0){
    const route=tracks[g.board].travel[i]
    cost=[...Array(s.tile?0:s.level*3).fill('compass'),route].join(' ')
    label=(s.tile?'Dig':'Discover')+' · '+roman[s.level]+' · Site '+(i+1)
-   note=s.tile?describe(sites[s.tile]):!s.face?'Resolve the idol before revealing the site':idolNames[Number(s.face.slice(-1))]+' idol'+(s.level===2?' + hidden idol':'')
+   note=s.tile?describe(sites[s.tile]):!s.face?'Resolve the idol before revealing the site':idolNames[idolIndex(s.face)]+' idol'+(s.level===2?' + hidden idol':'')
    image=s.tile||s.face
    if(s.worker!==null)reason='Occupied by '+playerLabel(g.players[s.worker])
  }
@@ -271,7 +280,7 @@ function payCost(g,pay){
  for(const id of pay.ids){
    if(id.startsWith('pilot'))change(g,'coin',-2)
    else if(id.startsWith('pool'))p.travelPool[Number(id.slice(4))]=null
-   else if(/^(el-)?guardian/.test(id))p.won.find(w=>w.id===id).used=true
+   else if(/^((el|me)-)?guardian/.test(id))p.won.find(w=>w.id===id).used=true
    else p.play.push(take(p.hand,id))
  }
  p.travelPool=p.travelPool.filter(Boolean)
@@ -294,6 +303,12 @@ function commit(g,t,pay){
  deploy(p,t.type==='camp'?'camp:'+t.i+':'+t.slot:'site:'+t.i)
  if(t.type==='camp'){
    g.camps[t.i].workers[t.slot]=g.active
+   if(t.effect==='confused'){
+     const tile=g.siteDecks[0].at(-1)
+     if(tile)g.effects.unshift({op:'fromStack',tile})
+     return
+   }
+   if(t.effect==='walking')g.effects.unshift({op:'neighbour',camp:t.i})
    if(t.i===4)g.pending={kind:'discard'}
    else for(const k of campRewards[t.i].split(' '))change(g,k)
  }else{
@@ -322,7 +337,7 @@ function choices(g){
    return list
  }
  if(q?.kind==='keep'){
-   if(p.role!=='Baroness'||p.hand.length<=5)add('keep','Keep remaining cards',()=>{g.active++;cleanup(g)})
+   if(p.role!=='Baroness'||p.hand.length<=(p.calendar?6:5))add('keep','Keep remaining cards',()=>{g.active++;cleanup(g)})
    for(const c of p.hand)if(c.id!==delivery)add('drop:'+c.id,'Discard '+cardName(c),()=>{p.play.push(take(p.hand,c.id));cleanup(g)},artId(p,c))
    add('dropAll',canDeliver(p)?'Keep Special Delivery only':'Discard all remaining cards',()=>{
      const held=p.hand.splice(0)
@@ -352,7 +367,7 @@ function choices(g){
  }
  if(q?.kind==='effect'){
    effectChoices(g,api,add)
-   if(['keepOne','putBack','aidPick','aidReturn','netTop'].includes(q.op))return list
+   if(['darkPick','keepOne','putBack','aidPick','aidReturn','netTop'].includes(q.op))return list
  }else if(q){
    if(q.kind==='idolRefresh')for(const a of p.assistants)if(a.used)add('refresh:'+a.id,'Refresh assistant',()=>{a.used=false;finish()},a.id,false,a.gold)
    if(q.kind==='exile')exile('exile:',finish,false)
@@ -410,6 +425,12 @@ function choices(g){
    if(p.role==='Falconer')add(prefix+'fly',p.eagle<4?'Spend boon to advance the eagle':'Spend boon · eagle already at the end',()=>{
      use();fly(p)
    },w.id,true)
+   if(p.origin)add(prefix+'tablet','Spend boon for a tablet',()=>{use();change(g,'tablet')},w.id,true)
+   if(boon==='compass')add(prefix+'gain','Boon · Gain 1 compass',()=>{use();change(g,'compass')},w.id,true)
+   if(boon==='boot for an arrowhead')payments(g,{cost:'boot'}).filter(pay=>!pay.ids.includes(w.id)).forEach((pay,j)=>
+     add(prefix+j,'Pay 1 boot for an arrowhead · '+pay.label,()=>{
+       use();payCost(g,pay);change(g,'arrowhead')
+     },w.id,true))
    if(boon==='exile')exile(prefix,use,true)
    if(boon==='upgrade'||p.riders)trades(prefix,use,true)
    if(boon==='coin and boot')add(prefix+'gain','Boon · Gain 1 coin and 1 boot',()=>{
@@ -442,7 +463,7 @@ export function step(previous,command){
  if(typeof command==='string'){
    const a=choices(g).find(a=>a.id===command)
    check(a)
-   if(!command.startsWith('returnFear:'))log(g,(/^(el-)?guardian/.test(command)&&!a.label.startsWith('Boon')?'Guardian boon · ':'')+a.label)
+   if(!command.startsWith('returnFear:'))log(g,(/^((el|me)-)?guardian/.test(command)&&!a.label.startsWith('Boon')?'Guardian boon · ':'')+a.label)
    a.run()
  }else{
    const {type,i,slot,payment}=command

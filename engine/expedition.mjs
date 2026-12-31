@@ -1,3 +1,5 @@
+import {missingChoice} from './missing-effects.mjs'
+import {idolIndex} from './setup.mjs'
 import {canInvoke} from './paths.mjs'
 import {blue,blueBenefit,roleArt,exileCard,canDeliver,delivery} from './leaders.mjs'
 import {allCards as cards} from './catalogue.mjs'
@@ -30,7 +32,7 @@ export function immediate(g,p,q,api,more){
    s.tile=null
    s.guardian=null
    s.face=g.lizard.spares.shift()
-   api.log(g,'Eruption · removed site '+(q.i+1)+removed+' · '+api.idolNames[Number(s.face.at(-1))]+' idol')
+   api.log(g,'Eruption · removed site '+(q.i+1)+removed+' · '+api.idolNames[idolIndex(s.face)]+' idol')
    break
  }
  case 'siteEnd':api.complete(g,q.i,q.discover);break
@@ -48,16 +50,19 @@ export function immediate(g,p,q,api,more){
 }
 // Return true for a compulsory choice. The parent still allows continuing
 // when a target no longer exists, for example after a free action.
-export function extraChoice(g,api,{option,cardOption,more,trade}){
+export function extraChoice(g,api,{option,cardOption,more,trade,activate}){
  const p=api.active(g),q=g.pending,op=q.op
  switch(op){
  case 'toolbox':
    for(const {id} of offers(g,{type:'item'})){
      const d=cards[id]
-     if(d.mode==='exile'&&!p.play.some(c=>c.id==='el-item-0'))continue
-     option('Copy '+d.name+(d.mode==='exile'?' · exile Tool Box':''),()=>{
-       if(d.mode==='exile')removePlayed(g,p,'el-item-0')
+     const exile=['exile','freeExile'].includes(d.mode)
+     if(d.effect==='gift'&&!p.hand.length)continue
+     if(exile&&!p.play.some(c=>c.id==='el-item-0'))continue
+     option('Copy '+d.name+(exile?' · exile Tool Box':''),()=>{
+       if(exile)removePlayed(g,p,'el-item-0')
        if(id==='el-item-7')more('compass',{op:'parachute',source:'el-item-0'})
+       else if(['calming','weapon'].includes(d.effect))more({op:d.effect,source:'el-item-0'})
        else more(d.effect)
      },id)
    }
@@ -216,7 +221,7 @@ export function extraChoice(g,api,{option,cardOption,more,trade}){
    option('Gain 1 coin',()=>more('coin'),'coin')
    option('Travel this turn · 2 boots',()=>more('boot boot'))
    return true
- default:throw Error('Unknown effect '+op)
+ default:return missingChoice(g,api,{option,cardOption,more,activate})
  }
  return false
 }

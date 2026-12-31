@@ -3,10 +3,13 @@ import {placed,deploy,moveFigure,starterActions,eagleActions,exileCard} from './
 import {standardOptions} from './game-options.mjs'
 import {discountedRoutes} from './travel.mjs'
 import {allCards as catalogue,freeItem} from './catalogue.mjs'
+import {missingNow,missingTitles,siteText} from './missing-effects.mjs'
+import {handVariants} from './missing-cards.mjs'
+import {idolIndex,idolArt,idolEffects} from './setup.mjs'
 import {extraTitles,immediate,extraChoice} from './expedition.mjs'
 import {acquire,offers,receiveItem,payArtefact} from './market.mjs'
 import {researchChoices,assistantPower,assistantText,bonusEffect,rewardName} from './research.mjs'
-const trips={canopy:['plane plane',0],goat:['boot',0],aeroplane:['plane',2],balloon:['plane',3],boots:['boot boot',0],turtle:['ship',0],ostrich:['car',0]}
+const trips={walking:['boot',0],confused:['boot boot',0],canopy:['plane plane',0],goat:['boot',0],aeroplane:['plane',2],balloon:['plane',3],boots:['boot boot',0],turtle:['ship',0],ostrich:['car',0]}
 const shopping={
  templeBuy:{type:'artefact',discount:2},
  gear:{type:'item',discount:2},
@@ -15,7 +18,7 @@ const shopping={
  monkey:{type:'item',gain:true,destination:'top'},discount:{discount:1},discount2:{discount:2},
  ritualBuy:{type:'artefact',discount:3},freeArtefact:{type:'artefact',gain:true}
 }
-const titles={...extraTitles,
+const titles={...extraTitles,...missingTitles,
  ritual:'Choose a ritual',scoutPick:'Scouting · choose a site',snackHike:'Hike · choose a snack',
  snackMap:'Cartography · choose a snack',copyIdol:'Activate a face-up idol',trackPick:'Tracking · put the other guardian at the bottom',
  coinOrCompass:'Choose a coin or compass',volcano:'Activate a site before the eruption',
@@ -64,7 +67,7 @@ export function runEffects(g,api){
  const p=api.active(g)
  while(!g.pending&&g.effects.length){
    const q=g.effects.shift(),op=q.op
-   if(immediate(g,p,q,api,(...ops)=>push(g,...ops)))continue
+   if(missingNow(g,p,q,api,(...ops)=>push(g,...ops))||immediate(g,p,q,api,(...ops)=>push(g,...ops)))continue
    if(op in g.supply)api.change(g,op)
    else if(op==='fear')api.fear(g,p)
    else if(op==='resume')g.pending=q.value
@@ -79,7 +82,7 @@ export function runEffects(g,api){
    }else if(op==='draw'&&!p.deck.length||op==='bottom'&&!p.deck.length)api.log(g,'Deck empty')
    else if(op==='refresh'&&!p.assistants.some(a=>a.used))api.log(g,'No exhausted assistant')
    else {
-     const title=q.title||(shopping[op]?'Choose a card':trips[op]?'Dig or discover with a discount':titles[op]||'Choose an assistant effect')
+     const title=q.title||(shopping[op]?'Choose a card':titles[op]||(trips[op]?'Dig or discover with a discount':null)||'Choose an assistant effect')
      g.pending={...q,kind:'effect',title}
    }
  }
@@ -102,7 +105,7 @@ export function cardActions(g,api,add){
  if(main)for(const o of offers(g))if(o.afford){
    add('buy:'+o.id,'Buy '+o.label,()=>{begin(g);acquire(g,o,null,api)},o.id)
  }
- if(g.pending?.kind==='effect'&&['keepOne','putBack','aidPick','aidReturn','netTop'].includes(g.pending.op))return
+ if(g.pending?.kind==='effect'&&['darkPick','keepOne','putBack','aidPick','aidReturn','netTop'].includes(g.pending.op))return
  if(p.role){
    starterActions(g,p,api,add,interrupt,begin)
    eagleActions(g,p,api,add,begin,activate)
@@ -120,17 +123,23 @@ export function cardActions(g,api,add){
    if(!d)continue
    const free=freeItem(d)
    if(!free&&!main||d.type==='artefact'&&!p.tablet&&!p.suitcase?.tablet)continue
-   const use=(effect,pass=false)=>{
+   if(d.effect==='gift'&&(p.hand.length<2||!offers(g,{type:'item'}).length))continue
+   const exile=['exile','freeExile'].includes(d.mode)
+   const use=(effect,pass=false,remove=exile)=>{
      if(!free||pass)begin(g)
      if(d.type==='artefact')payArtefact(g,p,'tablet',1,api)
      api.take(p.hand,c.id)
-     if(d.mode==='exile')g.exile.push(c.id)
+     if(remove)g.exile.push(c.id)
      else p.play.push(c)
      if(pass)g.forcePass=true
      interrupt(g,effect)
    }
-   const label=d.mode==='exile'?'Exile to use ':d.type==='artefact'?(p.suitcase?.tablet?'Pay 1 suitcase tablet · ':'Pay 1 tablet · '):free?'Free · ':'Play '
+   const label=exile?(free?'Free · exile to use ':'Exile to use '):d.type==='artefact'?(p.suitcase?.tablet?'Pay 1 suitcase tablet · ':'Pay 1 tablet · '):free?'Free · ':'Play '
    add('use:'+c.id,label+d.name+(free?' · '+api.describe(d.effect):''),()=>use(d.effect),c.id,free)
+   if(main&&handVariants[c.id]){
+     const [text,effect]=handVariants[c.id]
+     add('variant:'+c.id,'Pay 1 '+(p.suitcase?.tablet?'suitcase ':'')+'tablet and exile '+d.name+' to '+text,()=>use(effect,false,true),c.id)
+   }
    if(main&&['el-artefact-11','el-artefact-12'].includes(c.id)){
      const benefit=c.id==='el-artefact-11'?'jewel':'compass arrowhead'
      add('candle:'+c.id,'Pay 1 '+(p.suitcase?.tablet?'suitcase ':'')+'tablet and exile '+d.name+' for '+api.describe(benefit),()=>{
@@ -183,18 +192,22 @@ function activate(g,api,loc){
  if(loc.camp!==undefined){
    put(g,['coin coin','compass compass','tablet tablet','arrowhead','campTrade'][loc.camp])
  }else{
-   const tile=loc.tile
-   api.log(g,'Activation · '+api.describe(api.sites[tile]))
-   put(g,api.sites[tile].replace('choice','drawPile'))
+   const text=siteText(api.active(g),api.sites[loc.tile])
+   api.log(g,'Activation · '+api.describe(text))
+   put(g,text.replace('choice','drawPile'))
  }
 }
 function discountedTravel(g,api,op,option){
  const [icons,discount]=trips[op]
  for(const t of api.targets({...g,main:false,pending:null})){
    if(t.reason||!['camp','site'].includes(t.type))continue
+   const campOnly=op==='walking'||op==='confused'
+   if(campOnly&&t.type!=='camp')continue
    const offered=new Set()
    for(const cost of discountedRoutes(t.cost,icons,discount)){
-     const reduced={...t,cost}
+     const reduced={...t,cost,...(campOnly?{effect:op}:{})}
+     if(op==='confused')reduced.note='Ignore this camp and activate the bottom level I tile.'
+     if(op==='walking')reduced.note+=' · Then you may activate a neighbouring camp.'
      for(const pay of api.payments(g,reduced)){
        const label=[t.label,api.describe(pay.fixed.join(' ')),pay.ids.length||pay.snack!==undefined?pay.label:''].filter(Boolean).join(' · ')
        if(offered.has(label))continue
@@ -237,7 +250,7 @@ export function effectChoices(g,api,add){
    required=true
  }else if(op==='blindsight'){
    option('Exile instead of the idol effect',()=>{g.pending={kind:'exile',i:q.i,discover:true}},'el-starter-3')
-   option('Use the idol · '+api.idolNames[q.face],()=>api.resolveIdol(g,q.i,q.face),q.face===6?'el-idol-6':'idol'+q.face)
+   option('Use the idol · '+api.idolNames[q.face],()=>api.resolveIdol(g,q.i,q.face),idolArt(q.face))
    required=true
  }else if(op==='snackHike'||op==='snackMap'){
    const hike=op==='snackHike'
@@ -250,8 +263,8 @@ export function effectChoices(g,api,add){
  }else if(op==='copyIdol'){
    g.sites.forEach((s,i)=>{
      if(!s.face)return
-     const n=Number(s.face.at(-1))
-     option('Site '+(i+1)+' · '+api.idolNames[n],()=>more(['coin','compass','tablet','exile','upgrade','refresh','fear arrowhead'][n]),s.face)
+     const n=idolIndex(s.face)
+     option('Site '+(i+1)+' · '+api.idolNames[n],()=>more(idolEffects[n]),s.face)
    })
  }else if(op==='ritual'){
    ritualChoices(g,p,option,more)
@@ -523,6 +536,6 @@ export function effectChoices(g,api,add){
    const gain=double?'coin '+resource:resource
    option('Gain '+api.describe(gain),()=>put(g,gain))
    option('Travel this turn · '+(double?'2 ':'1 ')+icon,()=>p.travelPool.push(...Array(double?2:1).fill(icon)))
- }else required=extraChoice(g,api,{option,cardOption,more,trade})
+ }else required=extraChoice(g,api,{option,cardOption,more,trade,activate})
  if(!required||!index)add('resolve:'+op+':'+index,index?'Skip effect':'Continue · no eligible target',()=>{g.pending=null})
 }

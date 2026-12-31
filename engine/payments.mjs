@@ -14,7 +14,10 @@ const extraGuardians=[
  ['ship arrowhead','discard for 2 tablets'],['car tablet tablet','discard for an arrowhead'],
  ['plane coin compass','boot for 2 planes'],['coin jewel','upgrade'],['compass tablet arrowhead','coin and boot']
 ].map(([cost,boon])=>({cost,boon}))
-export const guardian=id=>id.startsWith('el-')?extraGuardians[Number(id.at(-1))]:guardians[Number(id.slice(8))]
+const missingGuardians=[
+ ['arrowhead arrowhead','draw'],['plane tablet tablet','compass'],['discard compass compass','boot for an arrowhead']
+].map(([cost,boon])=>({cost,boon}))
+export const guardian=id=>id.startsWith('me-')?missingGuardians[Number(id.at(-1))]:id.startsWith('el-')?extraGuardians[Number(id.at(-1))]:guardians[Number(id.slice(8))]
 const itemTravel={
  '0-6':'car','0-8':'ship','0-10':'car','0-11':'car','0-12':'plane plane','0-14':'car','0-15':'car car',
  '0-16':'car','0-17':'ship','0-18':'plane','0-22':'ship','0-23':'ship ship',
@@ -35,7 +38,7 @@ export function describe(text){
  return [...new Set(words)].map(w=>{
    const n=words.filter(x=>x===w).length
    if(n>1)return n+' '+w+(w==='compass'?'es':'s')
-   return ({upgrade:'upgrade a resource',lantern:'activate a camp',net:'optional top placement this round',little:'optional item exile',fear:'Fear',discard:'discard a card',draw:'optional draw'})[w]||w
+   return ({helmet:'ignore site Fear this round',motorcycle:'extra compass at a car site',dinghy:'extra compass at a ship site',exile:'exile a card',upgrade:'upgrade a resource',lantern:'activate a camp',net:'optional top placement this round',little:'optional item exile',fear:'Fear',discard:'discard a card',draw:'optional draw'})[w]||w
  }).join(' + ')
 }
 // Enumerate distinct payments. Spare icons expire on passing or ending the turn.

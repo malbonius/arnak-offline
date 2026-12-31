@@ -26,14 +26,17 @@ export function offers(g,{type,discount=0,peek=false,gain=false}={}){
  const p=g.players[g.active]
  // The notebook reward performs Buy an Artefact with payment waived.
  if(p.archive&&type!=='item')row.push(...p.archive)
+ const fromExile=p.spectacles&&type!=='item'?g.exile.filter(id=>catalogue[id]?.type==='artefact'):[]
+ row.push(...fromExile)
  const top=peek?(type==='item'?g.items:g.artefacts)[0]:null
  if(top)row.push(top)
  return row.map(id=>{
    const d=catalogue[id],cost=gain?0:Math.max(0,d.cost-discount)
    const packed=d.type==='artefact'?p.suitcase?.compass||0:0
    const archive=!!p.archive?.includes(id)
-   return {id,cost,archive,top:id===top,afford:p[d.currency]+packed>=cost,
-     label:(archive?'Archive · ':id===top?'Deck · ':'')+d.name+' · '+price(d,cost)+
+   const exiled=fromExile.includes(id)
+   return {id,cost,archive,exiled,top:id===top,afford:p[d.currency]+packed>=cost,
+     label:(exiled?'Exile · ':archive?'Archive · ':id===top?'Deck · ':'')+d.name+' · '+price(d,cost)+
        (packed&&cost?' · '+Math.min(packed,cost)+' from suitcase':'')}
  })
 }
@@ -50,7 +53,8 @@ export function acquire(g,offer,destination,api){
  const {id,cost,top}=offer,d=catalogue[id],p=api.active(g)
  if(d.type==='artefact')payArtefact(g,p,'compass',cost,api)
  else api.change(g,d.currency,-cost)
- if(offer.archive){
+ if(offer.exiled)g.exile.splice(g.exile.indexOf(id),1)
+ else if(offer.archive){
    p.archive.splice(p.archive.indexOf(id),1)
    if(!p.archive.length&&!p.refilled){
      p.refilled=true

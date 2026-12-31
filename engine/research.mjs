@@ -110,6 +110,12 @@ export function researchChoices(g,op,api,option,enqueue){
          if(k==='idol'){p.idols--;p.sacrificed=(p.sacrificed||0)+1}
          else api.change(g,k,-1)
        }
+       // Reserve the tokens already on this piece. A later placement waits for its next move.
+       const marker=r.token==='glass'?'glassJewels':'bookTablets'
+       if(p[marker]){
+         enqueue({op:'collectMarker',key:r.token==='glass'?'jewel':'tablet',amount:p[marker]})
+         delete p[marker]
+       }
        if(r.stack){
          g.temple[r.col].count--
          p.templeTiles.push(r.points)
@@ -144,6 +150,9 @@ export function researchChoices(g,op,api,option,enqueue){
  }
 }
 export function assistantPower(id,gold){
+ if(id.startsWith('me-'))return [
+   ['upgradeShip','compass ship'],['tabletCar','compass car'],['exile','draw'],['compass','coin restoreBoon']
+ ][Number(id.at(-1))][Number(gold)]
  if(id.startsWith('el-'))return [
    ['scholar','tablet upgrade'],['trek','fear jewel'],['compass','arrowhead'],['coin boot','coin coin coin']
  ][Number(id.at(-1))][Number(gold)]
@@ -159,6 +168,8 @@ export function assistantPower(id,gold){
 export function assistantText(id,gold){
  const power=assistantPower(id,gold)
  return ({
+   upgradeShip:'Upgrade a resource or travel by ship',tabletCar:'1 tablet or 1 car',
+   'compass ship':'1 compass and 1 ship','compass car':'1 compass and 1 car','coin restoreBoon':'1 coin and refresh a guardian boon',
    scholar:'Pay 1 boot for a coin and a tablet',trek:'1 coin or 2 boots','fear jewel':'1 Fear and 1 jewel',
    'coin boot':'1 coin and 1 boot','tablet upgrade':'1 tablet and upgrade a resource',
    coinTrade:'Pay 1 coin for an arrowhead',coinChoice:'Pay 1 coin for an arrowhead or jewel',
