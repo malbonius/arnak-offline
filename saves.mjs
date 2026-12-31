@@ -1,3 +1,4 @@
+import {arrivalsFor} from './engine/research.mjs'
 import {bookLimit,tokenRow,trackFor} from './engine/temples.mjs'
 import {slotValues} from './engine/paths.mjs'
 import {capacity,leaderCards,delivery} from './engine/leaders.mjs'
@@ -17,7 +18,7 @@ const bonus=x=>typeof x==='string'&&/^bonus[0-5]$/.test(x)
 const resource=['coin','compass','jewel','tablet','arrowhead']
 function pending(q,n){
  check(['effect','keep','returnFear','draw','choice','exile','upgrade','idolRefresh','discard'].includes(q.kind))
- if(q.kind==='returnFear')check(list(q.needs,n)&&q.needs.every(x=>int(x,3)))
+ if(q.kind==='returnFear')check(list(q.needs,n)&&q.needs.every(x=>int(x,5)))
  else if(q.kind==='effect'){
    check(typeof q.op==='string'&&typeof q.title==='string')
    if(['aidPick','aidReturn'].includes(q.op))check(list(q.drawn)&&q.drawn.length>0&&q.drawn.length<=4)
@@ -46,9 +47,31 @@ export function validate({n,s,i,order,view,game:g}){
  if(g.done)check(g.round===5&&!g.pending&&g.passed.length===n)
  else if(['keep','returnFear'].includes(g.pending?.kind))check(g.passed.length===n)
  else check(!g.passed.includes(g.active))
- if(g.pending?.kind==='returnFear')check(g.pending.needs.every((v,i)=>v<=capacity(base.players[i])))
+ if(g.pending?.kind==='returnFear')check(g.pending.needs.every((v,i)=>v<=capacity(base.players[i])+(g.lizard?.guardian?Number(g.players[i].glass===4)+Number(g.players[i].book===4):0)))
  check(list(g.sites,12)&&list(g.camps,5)&&list(g.siteDecks,2)&&list(g.guardians))
  const locations=[...g.sites,...g.camps],workers=[]
+ const removed=[],expectedFaces=base.sites.map(s=>s.face)
+ if(base.lizard){
+   const l=g.lizard
+   check(l&&list(l.eruptions)&&l.eruptions.length<=n&&list(l.spares,4-l.eruptions.length))
+   check(l.spares.every((id,i)=>id===base.lizard.spares[i+l.eruptions.length]))
+   check(l.revealed===g.players.some(p=>p.glass>=4))
+   if(l.guardian!==null){
+     check(l.guardian===base.lizard.guardian&&g.players.every(p=>p.glass<=4))
+   }else check(l.revealed&&g.players.some(p=>p.won.some(w=>w.id===base.lizard.guardian)))
+   locations.push(l)
+   for(const [i,t] of l.eruptions.entries()){
+     check(int(t.i,7)&&typeof t.tile==='string'&&(t.guardian===null||typeof t.guardian==='string'))
+     expectedFaces[t.i]=base.lizard.spares[i]
+     removed.push(t.tile)
+     locations.push(t)
+   }
+   for(const q of g.effects)if(q.op==='eruption'){
+     check(int(q.i,7)&&q.tile&&q.tile===g.sites[q.i].tile&&g.sites[q.i].worker===null&&l.spares.length)
+   }
+   const scores=g.players.filter(p=>p.glass===8).map(p=>p.templeScore)
+   check(sameBag(scores,arrivalsFor(g).slice(0,scores.length)))
+ }else check(g.lizard===undefined)
  let idols=0
  for(const c of g.camps){
    check(list(c.workers,2)&&typeof c.name==='string'&&typeof c.blocked==='boolean')
@@ -57,7 +80,7 @@ export function validate({n,s,i,order,view,game:g}){
  }
  for(const [j,t] of g.sites.entries()){
    check(t.level===base.sites[j].level&&list(t.hidden,t.face?t.level-1:0))
-   check(t.face===null||t.face===base.sites[j].face)
+   check(t.face===null||t.face===expectedFaces[j])
    if(t.face){
      check(sameBag(t.hidden,base.sites[j].hidden))
      idols+=t.level
@@ -65,10 +88,15 @@ export function validate({n,s,i,order,view,game:g}){
    workers.push(t.worker)
  }
  check(workers.every(w=>w===null||int(w,n-1)))
- g.siteDecks.forEach((deck,k)=>check(list(deck)&&sameBag([...deck,...g.sites.filter(t=>t.level===k+1&&t.tile).map(t=>t.tile)],base.siteDecks[k])))
+ g.siteDecks.forEach((deck,k)=>check(list(deck)&&sameBag([...deck,...(k===0?removed:[]),...g.sites.filter(t=>t.level===k+1&&t.tile).map(t=>t.tile)],base.siteDecks[k])))
  check(list(g.assistants,3)&&g.assistants.every(a=>list(a))&&list(g.rescue))
  check(list(g.research,base.research.length)&&g.research.every(x=>x===null||bonus(x.face)))
  check(list(g.templeBonuses)&&g.templeBonuses.every(bonus))
+ if(base.lizard){
+   check(!g.rescue.length&&g.research.every((x,i)=>!x||x.face===base.research[i]?.face))
+   const remaining=base.templeBonuses.slice()
+   for(const id of g.templeBonuses){check(remaining.includes(id));remaining.splice(remaining.indexOf(id),1)}
+ }
  check(g.monkeyArtefact===base.monkeyArtefact)
  if(base.monkeyArtefact){
    check(g.rescue.length===0&&g.monkeyBonuses&&Object.keys(g.monkeyBonuses).length===2)
@@ -95,7 +123,7 @@ export function validate({n,s,i,order,view,game:g}){
    if(['scoutOffer','scoutPick','blindsight'].includes(q.op)){
      const site=g.sites[q.i]
      check(site&&site.worker===g.active&&!site.tile&&!site.face)
-     if(q.op==='blindsight')check(q.face===Number(base.sites[q.i].face.at(-1)))
+     if(q.op==='blindsight')check(q.face===Number(expectedFaces[q.i].at(-1)))
      else check(current.scouting&&g.siteDecks[site.level-1].length>=2)
    }
    if(q.op==='archiveSwap'||q.op==='rowSwap')check(current.role==='Professor'&&(q.op==='archiveSwap'||current.archive.includes(q.id)))
@@ -106,14 +134,17 @@ export function validate({n,s,i,order,view,game:g}){
  for(const [seat,p] of g.players.entries()){
    if(p.name!==undefined)check(typeof p.name==='string'&&p.name.length<=24&&!/[\u0000-\u001f]/.test(p.name))
    check(p.seat===seat+1&&p.colour===order[seat]&&p.board===g.board)
-   check(resource.every(k=>int(p[k]))&&int(p.fearTiles)&&int(p.idols,16)&&int(p.sacrificed??0,16))
+   check(resource.every(k=>int(p[k]))&&int(p.fearTiles)&&int(p.idols,base.lizard?20:16)&&int(p.sacrificed??0,base.lizard?20:16))
    check(p.track===base.players[seat].track&&int(p.glass,8)&&int(p.book,bookLimit(p)))
    if(base.monkeyArtefact)for(const token of ['glass','book']){
      const row=tokenRow(p,token),col=p[token+'Col']
      if(row===4)check(col===(token==='glass'?0:p.book-3))
      else if(row)check(int(col,row===3?0:trackFor(g).bridges[row-1].length-1))
    }
-   if(p.glass===8)check([23,21,20,19].includes(p.templeScore))
+   if(base.lizard)for(const token of ['glass','book']){
+     if(p[token])check(int(p[token+'Col'],trackFor(g).bridges[p[token]-1].length-1))
+   }
+   if(p.glass===8)check(arrivalsFor(g).includes(p.templeScore))
    check(list(p.slots)&&p.slots.length<=slotValues(p).length&&list(p.won)&&list(p.assistants)&&list(p.templeTiles)&&list(p.travelPool))
    check((p.role??null)===g.options.leaders[seat])
    check(int(p.archaeologists,capacity(p))&&p.archaeologists+workers.filter(w=>w===seat).length+Number(!!p.specialist)===capacity(p))
@@ -128,7 +159,7 @@ export function validate({n,s,i,order,view,game:g}){
        else{
          check(/^site:([0-9]|1[01])$/.test(x))
          const site=g.sites[x.slice(5)]
-         check(site.tile&&site.worker!==seat)
+         check((site.tile||g.lizard?.eruptions.some(e=>e.i===Number(x.slice(5))))&&site.worker!==seat)
        }
      }
      check(p.scouting===undefined||p.scouting===true&&seat===g.active)
@@ -161,9 +192,9 @@ export function validate({n,s,i,order,view,game:g}){
    tiles.push(...p.templeTiles)
    for(const zone of [p.hand,p.deck,p.play]){check(list(zone));owned.push(...zone)}
  }
- check(idols===16&&sameBag(tiles,g.temple.flatMap(t=>Array(n-t.count).fill(t.points))))
+ check(idols===16+removed.length&&sameBag(tiles,g.temple.flatMap(t=>Array(n-t.count).fill(t.points))))
  check(sameBag([...g.assistants.flat(),...g.rescue,...g.players.flatMap(p=>p.assistants.map(a=>a.id))],[...base.assistants.flat(),...base.rescue]))
- check(sameBag([...g.guardians,...locations.map(l=>l.guardian).filter(Boolean),...g.players.flatMap(p=>p.won.map(w=>w.id))],base.guardians))
+ check(sameBag([...g.guardians,...locations.map(l=>l.guardian).filter(Boolean),...g.players.flatMap(p=>p.won.map(w=>w.id))],[...base.guardians,...(base.lizard?[base.lizard.guardian]:[])]))
  check(list(g.market,6)&&list(g.exile)&&list(g.items)&&list(g.artefacts))
  check(g.items.every(id=>catalogue[id]?.type==='item')&&g.artefacts.every(id=>catalogue[id]?.type==='artefact'))
  check(g.market.every((id,j)=>id===null||catalogue[id]?.type===(j<g.staff?'artefact':'item')))

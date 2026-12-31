@@ -113,7 +113,15 @@ Use the island for travel and the overlay for research and assistant setup. Rows
 
 On the supplied Monkey board the two notebook spaces beside the artefact score 2 and 4 points. Both correspond to glass row 4, including for Hand Lens. The notebook then scores 7, 9 and 16. The row 5 icon matches the level I symbol on page 24. The left bridge into row 6 requires discarding a card and paying a jewel.
 
-### Research track checks and 1.7.0 plans
+### 1.7.0 · Lizard Temple delivered
+
+Pages 18 and 20–21 and the supplied Lizard board determine the setup, costs and rewards. The supply starts with three stacks of five assistants, 19 guardians and four spare idols. The twentieth guardian starts face down on row 4. The temple guardian can be overcome by ordinary payment or eligible effects but cannot be moved.
+
+The shared bonuses on rows 5 and 7 each start with one tile per expedition. Row 7 grants the two Fear immediately. The notebook eruption on row 6 resolves the site before removing the tile and guardian. Each eruption consumes one spare idol. Save checks track the exact removed components and validate the replacement idol against the original shuffle.
+
+Two provisional interpretations remain for review. Bow and Arrows counts the temple guardian only once defeated, because the rule for treating research tokens as archaeologists specifically covers overcoming a guardian. The Explorer’s spent snack continues to block that location for the Explorer alone until round end, even when the site erupts.
+
+### Research track checks
 
 Both overlays use the existing visual travel picker for travel costs. Two rows below the temple a player may buy a 2-point tile instead of advancing. One row below, 2- and 6-point tiles are available. Reserve the 11-point tile for the temple row. Check affordability and keep each purchase separate from movement. See pages 18–21.
 

@@ -55,3 +55,23 @@ export const monkeyAreas=[
  [[183,575,302,101],[451,575,173,101]],
  [[278,429,394,93]]
 ].map(row=>row.map(([x,y,w,h])=>[...monkeyPoint([x,y]),w*235/660,h*679/1879]))
+
+// Lizard and Monkey use the same size overlay. The guardian has its own hit area.
+export const lizardGuard=monkeyPoint([370,1172])
+export const lizardIdols=monkeyPoint([508,746])
+export const lizardBonuses=[
+ [107,1598],[460,1598],[107,1435],null,[460,1435],[118,1117],
+ [113,909],[230,909],[346,909],[463,909],
+ [101,583],[208,583],[374,583],[481,583]
+].map(p=>p&&monkeyPoint(p))
+export const lizardAreas=[
+ [],
+ [[101,1767,154,118],[285,1767,156,118],[467,1767,152,118]],
+ [[144,1596,242,110],[419,1596,230,110]],
+ [[103,1435,155,105],[288,1435,154,105],[463,1435,147,105]],
+ [[286,1175,498,285]],
+ [[284,914,490,132]],
+ [[167,746,271,101],[420,746,116,101]],
+ [[289,584,491,119]],
+ [[281,424,398,90]]
+].map(row=>row.map(([x,y,w,h])=>[...monkeyPoint([x,y]),w*235/660,h*679/1879]))

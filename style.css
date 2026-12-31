@@ -593,3 +593,6 @@ dialog input,dialog select{font-family:Arial,sans-serif}
 @media(min-width:760px){
   main.handOnly .hand.sixCards{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
+/* Keep board targets in view when the browser scrolls them into focus. */
+html{scroll-padding-top:62px}
+@media(max-width:700px) and (min-height:521px){html{scroll-padding-top:90px}}

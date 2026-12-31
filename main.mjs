@@ -8,14 +8,15 @@ import {showResults,headline} from './results.mjs'
 import {finalResults} from './engine/scoring.mjs'
 import {allCards as catalogue,price} from './engine/catalogue.mjs'
 import {openStore,readSave,exportSave} from './saves.mjs'
-import {assistantText,researchRoutes,researchPoints,arrivals,rewardName,spaceInfo,stackInfo} from './engine/research.mjs'
+import {assistantText,researchRoutes,researchPoints,arrivalsFor,rewardName,spaceInfo,stackInfo} from './engine/research.mjs'
 import {start,active,guardianReturns,artId,cardName,travel,guardian,actions,step,targets,target,payments,describe,roman} from './engine/field.mjs'
 import {colours,idolNames,bonusNames,playerLabel} from './engine/setup.mjs'
 import {sets} from './art-index.mjs'
 import {initArt,art} from './artwork.mjs'
-import {views,regions,market,sites,camps,temple,research,resources,researchAreas,footprints,snakeAreas,snakeBonuses,monkeyAreas,monkeyTiles,monkeyFeet,monkeySecrets} from './layout.mjs'
+import {views,regions,market,sites,camps,temple,research,resources,researchAreas,footprints,snakeAreas,snakeBonuses,monkeyAreas,monkeyTiles,monkeyFeet,monkeySecrets,lizardAreas,lizardGuard,lizardIdols,lizardBonuses} from './layout.mjs'
 const islandName=g=>g.board==='snake'?'Snake island':'Bird island'
-const templeName=g=>trackFor(g).name+(g.monkeyArtefact?' · '+islandName(g):'')
+const overlayArt=g=>g.options.track!==g.board?'el-'+g.options.track:null
+const templeName=g=>trackFor(g).name+(overlayArt(g)?' · '+islandName(g):'')
 const $=s=>document.querySelector(s)
 const key=location.pathname.replace(/index\.html$/,'')+'arnak-opening'
 const hues={Blue:'#599cde',Green:'#7aba79',Yellow:'#efd05b',Red:'#e46f65'}
@@ -261,9 +262,9 @@ function render(replace=false){
   const snake=game.board==='snake',name=trackFor(game).name
   document.title='Arnak Offline · '+name
   $('h1').textContent=name
-  const incomplete=game.monkeyArtefact&&!art['el-monkey']||game.players.some(p=>p.role&&(!art['el-board-'+p.role.toLowerCase()]||!art[roleArt(p)]||
+  const incomplete=overlayArt(game)&&!art[overlayArt(game)]||game.players.some(p=>p.role&&(!art['el-board-'+p.role.toLowerCase()]||!art[roleArt(p)]||
     !art['el-day-'+p.colour]||!art['el-night-'+p.colour]||p.role==='Falconer'&&!art['el-eagle']||p.suitcase&&!art['el-suitcase']||p.snacks&&snacks.some(i=>!art[snackArt(i)])||Object.keys(leaderCards).some(id=>leaderCards[id].role===p.role&&!art[id])))||game.options.pool==='el'&&missingCommon()||game.options.staff==='red'&&!art['el-staff']
-  $('#modules').textContent=(game.monkeyArtefact?islandName(game)+' · ':'')+poolName(game)+' · '+staffName(game)+' · Five rounds'
+  $('#modules').textContent=(overlayArt(game)?islandName(game)+' · ':'')+poolName(game)+' · '+staffName(game)+' · Five rounds'
   $('#banner').hidden=!!(art.board&&(!snake||art.snake)&&!incomplete)
   $('#missingArt').textContent=!art.board?'Choose the base artwork pack to see the board and cards.':incomplete?'Add the missing Expedition Leaders artwork. You can play using the lists.':'Add the Snake Temple board from Artwork. List controls are available now.'
   $('#active').textContent='Round '+roman[game.round]+' · '+(game.done?'Finished':game.pending?.kind==='returnFear'?'Returns':playerLabel(active(game)))
@@ -454,7 +455,7 @@ function renderSurface(){
     return
   }
   surface.hidden=false
-  if(['Board','Research'].includes(view)&&game.monkeyArtefact&&!art['el-monkey']||view==='Market'||!art.board||game.options.pool==='el'&&missingCommon()||(view!=='Supply'&&game.board==='snake'&&!art.snake)){listing(view,surface);return}
+  if(['Board','Research'].includes(view)&&overlayArt(game)&&!art[overlayArt(game)]||view==='Market'||!art.board||game.options.pool==='el'&&missingCommon()||(view!=='Supply'&&game.board==='snake'&&!art.snake)){listing(view,surface);return}
   const [left,top,w,h]=regions[view]
   const scene=make('div','scene')
   scene.style.aspectRatio=w+'/'+h
@@ -464,8 +465,8 @@ function renderSurface(){
   base.className='base'
   Object.assign(base.style,{position:'absolute',width:(view==='Supply'?660:700)*100/w+'%',left:-100*left/w+'%',top:-100*top/h+'%'})
   scene.append(base)
-  if(game.monkeyArtefact&&['Board','Research'].includes(view)){
-    const overlay=img('el-monkey','Monkey Temple research track')
+  if(overlayArt(game)&&['Board','Research'].includes(view)){
+    const overlay=img(overlayArt(game),trackFor(game).name+' research track')
     overlay.className='base overlay'
     const [x,y,a,b]=regions.Research
     Object.assign(overlay.style,{position:'absolute',pointerEvents:'none',left:(x-left)*100/w+'%',top:(y-top)*100/h+'%',width:a*100/w+'%',height:b*100/h+'%'})
@@ -623,12 +624,16 @@ function listing(view,surface){
   }
   if(view==='Board'||view==='Island'){
     title('Island')
-    for(const t of targets(game))if(!t.slot&&t.type!=='guard')pad.append(button(t.label+' · '+t.note,()=>locationMenu(t.type,t.i),'place'))
+    for(const t of targets(game))if(!t.slot&&!['guard','templeGuard'].includes(t.type))pad.append(button(t.label+' · '+t.note,()=>locationMenu(t.type,t.i),'place'))
   }
   if(view==='Board'||view==='Research'){
     title(trackFor(game).name+' · Research')
     if(game.rescue.length)pad.append(button('Rescue stack · '+game.rescue.length+' left · '+assistantText(game.rescue[0],false),rescueTop,'wide'))
     pad.append(button('View routes',()=>researchMenu(),'gold wide'))
+    if(game.lizard){
+      pad.append(button('Temple guardian · '+(!game.lizard.guardian?'Overcome':game.lizard.revealed?'Revealed':'Face down'),()=>researchMenu(spaceInfo(game,4,0)),'wide'))
+      line('Spare idols · '+game.lizard.spares.length)
+    }
     if(game.monkeyArtefact){
       pad.append(button('Temple artefact · '+catalogue[game.monkeyArtefact].name,()=>researchMenu(spaceInfo(game,4,0)),'wide'))
       for(const row of [3,5])line('Row '+row+' · '+game.monkeyBonuses[row].length+' face-down bonuses')
@@ -689,15 +694,16 @@ $('#poolChoice').onchange=()=>{
   boardInfo();moduleInfo();orderFields()
 }
 $('#trackChoice').onchange=()=>{
-  if($('#trackChoice').value==='monkey'&&$('#poolChoice').value==='base')$('#poolChoice').value='el'
+  if($('#trackChoice').value!=='printed'&&$('#poolChoice').value==='base')$('#poolChoice').value='el'
   boardInfo();moduleInfo();orderFields()
 }
 $('#staffChoice').onchange=moduleInfo
 let draft=[],draftNames=[]
 function boardInfo(){
   const snake=$('#boardChoice').value==='snake'
-  if($('#trackChoice').value==='monkey'){
-    $('#boardInfo').textContent='Monkey Temple replaces the printed research track. '+(snake?'Keep Snake travel costs. No rescue stack.':'Snake is recommended for its varied travel costs.')+(!art['el-monkey']?' Add the Expedition Leaders pack for the board image.':'')
+  const track=$('#trackChoice').value
+  if(track!=='printed'){
+    $('#boardInfo').textContent=(track==='lizard'?'Lizard Temple · A guardian blocks row 4. ':'Monkey Temple · The glass and notebook take separate paths. ')+(snake?'Keep Snake travel costs. No rescue stack.':'Snake is recommended for its varied travel costs.')+(!art['el-'+track]?' Add the Expedition Leaders pack for the board image.':'')
     return
   }
   $('#boardInfo').textContent=snake?'Mixed travel costs, an assistant rescue and shared research bonuses.'+(!art.snake?' Load the reverse board from Artwork or use the lists.':''):'The original research track. Recommended for your first game.'
@@ -731,7 +737,7 @@ $('#new').onclick=()=>{
   $('#poolChoice').value=game.options.leaders[0]?'leaders':game.options.pool
   $('#staffChoice').value=game.options.staff
   moduleInfo()
-  $('#trackChoice').value=game.monkeyArtefact?'monkey':'printed'
+  $('#trackChoice').value=overlayArt(game)?game.options.track:'printed'
   $('#boardChoice').value=game.board
   boardInfo()
   $('#count').value=state.n
@@ -745,7 +751,7 @@ $('#options').onsubmit=e=>{
   e.preventDefault()
   const n=+$('#count').value,s=+$('#seed').value,order=draft.slice(0,n)
   const config=playingLeaders()?{pool:'el',leaders:roster.slice(0,n)}:{pool:$('#poolChoice').value}
-  if($('#trackChoice').value==='monkey')config.track='monkey'
+  if($('#trackChoice').value!=='printed')config.track=$('#trackChoice').value
   game=start(n,s,order,$('#boardChoice').value,{...config,staff:$('#staffChoice').value})
   game.players.forEach((p,i)=>{
     const name=draftNames[i]?.trim().replace(/\s+/g,' ')
@@ -838,6 +844,7 @@ function atSpace(r,s){
   return r.col===s.col&&r.row===s.row
 }
 function locationName(r){
+  if(game.lizard&&r.row===4)return 'Row 4 · Temple guardian'
   if(game.monkeyArtefact&&r.row===3)return 'Row 3 · Shared landing'
   if(game.monkeyArtefact&&r.row===4)return !r.col?'Row 4 · Temple artefact':'Row 4'+(r.col===1?'a':'b')+' · Notebook'
   return r.stack?r.points+' VP · Stack '+(r.col+1):r.row===8?'Lost Temple':'Row '+r.row+' · Space '+(r.col+1)
@@ -853,8 +860,8 @@ function rescueTop(){
   }
 }
 function researchBoard(piece){
-  const snake=game.options.track==='snake',monkey=!!game.monkeyArtefact
-  const areasByRow=monkey?monkeyAreas:snake?snakeAreas:researchAreas,positions=snake?snakeBonuses:research
+  const snake=game.options.track==='snake',monkey=!!game.monkeyArtefact,lizard=game.lizard
+  const areasByRow=lizard?lizardAreas:monkey?monkeyAreas:snake?snakeAreas:researchAreas,positions=lizard?lizardBonuses:snake?snakeBonuses:research
   const routes=previewRoutes()
   function target(b,s){
     const options=routes.filter(r=>atSpace(r,s))
@@ -869,10 +876,10 @@ function researchBoard(piece){
   }
   for(const [col,t] of game.temple.entries()){
     const s=stackInfo(game,col),label=locationName(s)+' · '+t.count+' left'
-    target(piece(t.count?templeArt(s):'',label,...(monkey?monkeyTiles:temple)[col],56,'',String(t.count),27),s)
+    target(piece(t.count?templeArt(s):'',label,...(monkey||lizard?monkeyTiles:temple)[col],56,'',String(t.count),27),s)
   }
   const left=game.templeBonuses.length
-  const stack=piece(left&&art.researchBack?'researchBack':'','Lost Temple bonuses',...(monkey?monkeySecrets[8]:[672,458]),34,
+  const stack=piece(left&&art.researchBack?'researchBack':'','Lost Temple bonuses',...(monkey||lizard?monkeySecrets[8]:[672,458]),34,
     left?left+' face-down '+(left===1?'tile':'tiles')+' remaining. Reach the Lost Temple to choose one.':'No bonus tiles remaining.',String(left),34)
   stack.classList.add('bonusStack')
   if(left&&game.pending?.op==='templeBonus')stack.onclick=()=>menu()
@@ -885,7 +892,7 @@ function researchBoard(piece){
       decoration(b)
     }
     if(s.face)decoration(piece(s.face,'',...positions[s.index],34))
-    const rescue=snake&&row===4,shared=snake&&row===7
+    const rescue=snake&&row===4,shared=trackFor(game).shared?.includes(row)
     if(shared)for(const i of s.choices)decoration(piece(game.research[i].face,'',...positions[i],33))
     const occupants=[]
     for(const p of game.players)for(const token of ['glass','book']){
@@ -895,7 +902,9 @@ function researchBoard(piece){
     const size=Math.min(18,(w-4)/Math.min(4,occupants.length))
     occupants.forEach(({p,token},i)=>{
       const across=Math.min(4,occupants.length-4*Math.floor(i/4))
-      const [mx,my]=row===8?(monkey?monkeyFeet:footprints)[arrivals.indexOf(p.templeScore)]:
+      const [mx,my]=row===8?(monkey||lizard?monkeyFeet:footprints)[arrivalsFor(game).indexOf(p.templeScore)]:
+        lizard&&row===4?[x-59+(i%3)*15,y+11+Math.floor(i/3)*14]:
+        lizard&&shared?[x+(i%4-(across-1)/2)*17,y+(i<4?-6:7)]:
         s.secret?[x+(i%2?40:-40),y+((i>>1)-1.5)*10]:
         s.glass==='fixedArtefact'?[x+(i-(across-1)/2)*size,y+29]:
         rescue||shared?[x+(i%2?34:-34),y+((i>>1)-1.5)*10]:
@@ -903,7 +912,8 @@ function researchBoard(piece){
       decoration(piece(token+p.colour,'',mx,my,row===8?20:rescue||shared||s.secret?12:size))
     })
     const label=locationName(s)+(s.face?' · '+rewardName(s.bonus):'')
-    const area=piece('',label,x,y,w,'','',h)
+    const gate=lizard?.guardian&&row===4
+    const area=piece('',label,gate?x-54:x,y,gate?65:w,'','',h)
     if(occupants.some(o=>o.p===active(game)))area.classList.add('currentRow')
     target(area,s)
     if(s.secret&&game.pending?.op==='monkeyBonus'&&game.pending.stack===row)area.onclick=()=>menu()
@@ -911,7 +921,17 @@ function researchBoard(piece){
       const b=piece(game.rescue[0],'Rescue stack · '+game.rescue.length+' left',x,y,44,'',game.rescue.length)
       b.onclick=rescueTop
     }
-    if(shared&&game.pending?.op==='tales'){
+    if(lizard&&row===4&&lizard.guardian){
+      const id=lizard.revealed?lizard.guardian:'guardianBack'
+      const b=piece(id,lizard.revealed?'Temple guardian · revealed':'Temple guardian · face down',...lizardGuard,98)
+      b.onclick=()=>researchMenu(s)
+      if(lizard.revealed&&payments(game,templeTarget()).length)b.classList.add('readyRoute')
+    }
+    if(lizard&&row===6&&col===1&&lizard.spares.length){
+      piece('idolTokenBack','Spare idols · '+lizard.spares.length,...lizardIdols,24,
+        'After an eruption the top idol replaces the destroyed site.',lizard.spares.length)
+    }
+    if(shared&&game.pending?.op==='tales'&&game.pending.indices.includes(s.choices[0])){
       const opts=actions(game).filter(a=>a.id.startsWith('resolve:tales:'))
       s.choices.forEach((i,j)=>{
         const b=piece(game.research[i].face,opts[j].label,...positions[i],33)
@@ -931,10 +951,31 @@ function resourceList(keys){
     return n+' '+k+(n===1?'':k==='compass'?'es':'s')
   }).join(' + ')
 }
+function templeTarget(){return target(game,'templeGuard',4)}
+function guardianPanel(){
+  const {guardian:id,revealed}=game.lizard
+  if(!id){box.append(make('p','flag','Guardian defeated. Both paths are open.'));return}
+  if(!revealed){
+    box.append(make('p','flag','The first glass here reveals the guardian. It blocks both tokens from advancing beyond row 4.'))
+    return
+  }
+  const t=templeTarget(),p=active(game)
+  const risk=Number(p.glass===4)+Number(p.book===4)
+  box.append(make('p','flag','You cannot advance beyond row 4. '+(risk?p.mask?'War Mask protects you this round.':'You face '+risk+' Fear at round end if the guardian remains.':'Each token left here costs 1 Fear at round end.')))
+  if(art[id])showPiece(id,t.label)
+  box.append(make('p','sub',t.note+' · Cost · '+describe(t.cost)))
+  if(!t.reason)box.append(button('Overcome the guardian',()=>locationMenu('templeGuard',4),'gold wide'))
+  if(game.pending)for(const a of actions(game))if(!a.free&&a.image===id)option(a)
+}
 function researchMenu(spot){
   const p=active(game),routes=previewRoutes().filter(r=>!spot||atSpace(r,spot))
-  const status='Glass '+p.glass+' · Notebook '+bookPosition(p)+' · '+researchPoints(p)+' research VP'+(game.options.track==='snake'?' · Unslotted idols '+p.idols:'')
+  const status='Glass '+p.glass+' · Notebook '+bookPosition(p)+' · '+researchPoints(p)+' research VP'+(game.options.track==='snake'||game.lizard?' · Unslotted idols '+p.idols:'')
   panel(spot?locationName(spot):'Research',status)
+  if(game.lizard&&(spot?.row===4||game.lizard.guardian&&game.lizard.revealed&&(!spot||spot.row>4)))guardianPanel()
+  if(game.lizard&&spot?.row===6){
+    if(spot.col===0)box.append(make('p','flag','Pay an unslotted idol. Remove it from the game.'))
+    box.append(make('p','sub','Spare idols · '+game.lizard.spares.length))
+  }
   if(spot){
     if(spot.stack){
       showPiece(templeArt(spot),spot.points+' VP')
@@ -977,7 +1018,7 @@ function researchMenu(spot){
   }
   if(!routes.length){
     const why=game.done?'Game complete.':game.pending?'Resolve the pending choice first.':game.main?'Main action already used.':
-      spot?.stack?(spot.count?game.monkeyArtefact?'Your glass needs to reach row '+(spot.points===2?6:spot.points===6?7:8)+' for this tile.':'Reach the Lost Temple with your glass first.':'This stack is empty.'):
+      spot?.stack?(spot.count?overlayArt(game)?'Your glass needs to reach row '+(spot.points===2?6:spot.points===6?7:8)+' for this tile.':'Reach the Lost Temple with your glass first.':'This stack is empty.'):
       spot?'No open path here from your current positions.':'No research moves available.'
     box.append(make('p','sub',why))
   }
@@ -1135,10 +1176,15 @@ function menu(mode){
     panel(q.title||choiceTitle[q.kind],q.kind==='keep'?'Discard individual cards, then keep the rest. You will draw back up to five.':'Finish this choice before continuing. You can reopen it with Resolve.')
     if(['journal','blade','idolResearch'].includes(q.op))box.append(button('View research routes',()=>researchMenu(),'wide'))
     if(q.op==='rescue')box.append(make('p','flag','Choose one silver assistant. It arrives exhausted. The remaining stack keeps its order.'))
+    if(q.op==='volcano'){
+      const eligible=game.sites.some(s=>s.level===1&&s.tile&&s.worker===null)
+      box.append(make('p','flag',eligible?'Resolve the site first. Then remove it and any guardian and reveal a replacement idol. Spare idols · '+game.lizard.spares.length:'No unoccupied level I site. Keep the spare idols.'))
+    }
+    if(q.op==='templeBuy')box.append(make('p','flag','The 2-compass discount is included.'))
     if(q.op==='monkeyBonus')box.append(make('p','flag','Row '+q.stack+' · Choose one. The others stay face down.'))
     if(q.op==='rotate')box.append(make('p','flag','The assistant goes to the bottom of its stack if used.'))
     if(q.op==='train'&&p.assistants.length===2)box.append(make('p','flag','Both spaces are full. Upgrade a silver assistant if available.'))
-    if(q.op==='tales')box.append(make('p','flag','Take one bonus. You can resolve it before or after the row reward.'))
+    if(q.op==='tales')box.append(make('p','flag',q.row?'Take one bonus. You can resolve it before or after the row reward.':'You gained 2 Fear. Choose one bonus.'))
     if(q.op==='templeBonus')box.append(make('p','flag','Lost Temple · '+p.templeScore+' VP. Take one bonus and return the rest.'))
     if(q.op==='aidPick'||q.op==='aidReturn')box.append(make('p','flag','Free actions resume after you finish. The last card placed on top will be drawn first.'))
     if(q.op==='lens'&&p.glass<2)box.append(make('p','flag','Your magnifying glass needs to reach row 2 for the first benefit.'))
@@ -1216,7 +1262,7 @@ function menu(mode){
   }
   const all=targets(game)
   for(const [type,heading] of [['guard','Overcome a guardian'],['camp','Dig at camp'],['site','Island sites']]){
-    const group=all.filter(t=>t.type===type&&(type!=='camp'||!t.slot)||type==='guard'&&t.type==='campGuard')
+    const group=all.filter(t=>t.type===type&&(type!=='camp'||!t.slot)||type==='guard'&&['campGuard','templeGuard'].includes(t.type))
     if(!group.length)continue
     const section=make('div','destinations')
     let count=0
@@ -1451,11 +1497,12 @@ function tripDestinations(choices){
 }
 function locationMenu(type,i){
   const camp=type==='camp'||type==='campGuard',s=game.sites[i],again=()=>locationMenu(type,i)
-  if(!camp&&!s.face&&!s.tile)return menu()
-  const list=camp?[target(game,'camp',i),target(game,'camp',i,1)]:[target(game,'site',i)]
+  const temple=type==='templeGuard'
+  if(!camp&&!temple&&!s.face&&!s.tile)return menu()
+  const list=temple?[templeTarget()]:camp?[target(game,'camp',i),target(game,'camp',i,1)]:[target(game,'site',i)]
   if(camp&&game.camps[i].guardian)list.unshift(target(game,'campGuard',i))
-  if(!camp&&s.guardian)list.unshift(target(game,'guard',i))
-  panel(camp?game.camps[i].name:'Island site '+(i+1),camp?'Choose an open worker space.':'Choose a payment to review it before committing.')
+  if(!camp&&!temple&&s.guardian)list.unshift(target(game,'guard',i))
+  panel(temple?'Temple guardian':camp?game.camps[i].name:'Island site '+(i+1),camp?'Choose an open worker space.':'Choose a payment to review it before committing.')
   for(const t of list){
     box.append(make('h3','',t.label))
     if(t.image)showPiece(t.image,t.note)
