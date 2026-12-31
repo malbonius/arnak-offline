@@ -1,11 +1,42 @@
 import {bookLimit} from '../engine/temples.mjs'
 import {income} from '../engine/leaders.mjs'
-import {validate} from '../saves.mjs'
+import {colours} from '../engine/setup.mjs'
+import {validate,exportSave,readSave} from '../saves.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {start,step,actions,targets,payments} from '../engine/field.mjs'
 import {finalResults} from '../engine/scoring.mjs'
-import {researchPoints} from '../engine/research.mjs'
+// Independent score values read from the four boards, in movement order.
+const printed={
+ bird:[[0,1,2,4,6,9,12,16],[0,0,1,2,4,6,8,12]],
+ snake:[[0,1,2,3,4,5,10,15],[0,0,3,4,5,8,12,15]],
+ monkey:[[0,1,3,4,5,8,9,15],[0,0,0,1,2,4,7,9,16]],
+ lizard:[[0,1,2,3,4,8,12,20],[0,0,1,3,3,7,10,13]]
+}
+const restored=new Set()
+function orderAfter(g,command,h){
+ const n=g.players.length
+ assert.equal(h.first,(h.round-1)%n)
+ if(h.round!==g.round){
+   assert.equal(h.round,g.round+1)
+   assert.equal(h.active,h.first)
+   assert.deepEqual(h.passed,[])
+ }else if(!h.done&&!['keep','returnFear'].includes(h.pending?.kind)){
+   let expected=g.active
+   if(command==='pass'||command==='end'){
+     do{expected=(expected+1)%n}while(h.passed.includes(expected))
+   }
+   assert.equal(h.active,expected)
+ }
+}
+function checkRankings(rows){
+ const best=Math.max(...rows.map(s=>s.total))
+ const top=rows.filter(s=>s.total===best)
+ const arrival=Math.max(...top.map(s=>s.arrival))
+ const metric=s=>arrival?s.arrival:s.points.glass+s.points.book
+ const tie=Math.max(...top.map(metric))
+ return top.filter(s=>metric(s)===tie).map(s=>s.seat).sort()
+}
 import {allCards as catalogue} from '../engine/catalogue.mjs'
 function verify(g){
  validate({n:g.players.length,s:g.seed,i:g.active,order:g.players.map(p=>p.colour),view:"Board",game:g})
@@ -38,18 +69,33 @@ function orders(n,available=roster){
  return n?available.flatMap(r=>orders(n-1,available.filter(x=>x!==r)).map(rest=>[r,...rest])):[[]]
 }
 for(const [pool,staff,seeds,roles,track] of [['base','standard',12],['base','red',2],['el','standard',5],['el','red',5],['el','standard',null,true],['el','red',null,true],...['monkey','lizard'].flatMap(track=>['red','standard'].flatMap(staff=>[false,true].map(roles=>['el',staff,3,roles,track])))])
-for(const board of ['bird','snake'])for(const n of [2,3,4])test((track||'Printed')+' · '+(roles?'Leaders · ':'')+pool+' · '+staff+' · '+board+' · Market and field actions over five rounds · '+n+' players',()=>{
+for(const board of ['bird','snake'])for(const n of [2,3,4])test((track||'Printed')+' · '+(roles?'Leaders · ':'')+pool+' · '+staff+' · '+board+' · Market and field actions over five rounds · '+n+' players',async()=>{
  // Every ordered pair plus every 3- and 4-leader group, rotating first seat.
  const selections=orders(n).filter(row=>n===2||row.every(r=>roster.indexOf(r)<4)||row.every((r,i)=>!i||roster.indexOf(row[i-1])<roster.indexOf(r)))
  if(n>2)selections.forEach((row,i)=>{
    const shift=row.every(r=>roster.indexOf(r)<4)?0:(i+Number(board==='snake')+2*Number(staff==='red'))%n
    row.push(...row.splice(0,shift))
  })
- for(let seed=0;seed<(seeds??selections.length);seed++){
+ // On each overlay cover every ordered pair on each island and staff.
+ // Spread all larger groups across the four combinations, retaining the original seeds.
+ const variant=Number(board==='snake')+2*Number(staff==='red')
+ const extra=roles&&track&&n>2?orders(n).filter(row=>row.every((r,i)=>!i||roster.indexOf(row[i-1])<roster.indexOf(r))).filter((_,i)=>i%4===variant):[]
+ const count=roles&&track&&n===2?30:(seeds??selections.length)+extra.length
+ for(let seed=0;seed<count;seed++){
    const options={pool,staff}
    if(track)options.track=track
-   if(roles)options.leaders=track?Array.from({length:n},(_,i)=>roster[(seed*2+i)%6]):selections[seed]
-   let x=seed+1234,g=start(n,seed,undefined,board,options)
+   if(roles){
+     if(!track||n===2)options.leaders=selections[seed]
+     else if(seed<3)options.leaders=Array.from({length:n},(_,i)=>roster[(seed*2+i)%6])
+     else {
+       const team=extra[seed-3],rotate=(variant+seed)%n
+       options.leaders=team.slice(rotate).concat(team.slice(0,rotate))
+     }
+   }
+   const order=Array.from({length:n},(_,i)=>colours[(i+seed+variant)%4])
+   let x=seed+1234,g=start(n,seed,order,board,options)
+   assert.equal(g.active,0)
+   assert.deepEqual(g.players.map(p=>p.colour),order)
    const next=()=>((x=Math.imul(x,1664525)+1013904223>>>0)/4294967296)
    const pick=list=>list[Math.floor(next()*list.length)]
    for(let i=0;i<200*n&&!g.done;i++){
@@ -71,13 +117,27 @@ for(const board of ['bird','snake'])for(const n of [2,3,4])test((track||'Printed
        }else if(free.length)command=pick(free).id
        else command='pass'
      }
+     const before=g
      g=step(g,command)
+     orderAfter(before,command,g)
+     if(g.pending){
+       const key=g.options.track+'/'+(g.pending.op||g.pending.kind)
+       if(!restored.has(key)){
+         const record={n,s:seed,order,i:g.active,view:'Research',game:g}
+         const reloaded=await readSave(new Blob([await exportSave(record)]))
+         assert.deepEqual(reloaded.game,JSON.parse(JSON.stringify(g)))
+         assert.deepEqual(actions(reloaded.game),actions(g))
+         g=reloaded.game
+         restored.add(key)
+       }
+     }
      verify(g)
    }
    assert.equal(g.done,true)
    const result=finalResults(g)
    assert.deepEqual(result,finalResults(JSON.parse(JSON.stringify(g))))
    assert.equal(result.ranked.length,n)
+   assert.deepEqual(result.winners.map(s=>s.seat).sort(),checkRankings(result.ranked))
    assert.ok(result.winners.length>0)
    assert.equal(g.round,5)
    assert.equal(g.staff,5)
@@ -90,7 +150,11 @@ for(const board of ['bird','snake'])for(const n of [2,3,4])test((track||'Printed
      const idols=p.idols+p.slots.filter(Boolean).length
      const values=p.role==='Mystic'?[1,2,2,3,4]:[1,2,3,4]
      const unspent=values.reduce((sum,v,i)=>sum+(p.slots[i]?0:v),0)
-     const expected=researchPoints(p)+3*idols+unspent+5*p.won.length+cardScore-2*p.fearTiles
+     const [glass,book]=printed[g.options.track]
+     assert.equal(s.points.glass,p.templeScore||glass[p.glass])
+     assert.equal(s.points.book,book[p.book])
+     const tiles=p.templeTiles.reduce((a,b)=>a+b,0)
+     const expected=(p.templeScore||glass[p.glass])+book[p.book]+tiles+3*idols+unspent+5*p.won.length+cardScore-2*p.fearTiles
      assert.equal(s.total,expected)
      assert.ok(s.total<=result.winners[0].total)
    }

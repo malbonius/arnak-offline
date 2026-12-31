@@ -102,19 +102,30 @@ test('Market audit in sheet order covers prices, points, printed travel, names a
    assert.equal(freeItem(d),type==='item'&&[8,11,12,15].includes(i))
  }
 })
-for(const board of ['bird','snake'])test(board+' · Buy and play all 31 expansion market faces with saves at each choice',()=>{
+async function restoreSequence(g){
+ for(let i=0;g.pending&&i<32;i++){
+   const file=await exportSave(position(g))
+   const restored=(await readSave(new Blob([file]))).game
+   assert.deepEqual(restored,JSON.parse(JSON.stringify(g)))
+   assert.deepEqual(actions(restored),actions(g))
+   g=step(restored,decisions(restored)[0].id)
+ }
+ assert.equal(g.pending,null)
+ validate(position(g))
+}
+for(const board of ['bird','snake'])test(board+' · Buy and play all 31 expansion market faces with saves at each choice',async()=>{
  for(const d of Object.values(allCards).filter(x=>x.id.startsWith('el-'))){
    const g=rich(board)
    row(g,d.id)
    const bought=step(g,'buy:'+d.id)
    assert.equal(active(bought)[d.currency],12-d.cost)
    assert.equal(active(bought).tablet,12)
-   resolve(bought)
+   await restoreSequence(bought)
    active(g).deck.push(...active(g).hand.splice(0,3))
    const played=play(g,d.id)
    assert.equal(played.main,!freeItem(d))
    if(d.type==='artefact')assert.equal(active(played).tablet,d.id==='el-artefact-6'?13:11,d.name)
-   resolve(played)
+   await restoreSequence(played)
  }
 })
 test('First Aid Kit locks free actions, restores a four-card inspection and allows two exiles',async()=>{

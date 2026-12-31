@@ -173,3 +173,32 @@ test('Seat names survive backup, log entries and scoring without changing owners
    assert.throws(()=>validate(p))
  }
 })
+
+test('Browsing elsewhere is harmless, while a move protects both local copies',async()=>{
+ const db=memory(),open=()=>openStore(key,()=>db)
+ open().commit(position())
+ const left=open(),right=open()
+ const a=left.position,b=right.position
+ a.i=0
+ a.view='Board'
+ assert.equal(left.commit(a),'')
+ assert.equal(right.changed(),false)
+ b.game=step(b.game,'pass')
+ assert.equal(right.commit(b),'')
+ assert.equal(left.changed(),true)
+ assert.match(left.commit(a),/Another window/)
+ assert.match(left.commit(a,true),/Another window/)
+ assert.deepEqual((await roundTrip(a)).game,a.game)
+ assert.deepEqual(open().position.game,b.game)
+ assert.equal(db.getItem(slot),db.getItem(mirror))
+})
+test('Deleting, damaging or changing the save format still blocks a stale write',()=>{
+ for(const bad of [null,'{',JSON.stringify({format:'other',schema:1,position:position()})]){
+   const db=memory(),store=openStore(key,()=>db)
+   store.commit(position())
+   db.setItem(slot,bad)
+   assert.ok(store.changed())
+   assert.ok(store.commit(position('bird'),true))
+   assert.equal(db.getItem(slot),bad)
+ }
+})
