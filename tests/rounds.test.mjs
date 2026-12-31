@@ -22,14 +22,16 @@ function verify(g){
  assert.equal(g.sites.reduce((n,s)=>n+(s.face?s.level:0),0)+g.players.reduce((n,p)=>n+p.idols+p.slots.filter(Boolean).length+(p.sacrificed||0),0),16)
  assert.equal(g.players.flatMap(p=>p.templeTiles).length+g.temple.reduce((n,t)=>n+t.count,0),6*g.players.length)
  for(const [i,p] of g.players.entries()){
-   assert.equal(p.archaeologists+g.camps.flatMap(c=>c.workers).filter(w=>w===i).length+g.sites.filter(t=>t.worker===i).length,2)
+   assert.equal(p.archaeologists+Number(!!p.specialist)+g.camps.flatMap(c=>c.workers).filter(w=>w===i).length+g.sites.filter(t=>t.worker===i).length,p.role==='Captain'?3:2)
    assert.ok(['coin','compass','jewel','tablet','arrowhead'].every(k=>p[k]>=0))
  }
 }
-for(const [pool,staff,seeds] of [['base','standard',12],['base','red',2],['el','standard',5],['el','red',5]])
-for(const board of ['bird','snake'])for(const n of [2,3,4])test(pool+' · '+staff+' · '+board+' · Market and field actions over five rounds · '+n+' players',()=>{
+for(const [pool,staff,seeds,roles] of [['base','standard',12],['base','red',2],['el','standard',5],['el','red',5],['el','standard',10,true],['el','red',10,true]])
+for(const board of ['bird','snake'])for(const n of (roles?[2]:[2,3,4]))test((roles?'Leaders · ':'')+pool+' · '+staff+' · '+board+' · Market and field actions over five rounds · '+n+' players',()=>{
  for(let seed=0;seed<seeds;seed++){
-   let x=seed+1234,g=start(n,seed,undefined,board,{pool,staff})
+   const options={pool,staff}
+   if(roles)options.leaders=seed%2?['Captain','Falconer']:['Falconer','Captain']
+   let x=seed+1234,g=start(n,seed,undefined,board,options)
    const next=()=>((x=Math.imul(x,1664525)+1013904223>>>0)/4294967296)
    const pick=list=>list[Math.floor(next()*list.length)]
    for(let i=0;i<400&&!g.done;i++){
@@ -61,12 +63,12 @@ for(const board of ['bird','snake'])for(const n of [2,3,4])test(pool+' · '+staf
    assert.ok(result.winners.length>0)
    assert.equal(g.round,5)
    assert.equal(g.staff,5)
-   assert.ok(g.players.every(p=>p.archaeologists===2))
+   assert.ok(g.players.every(p=>p.archaeologists===(p.role==='Captain'?3:2)))
    assert.deepEqual(actions(g),[])
    for(const s of result.ranked){
      const p=g.players[s.seat-1]
      const held=[...p.hand,...p.play,...p.deck]
-     const cardScore=held.reduce((sum,c)=>sum+(c.type==='fear'?-1:catalogue[c.id]?.points||0),0)
+     const cardScore=held.reduce((sum,c)=>sum+(c.id==='el-starter-10'?-2:c.type==='fear'?-1:catalogue[c.id]?.points||0),0)
      const idols=p.idols+p.slots.filter(Boolean).length
      const unspent=10-p.slots.reduce((sum,x,i)=>sum+(x?i+1:0),0)
      const expected=researchPoints(p)+3*idols+unspent+5*p.won.length+cardScore-2*p.fearTiles
