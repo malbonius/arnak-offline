@@ -2,6 +2,7 @@ import {tracks} from './temples.mjs'
 import {initialise,income} from './leaders.mjs'
 import {deal} from './deal.mjs'
 import {standardOptions,validOptions} from './game-options.mjs'
+import {allCards} from './catalogue.mjs'
 import {cards} from './cards.mjs'
 
 export const colours=['Blue','Red','Green','Yellow']
@@ -36,7 +37,8 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   const options={...standardOptions(board,n),...config}
   if(!validOptions(options,board,n))throw RangeError('Invalid game settings')
   const el=options.pool==='el'
-  if(!Object.hasOwn(tracks,board))throw RangeError('Invalid temple')
+  const monkey=options.track==='monkey'
+  if(!['bird','snake'].includes(board))throw RangeError('Invalid temple')
   const players=deal(n,seed,options.leaders)
   if(order.length!==n||new Set(order).size!==n||order.some(c=>!colours.includes(c)))throw RangeError('Invalid colours')
   const supply={coin:27,compass:27,tablet:16,arrowhead:12,jewel:9}
@@ -45,6 +47,7 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
     supply.coin-=coin
     supply.compass-=compass
     Object.assign(p,{board,colour:order[i],coin,compass,archaeologists:2,glass:0,book:0})
+    if(monkey)p.track=options.track
     if(options.leaders[i])initialise(p,options.leaders[i])
     // Income is already on the round track, outside the common supply.
     for(let r=2;r<=5;r++){
@@ -56,25 +59,33 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   const extra=(n,key)=>el?range(n).map(i=>'el-'+key+i):[]
   const stack=(n,key,id,added)=>mix([...range(n).map(i=>key+i),...extra(added,key==='guardian'?'guardian-':key)],id)
   const items=mix([...Object.keys(cards.item),...extra(18,'item-')],10)
-  const artefacts=mix([...Object.keys(cards.artefact).filter(id=>!el||id!=='artefact-1-4'),...extra(13,'artefact-')],11)
+  let artefacts=mix([...Object.keys(cards.artefact).filter(id=>!el||id!=='artefact-1-4'),...extra(13,'artefact-')],11)
+  const overlay={}
+  if(monkey){
+    const fixed=artefacts.findIndex(id=>allCards[id].cost===3)
+    if(fixed<0)throw Error('Missing three-compass artefact')
+    overlay.monkeyArtefact=artefacts.splice(fixed,1)[0]
+    artefacts=mix(artefacts,19)
+  }
   const market=[...artefacts.splice(0,1),...items.splice(0,5)]
   const professor=players.find(p=>p.suitcase)
   if(professor)professor.archive=artefacts.splice(0,3)
   const assistants=mix([...range(12).slice(el?1:0).map(i=>'assistant'+i),...extra(4,'assistant')],12)
-  const rescue=board==='snake'?assistants.splice(0,n):[]
-  const perStack=(board==='snake'?3:4)+Number(el)
+  const rescue=options.track==='snake'?assistants.splice(0,n):[]
+  const perStack=(options.track==='snake'?3:4)+Number(el)
   const blocked=mix(range(5),13).slice(0,[5,3,0][n-2])
   const idols=mix([...bag(counts.idols,6,16,'idol'),...(el?['el-idol-2','el-idol-3','el-idol-6','el-idol-6']:[])],14)
   const bonuses=mix(bag(counts.bonuses,6,18,'bonus'),15)
   const templeBonuses=bonuses.splice(0,n)
+  if(monkey)overlay.monkeyBonuses={3:bonuses.splice(0,n),5:bonuses.splice(0,n)}
   return {
-    version:1,options,board,rescue,seed,players,round:1,active:0,supply,
+    ...overlay,version:1,options,board,rescue,seed,players,round:1,active:0,supply,
     market,staff:1,items,artefacts,fear:19-2*n,
     assistants:[assistants.splice(0,perStack),assistants.splice(0,perStack),assistants],
     camps:campNames.map((name,i)=>({name,blocked:blocked.includes(i)})),
     sites:range(12).map(i=>({level:i<8?1:2,face:idols.shift(),hidden:i<8?[]:[idols.shift()]})),
     siteDecks:[stack(10,'site1-',16,5),stack(6,'site2-',17,3)],guardians:stack(15,'guardian',18,5),
     temple:[11,6,6,2,2,2].map(points=>({points,count:n})),templeBonuses,
-    research:tracks[board].bonuses.flat().map(min=>n>=min?{face:bonuses.shift()}:null)
+    research:tracks[options.track].bonuses.flat().map(min=>n>=min?{face:bonuses.shift()}:null)
   }
 }

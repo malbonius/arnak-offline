@@ -17,6 +17,8 @@ const shopping={
 const titles={...extraTitles,
  ritual:'Choose a ritual',scoutPick:'Scouting · choose a site',snackHike:'Hike · choose a snack',
  snackMap:'Cartography · choose a snack',copyIdol:'Activate a face-up idol',trackPick:'Tracking · put the other guardian at the bottom',
+ monkeyBonus:'Choose one research bonus',fixedArtefact:'Use the temple artefact?',rotate:'Use a silver assistant from the supply',
+ train:'Recruit or upgrade an assistant',refreshPair:'Refresh two different assistants',
  first:'Use the new artefact?',draw:'Draw a card',bottom:'Draw from the bottom',exile:'Exile a card',upgrade:'Upgrade a resource',
  staff:'Relocate to camp or level I',sandals:'Relocate to camp',return:'Return an archaeologist',crown:'Move a guardian',
  starSecond:'Activate a different camp',stars:'Activate two different camps',tent:'Activate an occupied site',dog:'Choose an empty camp',
@@ -92,8 +94,8 @@ export function interrupt(g,effect){
 }
 export function cardActions(g,api,add){
  const p=api.active(g),main=!g.main&&!g.pending
- if(main)researchChoices(g,'standard',api,(label,run,id)=>{
-   add(id,label,()=>{begin(g);run()})
+ if(main)researchChoices(g,'standard',api,(label,run,id,image,trip)=>{
+   add(id,label,()=>{begin(g);run()},null,false,false,trip)
  },(...ops)=>push(g,...ops))
  if(main)for(const o of offers(g))if(o.afford){
    add('buy:'+o.id,'Buy '+o.label,()=>{begin(g);acquire(g,o,null,api)},o.id)
@@ -203,6 +205,10 @@ export function effectChoices(g,api,add){
  const more=(...ops)=>push(g,...ops)
  const option=(label,fn,image,goldFace=false,trip)=>add('resolve:'+op+':'+index++,label,()=>{
    g.pending=null
+   if(q.rotate){
+     const stack=g.assistants.find(s=>s[0]===q.rotate)
+     if(stack)stack.push(stack.shift())
+   }
    fn()
  },image,false,goldFace,trip)
  const spend=(key,amount=1)=>api.change(g,key,-amount)
@@ -265,7 +271,7 @@ export function effectChoices(g,api,add){
    required=op==='freeArtefact'
  }
  else if(trips[op])discountedTravel(g,api,op,option)
- else if(op==='first'){
+ else if(op==='first'||op==='fixedArtefact'){
    option('Use '+catalogue[q.id].name+' · no tablet',()=>put(g,catalogue[q.id].effect),q.id)
  }else if(op==='draw'||op==='bottom'){
    if(p.deck.length)option(op==='bottom'?'Draw bottom card':'Draw top card',()=>p.hand.push(op==='bottom'?p.deck.pop():p.deck.shift()))
@@ -410,6 +416,16 @@ export function effectChoices(g,api,add){
      p.assistants.push({id,gold:false,used:true})
    },id))
    required=true
+ }else if(op==='monkeyBonus'){
+   const stack=g.monkeyBonuses[q.stack]
+   stack.forEach((face,i)=>{
+     const bonus=bonusEffect(face)
+     option('Take · '+rewardName(bonus),()=>{
+       stack.splice(i,1)
+       more({op:'order',row:q.row,bonus,image:face})
+     },face)
+   })
+   required=true
  }else if(op==='tales'){
    for(const i of q.indices){
      const face=g.research[i]?.face
@@ -431,11 +447,25 @@ export function effectChoices(g,api,add){
      option('Take · '+rewardName(effect),()=>{g.templeBonuses.splice(i,1);more(effect)},face)
    })
    required=true
- }else if(['recruit','horn','wine','coconut'].includes(op)){
+ }else if(op==='refreshPair'){
+   for(const a of p.assistants)if(a.used&&a.id!==q.previous)option('Refresh · '+assistantText(a.id,a.gold),()=>{
+     a.used=false
+     if(!q.previous&&p.assistants.length>1)more({op,previous:a.id,title:'Refresh a different assistant'})
+   },a.id,a.gold)
+ }else if(['recruit','train','rotate','horn','wine','coconut'].includes(op)){
    for(const stack of g.assistants){
      const id=stack[0]
      if(!id)continue
-     if(op==='recruit')option('Recruit · '+assistantText(id,false)+' · Gold · '+assistantText(id,true),()=>p.assistants.push({id:stack.shift(),gold:false,used:false}),id)
+     if(op==='rotate'){
+       const power=assistantPower(id,false)
+       // For optional costs rotate only when the player actually uses the effect.
+       if(power.includes(' ')||power in g.supply)option('Use · '+assistantText(id,false),()=>{
+         stack.push(stack.shift())
+         put(g,power)
+       },id)
+       else option('Use · '+assistantText(id,false),()=>more({op:power,rotate:id}),id)
+     }else if(op==='train'&&p.assistants.length>=2)continue
+     else if(op==='recruit'||op==='train')option('Recruit · '+assistantText(id,false)+' · Gold · '+assistantText(id,true),()=>p.assistants.push({id:stack.shift(),gold:false,used:false}),id)
      else if(op==='horn'){
        for(const a of p.assistants)option('Replace '+assistantText(a.id,a.gold)+' with '+assistantText(id,a.gold),()=>{
          stack[0]=a.id;a.id=id;a.used=false
@@ -445,7 +475,11 @@ export function effectChoices(g,api,add){
        option('Copy · '+assistantText(id,op==='wine'),()=>put(g,power),id,op==='wine')
      }
    }
-   required=op==='recruit'
+   if(op==='train')for(const a of p.assistants)if(!a.gold)option('Upgrade to gold · '+assistantText(a.id,true)+(a.used?' · Refresh':''),()=>{
+     a.gold=true
+     a.used=false
+   },a.id,true)
+   required=op==='recruit'||op==='train'
  }else if(['promote','refresh'].includes(op)){
    for(const a of p.assistants)if(op==='promote'?!a.gold:a.used)option(op==='promote'?'Upgrade to gold · '+assistantText(a.id,true)+(a.used?' · Refresh':''):'Refresh · '+assistantText(a.id,a.gold),()=>{
      if(op==='promote')a.gold=true
@@ -471,5 +505,5 @@ export function effectChoices(g,api,add){
    option('Gain '+api.describe(gain),()=>put(g,gain))
    option('Travel this turn · '+(double?'2 ':'1 ')+icon,()=>p.travelPool.push(...Array(double?2:1).fill(icon)))
  }else required=extraChoice(g,api,{option,cardOption,more,trade})
- if(!required||!index)option(index?'Skip effect':'Continue · no eligible target',()=>{})
+ if(!required||!index)add('resolve:'+op+':'+index,index?'Skip effect':'Continue · no eligible target',()=>{g.pending=null})
 }

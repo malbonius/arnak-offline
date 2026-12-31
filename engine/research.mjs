@@ -1,4 +1,5 @@
-import {trackFor} from './temples.mjs'
+import {payments} from './payments.mjs'
+import {trackFor,bookLimit} from './temples.mjs'
 const bonus=['exile','compass','draw','upgrade','coin','tablet']
 function discounted(cost,op){
  const remove=op==='blade'?['arrowhead','tablet tablet']:op==='idolResearch'?['jewel']:['']
@@ -20,6 +21,9 @@ export function researchBreakdown(p){
 }
 export const researchPoints=p=>Object.values(researchBreakdown(p)).reduce((a,b)=>a+b,0)
 export const rewardName=op=>({
+ rotate:'Use a silver supply assistant, then move it to the bottom',train:'Recruit or upgrade an assistant',
+ fixedArtefact:'Use the temple artefact for free',binoculars:'Activate a discovered level I site',
+ refreshPair:'Refresh two different assistants','coin coin coin':'3 coins',
  rescue:'Rescue an exhausted silver assistant',fear:'Take 1 Fear',refresh:'Refresh an assistant',jewel:'1 jewel','coin coin':'2 coins',
  coin:'1 coin',compass:'1 compass',tablet:'1 tablet','compass compass compass':'3 compasses',
  draw:'Draw a card',exile:'Exile a card',upgrade:'Upgrade a resource',recruit:'Recruit a silver assistant',
@@ -29,6 +33,15 @@ export const rewardName=op=>({
 export const bonusEffect=face=>bonus[Number(face.slice(-1))]
 export function spaceInfo(g,row,col){
  const {rows,bridges,scores,indices}=trackFor(g)
+ if(g.options?.track==='monkey'){
+   const bookStep=row+(row>4||row===4&&col===2?1:0)
+   const glass=row!==4||col===0,book=row<8&&(row!==4||col!==0)
+   const secret=g.monkeyBonuses[row]?.length
+   return {row,col,choices:[],secret,cost:bridges[row-1][col],
+     glass:glass?rows.glass[row-1]:null,book:book?rows.book[bookStep-1]:null,
+     glassVP:!glass?null:row===8?arrivals[g.players.filter(x=>x.templeScore).length]:scores.glass[row],
+     bookVP:book?scores.book[bookStep]:null}
+ }
  const shared=g.board==='snake'&&row===7
  const pool=indices[row-1].filter(i=>g.research[i])
  const index=indices[row-1][col]
@@ -40,24 +53,40 @@ export function spaceInfo(g,row,col){
 export function stackInfo(g,col){
  return {col,stack:true,cost:trackFor(g).stacks[col],...g.temple[col]}
 }
-// Include unaffordable routes for previews. Only the engine can authorise payment.
+// One preview per bridge and discount. Expand only legal payments into commands.
 export function researchRoutes(g,op='standard'){
  const p=g.players[g.active],routes=[]
  const {bridges,stacks,links}=trackFor(g)
+ const monkey=p.track==='monkey'
+ function offer(info,token,level,cost,bridge){
+   const base='research:'+(info.stack?'temple':token+':'+info.row)+':'+info.col
+   const id=bridge===undefined?base:base+':bridge'+bridge
+   for(const due of discounted(cost,op)){
+     if(op==='journal'&&routes.some(r=>r.token===token&&r.row===info.row&&r.col===info.col))continue
+     const missing=due.filter((key,i)=>due.slice(0,i).filter(k=>k===key).length>=p[key==='idol'?'idols':key])
+     const icon=due.find(k=>['car','ship','plane','discard'].includes(k))
+     const fares=icon?payments(g,{type:'research',cost:due.join(' ')}):null
+     if(icon&&!fares.length&&(!missing.length||!payments(g,{type:'research',cost:icon}).length))missing.push(icon)
+     routes.push({...info,token,level,cost,due,missing,id,fares})
+   }
+ }
  for(const token of ['glass','book']){
-   if(token==='book'?(p.book>=p.glass||p.book>=7):op==='journal')continue
-   const level=p[token],column=p[token+'Col']||0
-   const destinations=level===8?stacks:bridges[level]
-   destinations.forEach((cost,col)=>{
-     if(links[level+1]&&!links[level+1][column].includes(col))return
-     const info=level===8?stackInfo(g,col):spaceInfo(g,level+1,col)
-     if(info.stack&&!info.count)return
-     for(const due of discounted(cost,op)){
-       const missing=due.filter((key,i)=>due.slice(0,i).filter(k=>k===key).length>=p[key==='idol'?'idols':key])
-       const id='research:'+(info.stack?'temple':token+':'+info.row)+':'+col
-       routes.push({...info,token,due,missing,id})
-     }
+   if(token==='book'?p.book>=bookLimit(p):op==='journal')continue
+   const level=p[token]+1,column=p[token+'Col']||0
+   const row=level-Number(monkey&&token==='book'&&level>=5)
+   if(row<=8)bridges[row-1].forEach((cost,i)=>{
+     if(links[row]&&!links[row][column].includes(i))return
+     if(monkey&&row===4&&i!==(token==='glass'?0:level-3))return
+     const shared=monkey&&row===3
+     offer(spaceInfo(g,row,shared?0:i),token,level,cost,shared?i:undefined)
    })
+   if(token==='glass'&&(p.glass===8||monkey&&p.glass>=6)){
+     const max=p.glass===8?11:p.glass===7?6:2
+     stacks.forEach((cost,col)=>{
+       const info=stackInfo(g,col)
+       if(info.count&&info.points<=max)offer(info,token,level,cost)
+     })
+   }
  }
  return routes
 }
@@ -67,31 +96,38 @@ export function researchChoices(g,op,api,option,enqueue){
    if(r.missing.length)continue
    const target=r.stack?r.points+' points · stack '+(r.col+1):(r.token==='glass'?'Glass':'Notebook')+' · row '+r.row+' · space '+(r.col+1)
    const payment=r.due.length?api.describe(r.due.join(' ')):'free'
-   const rewards=r.stack?'':' → '+rewardName(r[r.token])+(r.bonus?' + '+rewardName(r.bonus):r.choices.length?' + choose a bonus':'')
-   option(target+' · '+payment+rewards,()=>{
-     for(const k of r.due){
-       if(k==='idol'){p.idols--;p.sacrificed=(p.sacrificed||0)+1}
-       else api.change(g,k,-1)
-     }
-     if(r.stack){
-       g.temple[r.col].count--
-       p.templeTiles.push(r.points)
-       return
-     }
-     p[r.token]=r.row
-     p[r.token+'Col']=r.col
-     if(r.row===8){
-       p.templeScore=r.glassVP
-       api.log(g,'Discovered the Lost Temple · '+p.templeScore+' points')
-     }
-     const effect=r[r.token]
-     if(r.choices.length)enqueue({op:'tales',row:effect,indices:r.choices})
-     else if(!r.face)enqueue(effect)
-     else{
-       g.research[r.index]=null
-       enqueue({op:'order',row:effect,bonus:r.bonus,image:r.face})
-     }
-   },op==='standard'?r.id:r.face)
+   const rewards=r.stack?'':' → '+rewardName(r[r.token])+(r.bonus?' + '+rewardName(r.bonus):r.choices.length||r.secret?' + choose a bonus':'')
+   for(const [j,pay] of (r.fares||[null]).entries()){
+     const trip=pay?{target:{type:'research',i:r.id,slot:r.due.join('-'),label:target,note:rewards,cost:r.due.join(' ')},pay}:null
+     const id=pay?r.id+':pay'+j:r.id
+     option(target+' · '+payment+(pay?' · '+pay.label:'')+rewards,()=>{
+       if(pay)api.pay(g,pay)
+       else for(const k of r.due){
+         if(k==='idol'){p.idols--;p.sacrificed=(p.sacrificed||0)+1}
+         else api.change(g,k,-1)
+       }
+       if(r.stack){
+         g.temple[r.col].count--
+         p.templeTiles.push(r.points)
+         return
+       }
+       p[r.token]=r.level
+       p[r.token+'Col']=r.col
+       if(r.row===8){
+         p.templeScore=r.glassVP
+         api.log(g,'Discovered the Lost Temple · '+p.templeScore+' points')
+       }
+       const effect=r[r.token]
+       if(r.secret)enqueue({op:'monkeyBonus',stack:r.row,row:effect})
+       else if(effect==='fixedArtefact')enqueue({op:effect,id:g.monkeyArtefact})
+       else if(r.choices.length)enqueue({op:'tales',row:effect,indices:r.choices})
+       else if(!r.face)enqueue(effect)
+       else{
+         g.research[r.index]=null
+         enqueue({op:'order',row:effect,bonus:r.bonus,image:r.face})
+       }
+     },op==='standard'?id:r.face,false,trip)
+   }
  }
 }
 export function assistantPower(id,gold){

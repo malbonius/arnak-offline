@@ -2,6 +2,26 @@
 // Links list the destination columns for each source column one row below.
 // No entry means all columns are connected.
 export const tracks={
+ monkey:{
+   name:'Monkey Temple',
+   // Row 3 has two bridges to one space. Row 4 has two notebook steps.
+   bridges:[
+     ['compass tablet tablet','jewel','compass arrowhead'],
+     ['coin jewel','compass tablet arrowhead','tablet jewel'],
+     ['car arrowhead','ship tablet tablet'],
+     ['tablet tablet arrowhead','jewel','tablet arrowhead'],
+     ['coin tablet jewel'],['discard jewel','compass tablet arrowhead'],
+     ['plane arrowhead arrowhead','plane tablet jewel'],['coin coin tablet jewel']
+   ],
+   links:{2:[[0],[0,1],[1,2]],3:[[0],[0,1],[1]],7:[[0],[0,1]]},
+   bonuses:Array.from({length:8},()=>[]),
+   rows:{
+     glass:['coin','rotate','compass','fixedArtefact','compass','train','compass','templeBonus'],
+     book:['recruit','train','coin coin coin','train','compass','binoculars','refreshPair','draw']
+   },
+   scores:{glass:[0,1,3,4,5,8,9,15],book:[0,0,0,1,2,4,7,9,16]},
+   costs:['coin tablet tablet','jewel','coin arrowhead']
+ },
  bird:{
    name:'Bird Temple',
    bridges:[
@@ -43,4 +63,7 @@ for(const t of Object.values(tracks)){
  let next=0
  t.indices=t.bonuses.map(row=>row.map(()=>next++))
 }
-export const trackFor=x=>tracks[x.board??'bird']
+export const trackFor=x=>tracks[x.options?.track??x.track??x.board??'bird']
+export const bookLimit=p=>p.track==='monkey'&&p.glass>=4?Math.min(8,p.glass+1):Math.min(7,p.glass)
+export const tokenRow=(p,token)=>p[token]-Number(p.track==='monkey'&&token==='book'&&p.book>=5)
+export const bookPosition=p=>p.track==='monkey'&&[4,5].includes(p.book)?(p.book===4?'4a':'4b'):tokenRow(p,'book')
