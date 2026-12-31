@@ -290,7 +290,7 @@ export function targets(g){
 // The same choices drive the interface and validate replayed commands.
 function choices(g){
  const p=active(g),q=g.pending,list=[]
- const add=(id,label,run,image=null,free=false,goldFace=false)=>list.push({id,label,run,image,free,goldFace})
+ const add=(id,label,run,image=null,free=false,goldFace=false,trip)=>list.push({id,label,run,image,free,goldFace,...(trip?{trip}:{})})
  if(g.done)return list
  if(q?.kind==='returnFear'){
    q.needs.forEach((n,i)=>{

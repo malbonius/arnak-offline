@@ -165,7 +165,7 @@ function discountedTravel(g,api,op,option){
        const label=[t.label,api.describe(pay.fixed.join(' ')),pay.ids.length?pay.label:''].filter(Boolean).join(' · ')
        if(offered.has(label))continue
        offered.add(label)
-       option(label,()=>api.commit(g,reduced,pay),t.image)
+       option(label,()=>api.commit(g,reduced,pay),t.image,false,{target:reduced,pay})
      }
    }
  }
@@ -174,10 +174,10 @@ export function effectChoices(g,api,add){
  const p=api.active(g),q=g.pending,op=q.op
  let index=0,required=false
  const more=(...ops)=>push(g,...ops)
- const option=(label,fn,image,goldFace=false)=>add('resolve:'+op+':'+index++,label,()=>{
+ const option=(label,fn,image,goldFace=false,trip)=>add('resolve:'+op+':'+index++,label,()=>{
    g.pending=null
    fn()
- },image,false,goldFace)
+ },image,false,goldFace,trip)
  const spend=(key,amount=1)=>api.change(g,key,-amount)
  const cardOption=(c,label,fn)=>option(label+api.cardName(c),fn,api.artId(p,c))
  const trade=(a,b)=>{if(p[a])option('Pay 1 '+a+' · gain '+api.describe(b),()=>{spend(a);put(g,b)})}
