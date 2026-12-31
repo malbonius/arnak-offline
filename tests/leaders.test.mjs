@@ -1,11 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {start,active,step,actions,travel,artId,guardianReturns} from '../engine/field.mjs'
-import {hiddenFear,leaderCards,placed,roles} from '../engine/leaders.mjs'
+import {hiddenFear,leaderCards,placed} from '../engine/leaders.mjs'
 import {allCards} from '../engine/catalogue.mjs'
 import {scoreExpedition} from '../engine/scoring.mjs'
 import {exportSave,readSave,validate} from '../saves.mjs'
 import {sets} from '../art-index.mjs'
+const roles=['Captain','Falconer']
 function game(first='Captain',seed=42,board='bird'){
  const leaders=first==='Captain'?[...roles]:[...roles].reverse()
  return start(2,seed,['Green','Yellow'],board,{pool:'el',leaders})
@@ -59,7 +60,7 @@ test('Both orderings use four unique printed cards per leader, plus two ordinary
    }
    validate(pos(g))
  }
- for(const leaders of [['Captain','Captain'],['Captain',null],['Captain','Explorer'],[...roles,null]])
+ for(const leaders of [['Captain','Captain'],['Captain',null],['Captain','Unknown'],[...roles,null]])
    assert.throws(()=>start(leaders.length,0,undefined,'bird',{pool:'el',leaders}))
  assert.throws(()=>start(2,0,undefined,'bird',{leaders:roles}))
 })
