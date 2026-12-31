@@ -5,7 +5,7 @@ export const missingIdols=[
  ['Refresh a guardian boon',2],['Fear and two tablets',2]
 ]
 export const siteChapters=[1,4,2,3,5]
-const sheets=[
+export const sheets=[
  [745,1040,2,['Notes on Guardians','Repaired Plane','Soda Pop','*Owl Idol','Prof. Kutil’s Diary']],
  [739,1043,2,['Radio Transceiver','Saddle','Map to the Temple']],
  [745,1041,2,['Improvised Weapon','Wicker Cart','Spectacles']],

@@ -604,3 +604,8 @@ html{scroll-padding-top:62px}
 
 #dealPreview,#currentGame,#preview{white-space:pre-line;overflow-wrap:anywhere;line-height:1.55}
 #dealPreview{display:block;margin:8px 0 12px;padding:10px 12px;border-left:3px solid var(--gold);background:#142f2b;border-radius:4px;font-size:.9rem}
+
+#options .meSwitch{display:flex;gap:12px;align-items:center;padding:11px 12px;border:1px solid #98805285;border-radius:10px;cursor:pointer;margin:4px 0 12px;line-height:1.35}
+#options .meSwitch:has(:checked){background:#e2b65616;border-color:#c49a51}
+#options #meChoice{width:21px;height:21px;flex:none;margin:0;accent-color:#e4b85c}
+#options .meSwitch small{display:block;font:inherit;font-size:.82rem;letter-spacing:normal;text-transform:none;margin-top:3px;opacity:.85}

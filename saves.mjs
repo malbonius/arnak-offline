@@ -7,7 +7,7 @@ import {start,actions} from './engine/field.mjs'
 import {migrate} from './engine/effects.mjs'
 import {allCards as catalogue} from './engine/catalogue.mjs'
 import {finalResults} from './engine/scoring.mjs'
-import {colours} from './engine/setup.mjs'
+import {colours,idolIndex} from './engine/setup.mjs'
 import {views} from './layout.mjs'
 
 const check=v=>{if(!v)throw Error('Incomplete or incompatible Arnak save')}
@@ -21,6 +21,7 @@ function pending(q,n){
  if(q.kind==='returnFear')check(list(q.needs,n)&&q.needs.every(x=>int(x,5)))
  else if(q.kind==='effect'){
    check(typeof q.op==='string'&&typeof q.title==='string')
+   if(q.op==='darkPick')check(list(q.drawn)&&q.drawn.length>0&&[1,2].includes(q.left)&&q.drawn.every(c=>c.type!=='fear'&&c.id!=='el-starter-10'))
    if(['aidPick','aidReturn'].includes(q.op))check(list(q.drawn)&&q.drawn.length>0&&q.drawn.length<=4)
    if(['keepOne','putBack'].includes(q.op))check(list(q.drawn)&&q.drawn.length>0&&q.drawn.length<=3)
  }else if(!['keep','discard'].includes(q.kind))check(int(q.i,11))
@@ -42,6 +43,8 @@ export function validate({n,s,i,order,view,game:g}){
  if(g.pending!==null)pending(g.pending,n)
  for(const q of g.effects){
    check(typeof q.op==='string')
+   if(q.op==='collectMarker')check(g.options.me&&['jewel','tablet'].includes(q.key)&&int(q.amount)&&q.amount>0)
+   if(q.op==='afterIdol')check(g.options.me&&int(q.i,11)&&g.sites[q.i].worker===g.active&&!g.sites[q.i].face&&!g.sites[q.i].tile)
    if(q.op==='resume')pending(q.value,n)
  }
  if(g.done)check(g.round===5&&!g.pending&&g.passed.length===n)
@@ -134,7 +137,7 @@ export function validate({n,s,i,order,view,game:g}){
    if(['scoutOffer','scoutPick','blindsight'].includes(q.op)){
      const site=g.sites[q.i]
      check(site&&site.worker===g.active&&!site.tile&&!site.face)
-     if(q.op==='blindsight')check(q.face===Number(expectedFaces[q.i].at(-1)))
+     if(q.op==='blindsight')check(q.face===idolIndex(expectedFaces[q.i]))
      else check(current.scouting&&g.siteDecks[site.level-1].length>=2)
    }
    if(q.op==='archiveSwap'||q.op==='rowSwap')check(current.role==='Professor'&&(q.op==='archiveSwap'||current.archive.includes(q.id)))
@@ -145,6 +148,8 @@ export function validate({n,s,i,order,view,game:g}){
  for(const [seat,p] of g.players.entries()){
    if(p.name!==undefined)check(typeof p.name==='string'&&p.name.length<=24&&!/[\u0000-\u001f]/.test(p.name))
    check(p.seat===seat+1&&p.colour===order[seat]&&p.board===g.board)
+   for(const flag of ['origin','helmet','spectacles','calendar'])if(p[flag]!==undefined)check(g.options.me&&p[flag]===true)
+   for(const k of ['glassJewels','bookTablets'])if(p[k]!==undefined)check(g.options.me&&int(p[k])&&p[k]>0)
    check(resource.every(k=>int(p[k]))&&int(p.fearTiles)&&int(p.idols,base.lizard?20:16)&&int(p.sacrificed??0,base.lizard?20:16))
    check(p.track===base.players[seat].track&&int(p.glass,8)&&int(p.book,bookLimit(p)))
    if(base.monkeyArtefact)for(const token of ['glass','book']){

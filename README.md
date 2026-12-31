@@ -1,24 +1,25 @@
-# Arnak Offline · 1.9.0
+# Arnak Offline · 1.10.0
 
-Play two to four expeditions on the same device, using standard boards or the six Expedition Leaders. Choose Bird or Snake island, the printed research track, Monkey Temple or Lizard Temple, and either moon staff. The game runs locally after the first online visit.
+Play two to four expeditions on the same device. Add the shared components from The Missing Expedition to a base game or combine them with Expedition Leaders. The game runs locally after the first online visit.
 
-## Update from 1.8.0
+## Update from 1.9.0
 
-1. Extract **Arnak-Offline-1.9.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add the new files and keep everything else. The earlier roadmap update is included. No build step is required.
-2. Publish the merged app at the same HTTPS address. Keep all scans and artwork packs private. Open the game online in the same browser profile. Allow the new files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.9.0** and **Offline ready** before disconnecting.
-3. Open **Artwork** or **Menu → Artwork** on a phone. Under **The Missing Expedition**, choose **Import pack** and select **Arnak-Artwork-Missing-Expedition-v1.zip** without extracting it. Look for **Complete · 160 / 160 images**. Existing saves and both earlier packs carry over.
+1. Extract **Arnak-Offline-1.10.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish the merged app at the same HTTPS address. Keep all private artwork and backups outside the repository.
+2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.10.0** and **Offline ready**. The update preserves your current game and artwork.
+3. If you already imported the 160-image pack in 1.9.0, you are ready. Otherwise open **Artwork → The Missing Expedition → Import pack** and select **Arnak-Artwork-Missing-Expedition-v1.zip** without extracting it.
 
-## What changed in 1.9.0
+## Play The Missing Expedition
 
-- Browse both new leader boards, their aids and components, cards, sites and research tracks. Choose **Enlarge** to read small print. Use the other side button to inspect paired faces. Encounter cards stay hidden until you choose **Reveal card**.
-- A partial import lists outstanding files under **Missing artwork**. You can fill each gap separately. For the original scans, select all five numbered ZIPs together in the same section. The prepared pack uses less memory and is recommended on phones.
-- This release adds artwork only. The new components do not enter a game or change a saved position. The [standard play roadmap](MISSING-EXPEDITION.md) starts gameplay integration with the common supply in 1.10.0. Campaign, solo play and strategy tools remain deferred.
+Open **New setup** from the toolbar or the phone menu. Select the base game, the Expedition Leaders supply or Expedition Leaders with roles. Tick **The Missing Expedition**, check the seating and press **Deal**. Dealing replaces the current game. Use **Saves → Export save** first if you want to return to it later.
 
-See the [Expedition Leaders review](EXPEDITION-LEADERS.md#180--release-review) for coverage of the playable options and the [roadmap](ROADMAP.md) for what follows.
+- This adds 21 items, 13 artefacts, four assistants with both sides, three guardians and eight idols. The switch works on either island with either moon staff. Monkey and Lizard Temple still require the Expedition Leaders supply.
+- **Spectacles** adds exiled artefacts to the Market and Buy a card views for the rest of the round. The player panel shows ongoing effects and resources waiting on the glass or notebook.
+- Tap an artefact in hand to see its available alternatives. Scepter of Kar-Kal, Gong of Awakening and Peculiar Egg each have a special option available only from hand. **Dark Statuette** pauses free actions while you select cards.
+- The [standard play roadmap](MISSING-EXPEDITION.md) covers the remaining releases. The five encounter sites are reserved for 1.11.0. The Journalist, Mechanic and new temples are still available only in the artwork viewer. Campaign, solo play and strategy tools remain deferred.
 
 ### Lizard Temple reference
 
-Choose **New setup → Research track → Lizard Temple**. The app enables the expanded supply automatically. To assign leaders, choose **Expedition Leaders** under **Game content**. Both island sides and both moon staffs work with this track. Selecting **Base game** restores the printed track.
+Choose **New setup → Research track → Lizard Temple**. The app enables the expanded supply automatically. To assign leaders, choose **Expedition Leaders with roles** under **Game content**. Both island sides and both moon staffs work with this track. Selecting **Base game** restores the printed track.
 
 - The opening bridges require a boot and resources. Tap a destination, pick a travel source and confirm. The first two glass rewards each offer a coin or compass. The third notebook reward allows an artefact purchase for two compasses less.
 - The first glass to reach row 4 reveals a guardian. Tap it to inspect the cost and boon. A research token on the row lets you challenge it as your main action. The notebook can catch up while the guardian remains. Nobody can move past it until someone defeats it.
@@ -60,16 +61,15 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 ## Release checks
 
-Run `node --test` in the merged folder with Node 22 or later. The suite includes the [component audit](COMPONENTS.md), the 75 base and 31 expansion market faces on both boards, five-round simulations, save validation during play, damaged files, interrupted choices, storage failures, offline file coverage and final scoring.
+Run `node --test` in the merged folder with Node 22 or later. The 421 tests cover the existing game, the new supply and cards, five-round simulations, save recovery, offline file coverage and final scoring. The new simulations cover 84 combinations with two seeds each, including both printed tracks, Monkey Temple and Lizard Temple.
 
-The 1.9.0 suite includes 320 tests covering the previous game, the ZIP splitter, the simple leaders’ setup rules and the new inventory. The [1.8.0 review](EXPEDITION-LEADERS.md#180--release-review) records the full-game checks.
-
-Chromium checks covered an offline restart after upgrading from 1.8.0, an unfinished choice, all three packs, partial and interrupted imports, invalid files, paired images and encounter reveals at simulated phone, tablet and desktop sizes. Physical Android Brave and Windows Firefox checks remain outstanding.
+Chromium checks covered a 1.9.0 upgrade with an unfinished choice, all three packs, offline setup, new market purchases, Confused Compass and buying from exile. Phone, tablet and desktop screen sizes were simulated. Physical Android Brave and Windows Firefox checks remain outstanding.
 
 ## Release history
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
+| 1.9.0 | The Missing Expedition artwork import, repairs and offline gallery | Required baseline for 1.10.0 |
 | 1.8.0 | Setup review, save checks, multiple windows and Expedition Leaders compatibility | Required baseline for 1.9.0 |
 | 1.7.0 | Lizard Temple, the guardian on row 4, eruptions and rediscovery | Required baseline for 1.8.0 |
 | 1.6.0 | Monkey Temple, hidden bonuses, the fixed artefact and early temple tiles | Required baseline for 1.7.0 |
