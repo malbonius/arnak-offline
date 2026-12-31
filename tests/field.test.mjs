@@ -9,8 +9,8 @@ function pay(g,type,i,pattern,slot=0){
  assert.ok(j>=0,JSON.stringify(paymentsHere))
  return step(g,move(type,i,j,slot))
 }
-function rich(){
- const g=start(4,42)
+function rich(encounters=false){
+ const g=start(4,42,undefined,'bird',{encounters})
  Object.assign(active(g),{coin:10,compass:10,tablet:10,arrowhead:10,jewel:10})
  return g
 }
@@ -79,8 +79,8 @@ test('Level II uses only the visible idol, even if the hidden one would exile',(
 })
 test('Every tile resolves, re-digging never charges discovery or awakens a second guardian',()=>{
  for(const [id,effects] of Object.entries(sites)){
-   const lvl=Number(id.replace('el-','')[4]),i=lvl===1?0:8
-   let g=rich()
+   const lvl=Number(id.replace(/^(el|me)-/,'')[4]),i=lvl===1?0:8
+   let g=rich(id.startsWith('me-'))
    g.siteDecks[lvl-1][0]=id
    g.sites[i].face='idol5'
    g=step(g,move('site',i))

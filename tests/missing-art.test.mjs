@@ -9,9 +9,9 @@ import {start} from '../engine/field.mjs'
 const {parts,sources}=sets.me
 const all=Object.values(parts)
 const group=name=>all.filter(p=>p.group===name)
-test('Standard components use exactly 82 named sources and 160 distinct faces',()=>{
+test('Standard components use exactly 82 named sources and 162 distinct faces',()=>{
  assert.equal(Object.keys(sources).length,82)
- assert.equal(all.length,160)
+ assert.equal(all.length,162)
  assert.ok(all.every(p=>p.id.startsWith('me-')&&p.output.every(n=>Number.isSafeInteger(n)&&n>0)))
  assert.equal(group('Items').length,21)
  assert.equal(group('Artefacts').length,13)
@@ -45,10 +45,10 @@ test('Every occupied cell in each of the seven sheets appears exactly once',()=>
 })
 test('Only chapters one to five enter the standard pack, with their correct backs and site icons',()=>{
  const faces=all.filter(p=>p.cover)
- assert.equal(faces.length,46)
+ assert.equal(faces.length,48)
  assert.equal(group('Encounter backs').length,5)
  assert.deepEqual(siteChapters,[1,4,2,3,5])
- for(const [i,count] of [8,10,10,8,10].entries()){
+ for(const [i,count] of [10,10,8,10,10].entries()){
    const chapter=group('Encounters · '+(i+1))
    assert.equal(chapter.length,count)
    for(const p of chapter){
@@ -56,8 +56,8 @@ test('Only chapters one to five enter the standard pack, with their correct back
      assert.ok(!p.cover.includes(p.label))
    }
  }
- assert.equal(new Set(faces.map(p=>p.label)).size,46)
- for(const name of ['encounters6.png','encountercard6.png','fogtidetile.png','campaignsheet.png','pigeon.png'])assert.ok(!sources[name])
+ assert.equal(new Set(faces.map(p=>p.label)).size,48)
+ for(const name of ['encounters1.png','encountercard6.png','fogtidetile.png','campaignsheet.png','pigeon.png'])assert.ok(!sources[name])
 })
 test('Matching sides and individual repairs work without duplicate imports',()=>{
  for(const id of ['me-assistant0','me-assistant1','me-assistant2','me-assistant3','me-rusty','me-aid-mechanic-1','me-aid-journalist-1','me-tree','me-cataract',...[1,2,3,4].map(n=>'me-newspaper-'+n+'a')]){

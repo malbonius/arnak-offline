@@ -1,3 +1,4 @@
+import {occupants} from '../engine/paths.mjs'
 import {bookLimit} from '../engine/temples.mjs'
 import {income} from '../engine/leaders.mjs'
 import {colours} from '../engine/setup.mjs'
@@ -43,7 +44,7 @@ function verify(g){
  const me=!!g.options.me
  const el=g.options.pool==='el'
  for(const [key,total] of Object.entries({coin:27,compass:27,tablet:16,arrowhead:12,jewel:9})){
-   const held=g.players.reduce((sum,p)=>sum+p[key]+(p.suitcase?.[key]||0)+
+   const held=g.players.reduce((sum,p)=>sum+p[key]+(key==='coin'?p.mine?.length||0:key==='tablet'?p.rubbing||0:0)+(p.suitcase?.[key]||0)+
      [2,3,4,5].filter(r=>r>g.round&&income(p,r)===key).length,0)
       const reserved=g.players.reduce((sum,p)=>sum+(key==='jewel'?p.glassJewels||0:key==='tablet'?p.bookTablets||0:0),0)+
      g.effects.filter(q=>q.op==='collectMarker'&&q.key===key).reduce((sum,q)=>sum+q.amount,0)
@@ -63,7 +64,7 @@ function verify(g){
  assert.equal(g.sites.reduce((n,s)=>n+(s.face?s.level:0),0)+g.players.reduce((n,p)=>n+p.idols+p.slots.filter(Boolean).length+(p.sacrificed||0),0),16+(g.lizard?.eruptions.length||0))
  assert.equal(g.players.flatMap(p=>p.templeTiles).length+g.temple.reduce((n,t)=>n+t.count,0),6*g.players.length)
  for(const [i,p] of g.players.entries()){
-   assert.equal(p.archaeologists+Number(!!p.specialist)+g.camps.flatMap(c=>c.workers).filter(w=>w===i).length+g.sites.filter(t=>t.worker===i).length,p.role==='Captain'?3:p.role==='Explorer'?1:2)
+   assert.equal(p.archaeologists+Number(!!p.specialist)+g.camps.flatMap(c=>c.workers).filter(w=>w===i).length+g.sites.flatMap(occupants).filter(w=>w===i).length,p.role==='Captain'?3:p.role==='Explorer'?1:2)
    assert.ok(['coin','compass','jewel','tablet','arrowhead'].every(k=>p[k]>=0))
  }
 }
@@ -87,7 +88,7 @@ for(const board of ['bird','snake'])for(const n of [2,3,4])test((me?'ME · ':'')
  const count=me?2:roles&&track&&n===2?30:(seeds??selections.length)+extra.length
  for(let seed=0;seed<count;seed++){
    const options={pool,staff}
-   if(me)options.me=true
+   if(me){options.me=true;options.encounters=true}
    if(track)options.track=track
    if(roles){
      if(me)options.leaders=Array.from({length:n},(_,i)=>roster[(3*seed+i+variant)%6])

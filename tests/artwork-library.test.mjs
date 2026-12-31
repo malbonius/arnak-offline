@@ -13,7 +13,7 @@ test('Base and expansion imports use separate IDs and bounded crop coordinates',
  const all=new Set()
  for(const [key,set] of Object.entries(sets)){
    const parts=Object.values(set.parts)
-   assert.equal(parts.length,{base:191,el:123,me:160}[key])
+   assert.equal(parts.length,{base:191,el:123,me:162}[key])
    assert.deepEqual(Object.values(set.sources).flatMap(s=>s.ids).sort(),parts.map(p=>p.id).sort())
    for(const p of parts){
      assert.ok(!all.has(p.id))
