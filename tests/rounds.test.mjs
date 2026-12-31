@@ -72,9 +72,9 @@ const roster=['Captain','Falconer','Baroness','Professor','Explorer','Mystic']
 function orders(n,available=roster){
  return n?available.flatMap(r=>orders(n-1,available.filter(x=>x!==r)).map(rest=>[r,...rest])):[[]]
 }
-for(const me of [false,true])
+for(const me of [false,true,'journalist'])
 for(const [pool,staff,seeds,roles,track] of [['base','standard',12],['base','red',2],['el','standard',5],['el','red',5],['el','standard',null,true],['el','red',null,true],...['monkey','lizard'].flatMap(track=>['red','standard'].flatMap(staff=>[false,true].map(roles=>['el',staff,3,roles,track])))])
-for(const board of ['bird','snake'])for(const n of [2,3,4])test((me?'ME · ':'')+(track||'Printed')+' · '+(roles?'Leaders · ':'')+pool+' · '+staff+' · '+board+' · Market and field actions over five rounds · '+n+' players',async()=>{
+if(me!=='journalist'||roles)for(const board of ['bird','snake'])for(const n of [2,3,4])test((me==='journalist'?'Journalist · ':me?'ME · ':'')+(track||'Printed')+' · '+(roles?'Leaders · ':'')+pool+' · '+staff+' · '+board+' · Market and field actions over five rounds · '+n+' players',async()=>{
  // Every ordered pair plus every 3- and 4-leader group, rotating first seat.
  const selections=orders(n).filter(row=>n===2||row.every(r=>roster.indexOf(r)<4)||row.every((r,i)=>!i||roster.indexOf(row[i-1])<roster.indexOf(r)))
  if(n>2)selections.forEach((row,i)=>{
@@ -85,7 +85,7 @@ for(const board of ['bird','snake'])for(const n of [2,3,4])test((me?'ME · ':'')
  // Spread all larger groups across the four combinations, retaining the original seeds.
  const variant=Number(board==='snake')+2*Number(staff==='red')
  const extra=roles&&track&&n>2?orders(n).filter(row=>row.every((r,i)=>!i||roster.indexOf(row[i-1])<roster.indexOf(r))).filter((_,i)=>i%4===variant):[]
- const count=me?2:roles&&track&&n===2?30:(seeds??selections.length)+extra.length
+ const count=me==='journalist'?3:me?2:roles&&track&&n===2?30:(seeds??selections.length)+extra.length
  for(let seed=0;seed<count;seed++){
    const options={pool,staff}
    if(me){options.me=true;options.encounters=true}
@@ -99,6 +99,7 @@ for(const board of ['bird','snake'])for(const n of [2,3,4])test((me?'ME · ':'')
        options.leaders=team.slice(rotate).concat(team.slice(0,rotate))
      }
    }
+   if(me==='journalist')options.leaders[(seed+variant)%n]='Journalist'
    const order=Array.from({length:n},(_,i)=>colours[(i+seed+variant)%4])
    let x=seed+1234,g=start(n,seed,order,board,options)
    assert.equal(g.active,0)
@@ -155,7 +156,7 @@ for(const board of ['bird','snake'])for(const n of [2,3,4])test((me?'ME · ':'')
      const held=[...p.hand,...p.play,...p.deck]
      const cardScore=held.reduce((sum,c)=>sum+(c.id==='el-starter-10'?-2:c.type==='fear'?-1:catalogue[c.id]?.points||0),0)
      const idols=p.idols+p.slots.filter(Boolean).length
-     const values=p.role==='Mystic'?[1,2,2,3,4]:[1,2,3,4]
+     const values=p.role==='Journalist'?[2,3,4,0,0]:p.role==='Mystic'?[1,2,2,3,4]:[1,2,3,4]
      const unspent=values.reduce((sum,v,i)=>sum+(p.slots[i]?0:v),0)
      const [glass,book]=printed[g.options.track]
      assert.equal(s.points.glass,p.templeScore||glass[p.glass])
