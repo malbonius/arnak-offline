@@ -568,3 +568,28 @@ dialog input,dialog select{font-family:Arial,sans-serif}
 .archiveGrid .tile img{display:block;width:100%;height:auto;margin-bottom:5px}
 .archiveGrid .tile small{display:block;color:var(--gold);font-size:12px;margin:4px 0}
 .archiveGrid .canBuy{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+
+/* The Mystic has a wider mat and an additional slot. */
+.mysticMat{aspect-ratio:1270/328}
+.mysticMat .pile{left:24.3%;width:13.6%;top:6%}
+.mysticMat .roleSlot{width:5%}
+.mysticMat .matAssistant{left:88.5%;width:9.4%}
+.ritualHit{left:1%;width:20%;top:5%;height:55%;display:grid;place-items:center}
+.ritualHit img{position:absolute;height:87%;object-fit:contain;transform:rotate(90deg)}
+.ritualHit strong{position:relative;background:#0c1a17ed;color:var(--gold);padding:3px 8px;border:1px solid;border-radius:20px}
+.snackHit{left:74.6%;width:7.1%;height:92%;top:4%}
+.snackHit>*{position:absolute;left:0;width:100%;height:29%;object-fit:contain;font-size:9px}
+.snackHit.available{box-shadow:none}
+.snackMark{filter:drop-shadow(0 1px 3px #241c0a);background:#292520bb}
+.hand .tile img.spentSnack{position:absolute;width:34%;top:43%;left:18%;transform:rotate(-7deg);filter:drop-shadow(0 2px 3px #120e09)}
+.snackGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:7px;margin:6px 0 14px}
+.snackGrid img{display:block;width:52px;margin:0 auto 6px}
+.snackRow{display:flex;align-items:center;gap:10px;padding-block:6px}
+.snackRow img{width:42px}
+.snackRow .sub{margin-left:auto;text-align:right}
+@media(min-width:1200px){
+  main:not(.handOnly) aside .hand.sixCards{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(min-width:760px){
+  main.handOnly .hand.sixCards{grid-template-columns:repeat(6,minmax(0,1fr))}
+}

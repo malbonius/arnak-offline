@@ -1,13 +1,17 @@
+import {snacks,snackArt,snackLabel,slotValues,fearSlot,pileSize} from './engine/paths.mjs'
 import {art,reference} from './artwork.mjs'
 import {roleArt,blueBenefit,placed,canDeliver} from './engine/leaders.mjs'
 
 const guide={
+ Explorer:'Move again by spending a snack and paying for travel. The snack marks the whole site for you alone. The compass snack arrives in round III.',
+ Mystic:'Exiled Fear goes to the ritual pile. Exile a starter for its ritual effect or use a blue slot as your main action. Slots 1 and 3 give Fear.',
  Captain:'Call on a specialist once per round to copy a silver supply assistant. The worker stays here until the next round and does not count towards Transmission.',
  Falconer:'Advance once each round, including round I. Return for any unlocked benefit. Site activations use your main action. Spend an unused guardian boon to advance instead.',
  Baroness:'Gain 1 coin each round after the first. Play Special Delivery when you buy or gain an item to put it in hand. It returns before the next deal, even from exile.',
  Professor:'Buy artefacts from your archive or the card row. The first time you empty the archive, refill it and pack 1 compass. Pack a compass in rounds II and IV and a tablet in III and V.'
 }
 export const roleLabel=p=>({
+ Explorer:'Snacks',Mystic:'Rituals · '+pileSize(p),
  Captain:p.specialist?'Specialist used':'Specialist',Falconer:'Eagle · '+p.eagle+'/4',
  Professor:'Archive · '+p.archive?.length,Baroness:'Special Delivery'
 })[p.role]
@@ -19,9 +23,12 @@ export function leaderBoard(p,game,container,ui){
  const key='el-board-'+p.role.toLowerCase(),captain=p.role==='Captain'
  const passed=game.passed.includes(p.seat-1)
  const falcon=p.role==='Falconer',prof=!!p.suitcase
- const ready=prof?legal.some(a=>p.archive.includes(a.image)&&a.id.startsWith('buy:')):
+ const explorer=!!p.snacks,mystic=!!p.ritual
+ const count=explorer?snacks.filter(i=>(i||game.round>=3)&&p.snacks[i]===null).length:0
+ const ready=explorer?count>0&&!passed:mystic?legal.some(a=>a.id.includes(':ritual')):prof?legal.some(a=>p.archive.includes(a.image)&&a.id.startsWith('buy:')):
    captain||falcon?legal.some(a=>a.id.startsWith(captain?'specialist:':'eagle:')):canDeliver(p)&&!passed
- const statusText=captain?placed(p)+' placed · '+p.archaeologists+' in camp':falcon?rewards[p.eagle]:
+ const statusText=explorer?count+' unused snack'+(count===1?'':'s')+(game.round<3?' · third in III':''):
+   mystic?pileSize(p)+' Fear in ritual pile':captain?placed(p)+' placed · '+p.archaeologists+' in camp':falcon?rewards[p.eagle]:
    prof?caseText(p):canDeliver(p)?'Special Delivery in hand':game.round===5?'Special Delivery spent':'Delivery returns next round'
  const info=make('div','roleInfo')
  const ref='el-aid-'+p.role.toLowerCase()+'-1'
@@ -33,7 +40,7 @@ export function leaderBoard(p,game,container,ui){
  use.title=guide[p.role]
  info.append(use)
  container.append(info)
- const mat=make('div','mat leaderMat')
+ const mat=make('div','mat leaderMat'+(mystic?' mysticMat':explorer?' explorerMat':''))
  mat.style.setProperty('--colour',hues[p.colour])
  const note=statusText+' · Blue slots · '+blueBenefit(p)
  if(art[key]){
@@ -41,19 +48,31 @@ export function leaderBoard(p,game,container,ui){
    face.className='matFace'
    mat.append(face)
    if(p.deck.length&&art.back)mat.append(Object.assign(img('back','Deck'),{className:'pile'}))
-   for(let j=0;j<4;j++){
-     const filled=p.slots[j],label='Slot '+(j+1)+(j>=2?' · blue':'')+' · '+(j+1)+' VP if empty'
+   for(let j=0;j<p.slots.length;j++){
+     const filled=p.slots[j],label='Slot '+(j+1)+(j>=2?' · blue':'')+' · '+slotValues(p)[j]+' VP if empty'+(fearSlot(p,j)?' · gain Fear':'')
      const slot=!filled&&canSlot?button('',()=>idolMenu(j),'roleSlot open'):make('span','roleSlot')
      slot.setAttribute('aria-label',label)
      slot.title=label
-     slot.style.left=(34.75+j*7.45)+'%'
+     slot.style.left=(mystic?49.1+j*5.7:34.75+j*7.45)+'%'
      if(filled&&art.idolTokenBack)slot.append(img('idolTokenBack','Used idol'))
      else if(filled)slot.textContent='Used'
      mat.append(slot)
    }
    const hot=button('',ability,'abilityHit'+(ready?' available':''))
    hot.setAttribute('aria-label',captain?'Call on a specialist':falcon?'Eagle track · '+rewards[p.eagle]:roleLabel(p))
-   if(captain){
+   if(explorer){
+     hot.classList.add('snackHit')
+     for(const i of snacks){
+       if(!i&&game.round<3||p.snacks[i]!==null)continue
+       const token=art[snackArt(i)]?img(snackArt(i),snackLabel[i]):make('span','',snackLabel[i].split(' ')[0])
+       token.style.top=(i*35.6)+'%'
+       hot.append(token)
+     }
+   }else if(mystic){
+     hot.classList.add('ritualHit')
+     if(pileSize(p)&&art.fear)hot.append(img('fear','Ritual pile'))
+     hot.append(make('strong','',String(pileSize(p))))
+   }else if(captain){
      hot.classList.add('specialistHit')
      if(p.specialist)hot.append(make('i','worker'+(p.grey==='specialist'?' grey':'')))
    }else if(falcon){

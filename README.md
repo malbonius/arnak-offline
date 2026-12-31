@@ -1,25 +1,33 @@
-# Arnak Offline · 1.4.0
+# Arnak Offline · 1.5.0
 
-Play two to four expeditions with standard boards or choose from the Captain, Falconer, Baroness and Professor. Both temples and both moon staffs are available. One person controls every seat on the same device. The game runs locally after the first online visit.
+Play two to four expeditions with standard boards or choose from all six Expedition Leaders. Both temples and both moon staffs are available. One person controls every seat on the same device. The game runs locally after the first online visit.
 
-## Update from 1.3.0
+## Update from 1.4.0
 
-1. Extract **Arnak-Offline-1.4.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add the new files and keep everything else. No build step is required. Suggested tag — v1.4.0.
-2. Publish the merged folder at the same HTTPS address. Open the game online in the same browser profile. Allow the new files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.4.0** and **Offline ready** before disconnecting.
+1. Extract **Arnak-Offline-1.5.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add the new files and keep everything else. No build step is required. Suggested tag — v1.5.0.
+2. Publish the merged folder at the same HTTPS address. Open the game online in the same browser profile. Allow the new files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.5.0** and **Offline ready** before disconnecting.
 3. Check the temple, round and active expedition. If a choice was pending, select **Resolve**. Saves and previously imported artwork are retained.
 4. Existing packs work as they are. If you have not installed the expansion artwork yet, open **Artwork** and choose the Expedition Leaders ZIP. On a phone, use **Menu → Artwork**.
 
-## What changed in 1.4.0
+## What changed in 1.5.0
 
-Choose **New setup → Game content → Expedition Leaders**. Select two, three or four expeditions. Assign a different leader to each seat or use **Randomise**. Picking a leader already assigned to another seat swaps the roles and preserves names and colours. **Expanded supply** still uses standard player boards.
+Choose **New setup → Game content → Expedition Leaders**. Assign any two to four different leaders or select **Randomise**. Base play and the expanded supply with ordinary player boards are still available.
 
-- **Baroness** — Special Delivery starts in hand and returns before drawing for each new round, even from exile. It counts towards the five-card opening hand. When you buy or gain an item, choose whether to play Special Delivery to take it into hand. Landing Net appears in the same choice when available. Tap the card to view its distinctive back.
-- **Professor** — Tap **Archive** or the suitcase to inspect your three artefacts. You can also buy them from **Market**, **Buy a card** or a purchase effect. Empty the archive for the first time to gain one suitcase compass and refill from the top of the deck. Only purchased cards count towards your score.
-- **Suitcase** — The app spends restricted tokens first. Suitcase compasses pay for artefact purchases and suitcase tablets pay the cost of playing an artefact from hand. Ordinary resources cover the balance. The suitcase stays separate during travel, research and resource upgrades.
-- **Income** — Tap a token above the card row to check its owner and round. The Baroness receives a coin in rounds II–V. The Professor packs a compass in II and IV and a tablet in III and V. All transfers are automatic.
-- **Starting cards and boards** — Eight new starter cards, both new blue idol benefits and both player aids are available. Research Notes grants a compass as a free action or trades two coins for a jewel as a main action. Arnakology lets you swap one archive card with one row artefact. You can save during a swap or delivery and resume at the same choice.
+### Explorer
 
-Next on the [roadmap](ROADMAP.md) are the Explorer and Mystic in 1.5.0.
+- Send your one archaeologist from camp as usual. To move again, choose another destination, select a snack and confirm travel. The app checks both costs together. You start with the free and coin snacks. The compass snack arrives in round III.
+- A snack marks the site you leave. You cannot move back there that round, even to a different space or by relocation. Other expeditions can still visit. Leaving a guardian this way gives no Fear. Returning or relocating an archaeologist does not spend a snack.
+- Tap **Snacks** to review each token. Hike can spend a snack to activate a camp. Cartography can spend one to gain a tablet and copy a face-up idol. The token stays spent if you exile the card. Scouting offers a choice between two site tiles after collecting the idols.
+- The blue slot benefit gives one coin, one compass and one boot for the turn.
+
+### Mystic
+
+- After drawing your opening hand each round, take a Fear card if one is available. Exiled Fear cards and tiles go into the ritual pile and cost no points there.
+- Tap **Rituals** or the pile on the board. Exile a starting card for its ritual effect or choose the ritual benefit of a blue idol slot. Either uses your main action. Simply exiling a starter by another means never triggers a ritual.
+- Spend two Fear for a coin and a compass, three to buy an artefact for three compasses less, or four to overcome a guardian at your location. When the pile contains cards and tiles, choose the mix to spend. Only cards replenish the Fear deck.
+- The five empty slots score 1, 2, 2, 3 and 4 points. Slots 1 and 3 give Fear before the benefit, so you can immediately exile it. Blue slots also offer a free exile and an arrowhead. Blindsight lets you replace the face-up idol effect with exile while keeping the idols.
+
+Next on the [roadmap](ROADMAP.md) is Monkey Temple in 1.6.0.
 
 ## Private artwork packs
 
@@ -51,12 +59,15 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 Run `node --test` in the merged folder with Node 22 or later. The suite includes the [component audit](COMPONENTS.md), the 75 base and 31 expansion market faces on both boards, five-round simulations, save validation during play, damaged files, interrupted choices, storage failures, offline file coverage and final scoring.
 
-The five-round checks cover 240 leader games. Every two-, three- and four-seat order runs on Bird and Snake with each staff. The tests check card ownership, resource and figure counts, unfinished saves and scoring. Browser checks used Chromium with emulated screen sizes and both private artwork packs. Physical Android Brave and Windows Firefox checks remain outstanding.
+Five-round simulations cover 432 leader games and 144 games with ordinary player boards. Each pairing runs in both orders on Bird and Snake with both staffs. All three- and four-leader groups appear, with additional orders for the first four leaders. The checks include resource conservation, card and tile ownership, save validation and final scoring. Separate tests cover all 32 ways to fill the Mystic’s slots, mixed Fear payments, snack costs, relocation and pending choices.
+
+Browser checks used Chromium with emulated mobile, tablet and desktop screen sizes. They included updating from 1.4.0 with both artwork packs, playing a ritual across an offline reload and confirming a snack alongside travel. Physical Android Brave and Windows Firefox checks remain outstanding.
 
 ## Release history
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
+| 1.4.0 | Baroness and Professor, Special Delivery, archive, suitcase and two to four leader seats | Required baseline for 1.5.0 |
 | 1.3.0 | Captain and Falconer, leader boards, starting decks, tents and individual idol slots | Required baseline for 1.4.0 |
 | 1.2.0 | Expanded supply, optional red staff and corrected board crops | Required baseline for 1.3.0 |
 | 1.1.0 | One artwork pack per set, gallery, missing file repairs and saved rules | Required baseline for 1.2.0 |

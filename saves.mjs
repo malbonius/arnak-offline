@@ -1,3 +1,4 @@
+import {slotValues} from './engine/paths.mjs'
 import {capacity,leaderCards,delivery} from './engine/leaders.mjs'
 import {validOptions,standardOptions} from './engine/game-options.mjs'
 import {start,actions} from './engine/field.mjs'
@@ -74,6 +75,14 @@ export function validate({n,s,i,order,view,game:g}){
  }
  for(const q of [g.pending,...g.effects.map(e=>e.value)].filter(Boolean)){
    const current=g.players[g.active]
+   if(['ritual','ritualBuy','blindsight'].includes(q.op))check(current.role==='Mystic')
+   if(['scoutOffer','scoutPick','snackMap','snackHike','copyIdol'].includes(q.op))check(current.role==='Explorer')
+   if(['scoutOffer','scoutPick','blindsight'].includes(q.op)){
+     const site=g.sites[q.i]
+     check(site&&site.worker===g.active&&!site.tile&&!site.face)
+     if(q.op==='blindsight')check(q.face===Number(base.sites[q.i].face.at(-1)))
+     else check(current.scouting&&g.siteDecks[site.level-1].length>=2)
+   }
    if(q.op==='archiveSwap'||q.op==='rowSwap')check(current.role==='Professor'&&(q.op==='archiveSwap'||current.archive.includes(q.id)))
    if(q.op==='connections')check(current.role==='Baroness')
    if(q.op==='netTop')check(['hand','deck'].includes(q.zone)&&current[q.zone].some(c=>c.id===q.id&&c.type==='item'))
@@ -85,9 +94,29 @@ export function validate({n,s,i,order,view,game:g}){
    check(resource.every(k=>int(p[k]))&&int(p.fearTiles)&&int(p.idols,16)&&int(p.sacrificed??0,16))
    check(int(p.glass,8)&&int(p.book,Math.min(p.glass,7)))
    if(p.glass===8)check([23,21,20,19].includes(p.templeScore))
-   check(list(p.slots)&&p.slots.length<=4&&list(p.won)&&list(p.assistants)&&list(p.templeTiles)&&list(p.travelPool))
+   check(list(p.slots)&&p.slots.length<=slotValues(p).length&&list(p.won)&&list(p.assistants)&&list(p.templeTiles)&&list(p.travelPool))
    check((p.role??null)===g.options.leaders[seat])
    check(int(p.archaeologists,capacity(p))&&p.archaeologists+workers.filter(w=>w===seat).length+Number(!!p.specialist)===capacity(p))
+   if(p.role==='Explorer'){
+     check(list(p.snacks,3)&&(g.round>=3||p.snacks[0]===null))
+     const used=p.snacks.filter(x=>x!==null)
+     check(new Set(used).size===used.length)
+     for(const x of used){
+       if(x==='el-starter-16'||x==='el-starter-18'){
+         check(p.play.some(c=>c.id===x)||g.exile.includes(x))
+       }else if(/^camp:[0-4]$/.test(x))check(!g.camps[x.slice(5)].workers.includes(seat))
+       else{
+         check(/^site:([0-9]|1[01])$/.test(x))
+         const site=g.sites[x.slice(5)]
+         check(site.tile&&site.worker!==seat)
+       }
+     }
+     check(p.scouting===undefined||p.scouting===true&&seat===g.active)
+   }else check(p.snacks===undefined&&p.scouting===undefined)
+   if(p.role==='Mystic'){
+     check(p.ritual&&int(p.ritual.cards,19)&&int(p.ritual.tiles))
+     check(p.blindsight===undefined||p.blindsight===true&&seat===g.active)
+   }else check(p.ritual===undefined&&p.blindsight===undefined)
    if(p.role==='Captain'){
      check(typeof p.specialist==='boolean')
      const occupied=[...g.sites.flatMap((s,i)=>s.worker===seat?['site:'+i]:[]),
@@ -104,7 +133,7 @@ export function validate({n,s,i,order,view,game:g}){
    }else check(p.archive===undefined&&p.refilled===undefined&&p.suitcase===undefined)
    if(p.role==='Baroness')check(!p.deck.some(c=>c.id===delivery)&&!g.pending?.drawn?.some(c=>c.id===delivery))
    if(p.role){
-     check(list(p.slots,4)&&p.slots.every((v,j)=>v===null||['pair','tablet','arrowhead','jewel','draw'].includes(v)||v==='blue'&&j>=2))
+     check(list(p.slots,slotValues(p).length)&&p.slots.every((v,j)=>v===null||['pair','tablet','arrowhead','jewel','draw'].includes(v)||v==='blue'&&j>=2||v==='ritual'&&j>=2&&p.role==='Mystic'))
      const ownedHere=[...p.hand,...p.deck,...p.play,...(g.active===seat?g.pending?.drawn||[]:[])]
      check(ownedHere.every(c=>c.type!=='leader'||leaderCards[c.id]?.role===p.role))
    }
@@ -128,7 +157,7 @@ export function validate({n,s,i,order,view,game:g}){
  check(unique.size===ids.length&&sameBag(ids.filter(id=>catalogue[id]),[...base.players.flatMap(p=>p.archive||[]),...base.items,...base.artefacts,...base.market]))
  check(g.exile.every(id=>catalogue[id]||starters.has(id)))
  for(const [id,type] of starters)if(type!=='fear')check(unique.has(id))
- check(g.fear+owned.filter(c=>c.type==='fear').length===19)
+ check(g.fear+g.players.reduce((sum,p)=>sum+(p.ritual?.cards||0),0)+owned.filter(c=>c.type==='fear').length===19)
  if(g.done)finalResults(g)
  else check(actions(g).some(a=>!a.free))
  return {n,s,i,order,view,game:g}

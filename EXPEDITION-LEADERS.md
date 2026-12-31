@@ -86,6 +86,14 @@ Deal the Professor’s archive after the opening market. The base rulebook’s f
 
 The test matrix covers 12 ordered pairs, 24 ordered triples and 24 four-seat orders on each temple with each staff. It also checks the inventory during play and reruns final scoring after a save round trip.
 
+### 1.5.0 · Explorer and Mystic delivered
+
+The Explorer uses one figure. Check snack and travel costs together before moving, including discounted actions. Mark the departed location for the rest of the round. Other players ignore the mark. Return and relocation effects use no snack. Scouting chooses a site after resolving the idol and before revealing a guardian. Hike and Cartography retain spent snacks through exile. The blue benefit gives a coin, a compass and a boot.
+
+The Mystic gains an extra Fear card after the opening draw in each round when available. Fear cards and tiles in the ritual pile each count as one payment unit. The app tracks the two components separately and lets the player choose which to spend. Only cards return to the deck. Check slots 1 and 3 for Fear, all three blue slots for the free and main benefits, Cursed Idol for ritual access, and all 32 slot patterns for scoring.
+
+For each temple and staff combination, five-round tests include 30 ordered pairs, 40 three-seat games and 38 four-seat games. Every group is included. Additional permutations for the original four leaders retain the earlier checks.
+
 ### Leader checks through 1.5.0
 
 Use the leader’s four cards and two ordinary Fear cards instead of the standard starter deck. Apply individual setup rules. Any open slot can be chosen in leader games. Blue slots allow the unique effect as well as the five standard benefits. Score the actual printed values of empty slots. Keep the active player’s remaining resources, worker count and legal choices visible.

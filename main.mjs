@@ -1,3 +1,4 @@
+import {snacks,snackArt,snackLabel,snackCost,availableSnacks,slotValues,fearSlot,pileSize,fearCount} from './engine/paths.mjs'
 import {roles,leaderCards,roleArt,blueBenefit,placed,hiddenFear,delivery,canDeliver,income} from './engine/leaders.mjs'
 import {leaderBoard,roleLabel,caseText} from './leader-board.mjs'
 import {paymentStep} from './payment-picker.mjs'
@@ -20,7 +21,7 @@ const commonArt=Object.keys(sets.el.parts).filter(id=>/^el-(item-|artefact-|site
 const missingCommon=()=>commonArt.some(id=>!art[id])
 const poolName=g=>g.options.leaders[0]?g.options.leaders.join(' / '):g.options.pool==='el'?'Expedition Leaders · shared components':'Base game'
 const staffName=g=>g.options.staff==='red'?'Red moon staff':'Standard moon staff'
-const labels={...Object.fromEntries(Object.values(catalogue).map(c=>[c.id,c.name])),...Object.fromEntries(Object.entries(leaderCards).map(([id,c])=>[id,c.name])),coin:'Coins',compass:'Compasses',jewel:'Jewels',arrowhead:'Arrowheads',tablet:'Tablets'}
+const labels={...Object.fromEntries(snacks.map(i=>[snackArt(i),snackLabel[i]])),...Object.fromEntries(Object.values(catalogue).map(c=>[c.id,c.name])),...Object.fromEntries(Object.entries(leaderCards).map(([id,c])=>[id,c.name])),coin:'Coins',compass:'Compasses',jewel:'Jewels',arrowhead:'Arrowheads',tablet:'Tablets'}
 const make=(tag,cls='',txt='')=>Object.assign(document.createElement(tag),{className:cls,textContent:txt})
 function button(label,fn,cls=''){
   const b=make('button',cls,label)
@@ -259,7 +260,7 @@ function render(replace=false){
   document.title='Arnak Offline · '+name
   $('h1').textContent=name
   const incomplete=game.players.some(p=>p.role&&(!art['el-board-'+p.role.toLowerCase()]||!art[roleArt(p)]||
-    !art['el-day-'+p.colour]||!art['el-night-'+p.colour]||p.role==='Falconer'&&!art['el-eagle']||p.suitcase&&!art['el-suitcase']||Object.keys(leaderCards).some(id=>leaderCards[id].role===p.role&&!art[id])))||game.options.pool==='el'&&missingCommon()||game.options.staff==='red'&&!art['el-staff']
+    !art['el-day-'+p.colour]||!art['el-night-'+p.colour]||p.role==='Falconer'&&!art['el-eagle']||p.suitcase&&!art['el-suitcase']||p.snacks&&snacks.some(i=>!art[snackArt(i)])||Object.keys(leaderCards).some(id=>leaderCards[id].role===p.role&&!art[id])))||game.options.pool==='el'&&missingCommon()||game.options.staff==='red'&&!art['el-staff']
   $('#modules').textContent=poolName(game)+' · '+staffName(game)+' · Five rounds'
   $('#banner').hidden=!!(art.board&&(!snake||art.snake)&&!incomplete)
   $('#missingArt').textContent=!art.board?'Choose the base artwork pack to see the board and cards.':incomplete?'Add the missing Expedition Leaders artwork. You can play using the lists.':'Add the Snake Temple board from Artwork. List controls are available now.'
@@ -305,7 +306,7 @@ function renderPlayer(){
   e.replaceChildren(heading,stats)
   stats.hidden=!!art.board&&state.i===game.active&&!$('#stock').hidden
   const mine=state.i===game.active&&!game.done&&!['keep','returnFear'].includes(game.pending?.kind)
-  const canSlot=mine&&p.idols>0&&p.slots.filter(Boolean).length<4&&actions(game).some(a=>a.id.startsWith('slot:'))
+  const canSlot=mine&&p.idols>0&&p.slots.filter(Boolean).length<slotValues(p).length&&actions(game).some(a=>a.id.startsWith('slot:'))
   let mat
   if(p.role){
     mat=leaderBoard(p,game,e,{make,button,img,tile,inspect,hues,canSlot,idolMenu,legal:mine?actions(game):[],ability:()=>leaderMenu(p)})
@@ -350,7 +351,7 @@ function renderPlayer(){
     e.append(mat)
   }
 
-  const tags=[p.tracking?'Tracking · reveal two guardians on discovery':'',p.net?'Landing Net · optional top placement':'',p.riders?'Divine Riders · upgrade with any boon':'',p.flight?'All travel counts as planes':'',p.mask?'Protected from guardian Fear':'',...p.travelPool]
+  const tags=[p.scouting?'Scouting · choose from two sites on discovery':'',p.blindsight?'Blindsight · exile instead of the idol effect':'',p.tracking?'Tracking · reveal two guardians on discovery':'',p.net?'Landing Net · optional top placement':'',p.riders?'Divine Riders · upgrade with any boon':'',p.flight?'All travel counts as planes':'',p.mask?'Protected from guardian Fear':'',...p.travelPool]
   if(tags.some(Boolean))e.append(make('p','flag',tags.filter(Boolean).join(' · ')))
   if(game.done){
     const score=finalResults(game).ranked.find(s=>s.seat===p.seat)
@@ -393,14 +394,18 @@ function renderPlayer(){
   const counts=make('p','sub handCount',headingText)
   e.append(counts)
   function row(list,hand){
-    const h=make('div','hand')
+    const h=make('div',hand&&p.ritual&&list.length===6?'hand sixCards':'hand')
     for(const c of list){
       const b=tile(artId(p,c),cardName(c),hand?'In hand':'In play')
+      const snack=p.snacks?.indexOf(c.id)
+      if(!hand&&snack>=0)b.append(art[snackArt(snack)]?Object.assign(img(snackArt(snack),snackLabel[snack]),{className:'spentSnack'}):make('span','','Snack spent'))
       if(mine&&hand){
         b.onclick=()=>{
           const message=c.id===hiddenFear?'Travel only · −2 VP while held. Exile to gain Fear in play and 1 compass.':
             c.id==='el-starter-9'?placed(p)+' archaeologists placed. The specialist does not count.':
             c.id==='el-starter-14'?p.won.length+' guardians overcome.':
+            c.id==='el-starter-16'||c.id==='el-starter-18'?'The snack option uses your main action. The token stays spent until the round ends.':
+            c.type==='leader'&&p.ritual?'Ritual pile · '+pileSize(p)+' Fear. Performing a ritual costs at least 2 Fear and uses your main action.':
             c.id===delivery?'Use for a plane or play when gaining an item to take it into hand. Returns next round, even from exile.':
             c.id==='el-starter-20'?'Items in play · '+p.play.filter(x=>x.type==='item').length:
             c.id==='el-starter-5'?'Artefacts in play · '+p.play.filter(x=>x.type==='artefact').length:
@@ -422,7 +427,7 @@ function renderPlayer(){
     stats.after(counts,cards)
   }
   if(p.play.length){e.append(make('p','sub','In play'));row(p.play,false)}
-  e.append(make('p','sub',p.idols+' available idol'+(p.idols===1?'':'s')+' · '+p.slots.filter(Boolean).length+' of 4 slots used'+(p.fearTiles?' · '+p.fearTiles+' Fear tiles':'')))
+  e.append(make('p','sub',p.idols+' available idol'+(p.idols===1?'':'s')+' · '+p.slots.filter(Boolean).length+' of '+slotValues(p).length+' slots used'+(p.fearTiles?' · '+p.fearTiles+' Fear tiles':'')))
   if(p.sacrificed)e.append(make('p','sub','Idols removed from the game · '+p.sacrificed))
   if(canSlot)e.append(button('Use an idol',()=>idolMenu()))
   if(p.won.length){
@@ -477,6 +482,8 @@ function renderSurface(){
       const x=110+(r-1)*120+(p.suitcase?29:-29)
       piece(k,p.role+' · round '+roman[r],x,150,23,playerLabel(p)+' gains 1 '+k+(p.suitcase?' in the suitcase.':'.'))
     }
+    if(game.round<3&&game.players.some(p=>p.snacks)&&art[snackArt(0)])
+      piece(snackArt(0),'Explorer · round III',350,136,18,'The Explorer receives the compass snack at the start of round III.')
     game.market.forEach((id,i)=>{if(id)piece(id,labels[id],market[i],236,87).onclick=()=>marketCard(id)})
     piece(game.options.staff==='red'&&art['el-staff']?'el-staff':'staff',staffName(game),110+(game.staff-1)*120,223,31,'Round '+roman[game.round]+' · '+staffRule(game.options.staff))
   }
@@ -490,6 +497,15 @@ function renderSurface(){
       b.style.setProperty('--colour',hues[owner.colour])
       b.append(make('i','worker'))
       b.onclick=fn
+    }
+    const explorer=game.players.find(p=>p.snacks)
+    function markSnack(where,x,y,open){
+      const i=explorer?.snacks.indexOf(where)
+      if(!(i>=0))return
+      const token=piece(art[snackArt(i)]?snackArt(i):null,'Explorer · '+snackLabel[i],x,y,23,'Only the Explorer is barred from returning.',null,24)
+      if(!art[snackArt(i)])token.textContent='S'
+      token.classList.add('snackMark')
+      token.onclick=open
     }
     game.sites.forEach(({face,hidden,level,worker,tile,guardian:guard},i)=>{
       const [x,y]=sites[i],open=()=>locationMenu('site',i)
@@ -507,6 +523,7 @@ function renderSurface(){
         zone.textContent='Resolve'
         zone.onclick=()=>menu()
       }
+      markSnack('site:'+i,x+31,y+20,open)
       mark(worker,x,y+26,!face&&!tile?()=>menu():open,'site:'+i)
     })
     game.camps.forEach(({name,blocked,workers},i)=>{
@@ -514,6 +531,7 @@ function renderSurface(){
       piece('',name,x,y,76,'',null,123).onclick=open
       if(game.camps[i].guardian)piece(game.camps[i].guardian,'Guardian · '+name,x,y-24,57).onclick=open
       if(blocked)piece('block','Blocked · '+name,bx,by,39,'The double-boot space is unavailable for this game.')
+      markSnack('camp:'+i,x+24,by-32,open)
       mark(workers[0],x-18,by,open,'camp:'+i+':0')
       mark(workers[1],bx,by,open,'camp:'+i+':1')
     })
@@ -759,6 +777,7 @@ function panel(title,subtitle=''){
   if(!game.done&&game.pending?.kind!=='returnFear'){
     box.append(bar)
     if(p.suitcase)box.append(make('p','caseText',caseText(p)))
+    if(p.ritual)box.append(make('p','caseText','Ritual pile · '+fearCount(p.ritual.cards,p.ritual.tiles)))
   }
   if(!move.open)move.showModal()
   $('#moveTitle').focus({preventScroll:true})
@@ -964,7 +983,7 @@ function marketCard(id){
   else $('#look').append(make('p','sub',game.done?'Game complete':game.pending?'Resolve the pending choice first.':game.main?'Main action already used.':playerLabel(p)+' needs '+price(d,d.cost-p[d.currency]-(p.suitcase?.[d.currency]||0))+' more.'))
 }
 function showExile(){
-  panel('Exile','Exiled Fear returns to its supply.')
+  panel('Exile',game.players.some(p=>p.ritual)?'The Mystic keeps exiled Fear on the ritual pile. Other exiled Fear returns to the supply.':'Exiled Fear returns to its supply.')
   if(!game.exile.length)box.append(make('p','','No exiled cards.'))
   for(const id of game.exile){
     if(leaderCards[id]){
@@ -1073,6 +1092,9 @@ function menu(mode){
       box.append(make('p','sub','Last card in hand · '+cardName(last)))
       showPiece(artId(p,last),cardName(last))
     }
+    if(q.op==='ritual')box.append(make('p','flag','Only Fear cards return to the deck. Spent Fear tiles go back to the tile supply.'))
+    if(q.op==='scoutPick')box.append(make('p','flag','The other site goes to the bottom of its stack.'))
+    if(q.op==='copyIdol')box.append(make('p','flag','Use the face-up effect. Leave the idol on the site.'))
     if(q.op==='first'||q.op==='rowSwap')showPiece(q.id,labels[q.id])
     if(q.op==='netTop'&&canDeliver(p))box.append(make('p','flag',labels[q.id]+' · choose where to put this item.'))
     if(q.kind==='keep'&&canDeliver(p))box.append(make('p','flag','Special Delivery takes one space. Keep up to four other cards.'))
@@ -1171,6 +1193,40 @@ function confirmPass(){
   box.append(button('Back',()=>menu(),'wide'))
 }
 function leaderMenu(p){
+  if(p.snacks){
+    panel('Explorer’s snacks','Choose a destination first. To move again, pay for a snack as well as travel. You cannot revisit a marked site this round. Other players can.')
+    const usable=availableSnacks(p,game.round)
+    for(const i of snacks){
+      const where=p.snacks[i]
+      const text=!i&&game.round<3?'Available from round III':where?.startsWith('camp:')?'Left at '+game.camps[Number(where.slice(5))].name:
+        where?.startsWith('site:')?'Left at site '+(Number(where.slice(5))+1):where?'Spent on '+labels[where]:
+        !usable.includes(i)?'Need 1 '+snackCost[i]:snackCost[i]?'Pay 1 '+snackCost[i]:'Ready · no cost'
+      const row=make('div','snackRow')
+      if(art[snackArt(i)])row.append(img(snackArt(i),snackLabel[i]))
+      row.append(make('strong','',snackLabel[i]),make('span','sub',text))
+      box.append(row)
+    }
+    if(p===active(game)&&!game.done){
+      for(const a of actions(game).filter(a=>a.id.startsWith('leader:snack:')))option(a)
+      box.append(button('Back to actions',()=>menu(),'wide'))
+    }
+    return
+  }
+  if(p.ritual){
+    panel('Mystic’s rituals','Exile a starting card for its ritual effect or use a blue idol slot. Either choice takes your main action.')
+    if(p!==active(game)||game.done)box.append(make('p','caseText',playerLabel(p)+' · '+pileSize(p)+' Fear in the ritual pile'))
+    for(const [i,t] of ['Gain a coin and a compass','Buy an artefact for 3 less','Overcome a guardian at your site'].entries()){
+      box.append(make('p',pileSize(p)>=i+2?'flag':'sub',(i+2)+' Fear · '+t))
+    }
+    if(p===active(game)&&!game.done){
+      const opts=actions(game)
+      if(opts.some(a=>a.id.startsWith('slot:')&&a.id.endsWith(':ritual')))box.append(button('Use a blue slot',()=>idolMenu(),'gold wide'))
+      for(const a of opts.filter(a=>a.id.startsWith('leader:ritual:')))option(a)
+      if(!opts.some(a=>a.id.includes(':ritual')))box.append(make('p','sub','No ritual available now. Exiled Fear cards and tiles go into the pile.'))
+      box.append(button('Back to actions',()=>menu(),'wide'))
+    }
+    return
+  }
   if(p.archive){
     panel('Professor’s archive','Suitcase tokens are spent first. Compasses buy artefacts. Tablets pay to play them from hand.')
     if(p!==active(game)||game.done||game.pending?.kind==='returnFear')box.append(make('p','caseText',playerLabel(p)+' · '+caseText(p)))
@@ -1212,10 +1268,10 @@ function idolMenu(index){
   if(p.role&&index===undefined){
     panel('Choose an idol slot',p.idols+' available · Any open slot can be used. The number is its value if left empty.')
     const grid=make('div','slotGrid')
-    for(let i=0;i<4;i++){
-      const b=button('Slot '+(i+1)+' · '+(i+1)+' VP',()=>idolMenu(i),i>=2?'blueSlot':'')
+    for(let i=0;i<p.slots.length;i++){
+      const b=button('Slot '+(i+1)+' · '+slotValues(p)[i]+' VP',()=>idolMenu(i),i>=2?'blueSlot':'')
       b.disabled=!!p.slots[i]
-      b.append(make('span','sub',p.slots[i]?'Filled':i<2?'Standard':'Blue · extra option'))
+      b.append(make('span','sub',p.slots[i]?'Filled':(i<2?'Standard':'Blue')+(fearSlot(p,i)?' · gain Fear':'')))
       grid.append(b)
     }
     box.append(grid,make('p','sub','Blue benefit · '+blueBenefit(p)))
@@ -1257,15 +1313,37 @@ function paymentSource(id,choose,discard=false){
   b.setAttribute('aria-label',name+' · '+caption)
   return b
 }
-function paymentPicker(t,rows,back,chosen=[]){
+function paymentPicker(t,rows,back,chosen=[],snack=null){
+  if(rows[0].pay.snack!==undefined){
+    if(snack===null){
+      box.append(make('p','payPrompt','Choose a snack for this move. Travel costs are separate.'))
+      const grid=make('div','snackGrid')
+      for(const i of snacks){
+        const valid=rows.filter(r=>r.pay.snack===i)
+        if(!valid.length)continue
+        const b=button('',()=>{
+          panel(t.label,t.note)
+          paymentPicker(t,valid,back,[],i)
+        })
+        b.dataset.snack=i
+        if(art[snackArt(i)])b.append(img(snackArt(i),snackLabel[i]))
+        b.append(snackCost[i]?'1 '+snackCost[i]:'Free')
+        grid.append(b)
+      }
+      box.append(grid)
+      return
+    }
+    if(!chosen.length)box.append(make('p','sub','Travel · '+[...new Set(rows.map(r=>describe(r.cost)||'Free'))].join(' or ')))
+  }
   const {next,ready}=paymentStep(rows,chosen)
   const review=ready.length>0,discard=!!rows[0].pay.discard
   const cost=[...new Set(rows.map(r=>describe(r.cost)||'Free'))].join(' or ')
-  const draw=picks=>paymentPicker(t,rows,back,picks)
+  const draw=picks=>paymentPicker(t,rows,back,picks,snack)
   if(chosen.length){
     panel(t.label,'Cost · '+cost)
     box.append(make('p','sub',t.note))
   }
+  if(snack!==null)box.append(button(snackLabel[snack]+' · change',back,'wide'))
   if(!chosen.length&&!review)box.append(make('p','payPrompt',discard?'Choose a card to discard.':'Choose how to travel.'))
   if(chosen.length)box.append(make('p','payPrompt',review?'Review payment · tap a selection to change it':'Choose the rest of your travel.'))
   const grid=make('div','payGrid')

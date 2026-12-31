@@ -1,3 +1,4 @@
+import {fearCount} from './engine/paths.mjs'
 import {hiddenFear} from './engine/leaders.mjs'
 import {playerLabel} from './engine/setup.mjs'
 import {trackFor} from './engine/temples.mjs'
@@ -80,11 +81,12 @@ function breakdown(g,s,hues,inspect){
  if(p.templeTiles.length)part('Temple tiles',p.templeTiles.join(' + '),points.temple)
  part('Idols',p.idols+' in reserve · '+s.slotted+' slotted · 3 VP each',points.idols)
  if(p.sacrificed)details.append(node('p','Idols removed · '+p.sacrificed+' excluded from scoring','sub'))
- part('Empty slots',s.empty.join(' + ')||'All four slots filled',points.empty)
+ part('Empty slots',s.empty.join(' + ')||'All slots filled',points.empty)
  for(const w of p.won)component(w.id,(w.id.startsWith('el-')?'Expansion guardian '+(Number(w.id.at(-1))+1):'Guardian '+(Number(w.id.slice(8))+1)),w.used?'Boon used':'Boon unused',5)
  for(const c of s.cards)component(c.id,c.name,(c.type==='item'?'Item':'Artefact')+' · '+zoneName[c.zone],c.points)
  part('Fear cards',Object.entries(s.fearZones).map(([z,n])=>zoneName[z]+' '+n).join(' · '),points.fear)
  if(p.role==='Captain')component(hiddenFear,'Hidden Fear',points.hidden?'Still in the expedition':'Exiled',points.hidden)
+ if(p.ritual)part('Ritual pile',fearCount(p.ritual.cards,p.ritual.tiles),0)
  if(p.fearTiles)part('Fear tiles',p.fearTiles+' × −2',points.tiles)
  const r=g.returns?.[s.seat-1]
  if(r&&(r.cards||r.tiles||r.blocked)){
