@@ -1,3 +1,4 @@
+import {bookLimit} from '../engine/temples.mjs'
 import {income} from '../engine/leaders.mjs'
 import {validate} from '../saves.mjs'
 import test from 'node:test'
@@ -15,7 +16,7 @@ function verify(g){
    assert.equal(g.supply[key]+held,total)
  }
  const owners=g.players.flatMap(p=>p.hand.concat(p.play,p.deck))
- const all=[...g.players.flatMap(p=>p.archive||[]),...g.items,...g.artefacts,...g.market,...g.exile,...owners.map(c=>c.id),...(g.pending?.drawn||[]).map(c=>c.id)]
+ const all=[g.monkeyArtefact,...g.players.flatMap(p=>p.archive||[]),...g.items,...g.artefacts,...g.market,...g.exile,...owners.map(c=>c.id),...(g.pending?.drawn||[]).map(c=>c.id)]
  const ids=all.filter(x=>catalogue[x])
  assert.equal(ids.length,el?105:75)
  assert.equal(new Set(ids).size,el?105:75)
@@ -24,7 +25,7 @@ function verify(g){
  const people=[...g.rescue,...g.assistants.flat(),...g.players.flatMap(p=>p.assistants.map(a=>a.id))]
  assert.equal(people.length,el?15:12)
  assert.equal(new Set(people).size,el?15:12)
- assert.ok(g.players.every(p=>p.book<=p.glass&&p.book<=7&&p.idols>=0))
+ assert.ok(g.players.every(p=>p.book<=bookLimit(p)&&p.idols>=0))
  assert.equal(g.sites.reduce((n,s)=>n+(s.face?s.level:0),0)+g.players.reduce((n,p)=>n+p.idols+p.slots.filter(Boolean).length+(p.sacrificed||0),0),16)
  assert.equal(g.players.flatMap(p=>p.templeTiles).length+g.temple.reduce((n,t)=>n+t.count,0),6*g.players.length)
  for(const [i,p] of g.players.entries()){
@@ -36,17 +37,18 @@ const roster=['Captain','Falconer','Baroness','Professor','Explorer','Mystic']
 function orders(n,available=roster){
  return n?available.flatMap(r=>orders(n-1,available.filter(x=>x!==r)).map(rest=>[r,...rest])):[[]]
 }
-for(const [pool,staff,seeds,roles] of [['base','standard',12],['base','red',2],['el','standard',5],['el','red',5],['el','standard',null,true],['el','red',null,true]])
-for(const board of ['bird','snake'])for(const n of [2,3,4])test((roles?'Leaders · ':'')+pool+' · '+staff+' · '+board+' · Market and field actions over five rounds · '+n+' players',()=>{
+for(const [pool,staff,seeds,roles,track] of [['base','standard',12],['base','red',2],['el','standard',5],['el','red',5],['el','standard',null,true],['el','red',null,true],...['red','standard'].flatMap(staff=>[false,true].map(roles=>['el',staff,3,roles,'monkey']))])
+for(const board of ['bird','snake'])for(const n of [2,3,4])test((track||'Printed')+' · '+(roles?'Leaders · ':'')+pool+' · '+staff+' · '+board+' · Market and field actions over five rounds · '+n+' players',()=>{
  // Every ordered pair plus every 3- and 4-leader group, rotating first seat.
  const selections=orders(n).filter(row=>n===2||row.every(r=>roster.indexOf(r)<4)||row.every((r,i)=>!i||roster.indexOf(row[i-1])<roster.indexOf(r)))
  if(n>2)selections.forEach((row,i)=>{
    const shift=row.every(r=>roster.indexOf(r)<4)?0:(i+Number(board==='snake')+2*Number(staff==='red'))%n
    row.push(...row.splice(0,shift))
  })
- for(let seed=0;seed<(roles?selections.length:seeds);seed++){
+ for(let seed=0;seed<(seeds??selections.length);seed++){
    const options={pool,staff}
-   if(roles)options.leaders=selections[seed]
+   if(track)options.track=track
+   if(roles)options.leaders=track?Array.from({length:n},(_,i)=>roster[(seed*2+i)%6]):selections[seed]
    let x=seed+1234,g=start(n,seed,undefined,board,options)
    const next=()=>((x=Math.imul(x,1664525)+1013904223>>>0)/4294967296)
    const pick=list=>list[Math.floor(next()*list.length)]
