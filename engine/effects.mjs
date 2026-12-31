@@ -1,3 +1,5 @@
+import {encounterTitles,encounterNow,encounterChoice,heldActions,collectMine,revealDeck} from './encounters.mjs'
+import {occupants,removeWorker} from './paths.mjs'
 import {availableSnacks,marked,leave,snackCost,snackArt,snackLabel,ritualChoices,exileTile} from './paths.mjs'
 import {placed,deploy,moveFigure,starterActions,eagleActions,exileCard} from './leaders.mjs'
 import {standardOptions} from './game-options.mjs'
@@ -9,16 +11,17 @@ import {idolIndex,idolArt,idolEffects} from './setup.mjs'
 import {extraTitles,immediate,extraChoice} from './expedition.mjs'
 import {acquire,offers,receiveItem,payArtefact} from './market.mjs'
 import {researchChoices,assistantPower,assistantText,bonusEffect,rewardName} from './research.mjs'
-const trips={walking:['boot',0],confused:['boot boot',0],canopy:['plane plane',0],goat:['boot',0],aeroplane:['plane',2],balloon:['plane',3],boots:['boot boot',0],turtle:['ship',0],ostrich:['car',0]}
+const trips={leather:['car',0],walking:['boot',0],confused:['boot boot',0],canopy:['plane plane',0],goat:['boot',0],aeroplane:['plane',2],balloon:['plane',3],boots:['boot boot',0],turtle:['ship',0],ostrich:['car',0]}
 const shopping={
+ caveBuy:{type:'item',discount:1,destination:'hand'},convoyItem:{type:'item',gain:true},
  templeBuy:{type:'artefact',discount:2},
  gear:{type:'item',discount:2},
  rod:{type:'item',discount:3,peek:true},precision:{type:'artefact',discount:3,peek:true},
  whip:{type:'artefact',discount:4},airdrop:{type:'item',gain:true,destination:'hand'},
  monkey:{type:'item',gain:true,destination:'top'},discount:{discount:1},discount2:{discount:2},
- ritualBuy:{type:'artefact',discount:3},freeArtefact:{type:'artefact',gain:true}
+ throneBuy:{type:'artefact',discount:3},ritualBuy:{type:'artefact',discount:3},freeArtefact:{type:'artefact',gain:true}
 }
-const titles={...extraTitles,...missingTitles,
+const titles={...encounterTitles,...extraTitles,...missingTitles,
  ritual:'Choose a ritual',scoutPick:'Scouting · choose a site',snackHike:'Hike · choose a snack',
  snackMap:'Cartography · choose a snack',copyIdol:'Activate a face-up idol',trackPick:'Tracking · put the other guardian at the bottom',
  coinOrCompass:'Choose a coin or compass',volcano:'Activate a site before the eruption',
@@ -67,7 +70,7 @@ export function runEffects(g,api){
  const p=api.active(g)
  while(!g.pending&&g.effects.length){
    const q=g.effects.shift(),op=q.op
-   if(missingNow(g,p,q,api,(...ops)=>push(g,...ops))||immediate(g,p,q,api,(...ops)=>push(g,...ops)))continue
+   if(g.encounters&&encounterNow(g,p,q,api,(...ops)=>push(g,...ops))||missingNow(g,p,q,api,(...ops)=>push(g,...ops))||immediate(g,p,q,api,(...ops)=>push(g,...ops)))continue
    if(op in g.supply)api.change(g,op)
    else if(op==='fear')api.fear(g,p)
    else if(op==='resume')g.pending=q.value
@@ -75,7 +78,7 @@ export function runEffects(g,api){
    else if(op==='mask')p.mask=true
    else if(op==='brush')api.change(g,'compass',Math.min(3,p.idols+p.slots.filter(Boolean).length))
    else if(op==='theodolite')api.change(g,'compass',placed(p))
-   else if(op==='bow')api.change(g,'compass',Math.min(3,p.won.length+g.camps.filter(c=>c.guardian&&c.workers.includes(g.active)).length+g.sites.filter(s=>s.guardian&&s.worker===g.active).length))
+   else if(op==='bow')api.change(g,'compass',Math.min(3,p.won.length+g.camps.filter(c=>c.guardian&&c.workers.includes(g.active)).length+g.sites.filter(s=>s.guardian&&occupants(s).includes(g.active)).length))
    else if(op==='hammer'){
      const i=g.market.findLastIndex(id=>catalogue[id]?.type==='item')
      if(i>=0){g.exile.push(g.market[i]);g.market[i]=null}
@@ -105,7 +108,8 @@ export function cardActions(g,api,add){
  if(main)for(const o of offers(g))if(o.afford){
    add('buy:'+o.id,'Buy '+o.label,()=>{begin(g);acquire(g,o,null,api)},o.id)
  }
- if(g.pending?.kind==='effect'&&['darkPick','keepOne','putBack','aidPick','aidReturn','netTop'].includes(g.pending.op))return
+ if(g.pending?.kind==='effect'&&['encPick','encPay','doubleBoon','exhaustAssistant','treasureBoon','darkPick','keepOne','putBack','aidPick','aidReturn','netTop'].includes(g.pending.op))return
+ if(p.held?.length)heldActions(g,api,add,(...ops)=>push(g,...ops),begin)
  if(p.role){
    starterActions(g,p,api,add,interrupt,begin)
    eagleActions(g,p,api,add,begin,activate)
@@ -122,7 +126,7 @@ export function cardActions(g,api,add){
    const d=catalogue[c.id]
    if(!d)continue
    const free=freeItem(d)
-   if(!free&&!main||d.type==='artefact'&&!p.tablet&&!p.suitcase?.tablet)continue
+   if(!free&&!main||d.type==='artefact'&&!p.tablet&&!p.rubbing&&!p.suitcase?.tablet)continue
    if(d.effect==='gift'&&(p.hand.length<2||!offers(g,{type:'item'}).length))continue
    const exile=['exile','freeExile'].includes(d.mode)
    const use=(effect,pass=false,remove=exile)=>{
@@ -134,15 +138,15 @@ export function cardActions(g,api,add){
      if(pass)g.forcePass=true
      interrupt(g,effect)
    }
-   const label=exile?(free?'Free · exile to use ':'Exile to use '):d.type==='artefact'?(p.suitcase?.tablet?'Pay 1 suitcase tablet · ':'Pay 1 tablet · '):free?'Free · ':'Play '
+   const label=exile?(free?'Free · exile to use ':'Exile to use '):d.type==='artefact'?(p.rubbing?'Pay 1 Rushing Water tablet · ':p.suitcase?.tablet?'Pay 1 suitcase tablet · ':'Pay 1 tablet · '):free?'Free · ':'Play '
    add('use:'+c.id,label+d.name+(free?' · '+api.describe(d.effect):''),()=>use(d.effect),c.id,free)
    if(main&&handVariants[c.id]){
      const [text,effect]=handVariants[c.id]
-     add('variant:'+c.id,'Pay 1 '+(p.suitcase?.tablet?'suitcase ':'')+'tablet and exile '+d.name+' to '+text,()=>use(effect,false,true),c.id)
+     add('variant:'+c.id,'Pay 1 '+(p.rubbing?'Rushing Water ':p.suitcase?.tablet?'suitcase ':'')+'tablet and exile '+d.name+' to '+text,()=>use(effect,false,true),c.id)
    }
    if(main&&['el-artefact-11','el-artefact-12'].includes(c.id)){
      const benefit=c.id==='el-artefact-11'?'jewel':'compass arrowhead'
-     add('candle:'+c.id,'Pay 1 '+(p.suitcase?.tablet?'suitcase ':'')+'tablet and exile '+d.name+' for '+api.describe(benefit),()=>{
+     add('candle:'+c.id,'Pay 1 '+(p.rubbing?'Rushing Water ':p.suitcase?.tablet?'suitcase ':'')+'tablet and exile '+d.name+' for '+api.describe(benefit),()=>{
        begin(g);payArtefact(g,p,'tablet',1,api);api.take(p.hand,c.id);g.exile.push(c.id);put(g,benefit)
      },c.id)
    }
@@ -174,7 +178,7 @@ function guarded(g,includeTemple=false){
  return [
    ...(temple?[{s:g.lizard,name:'Lizard Temple',mine:g.players[g.active].glass===4,
      other:g.players.some((p,i)=>i!==g.active&&p.glass===4)}]:[]),
-   ...g.sites.map((s,i)=>({s,name:'site '+(i+1),mine:s.worker===g.active,other:s.worker!==null&&s.worker!==g.active})),
+   ...g.sites.map((s,i)=>({s,name:'site '+(i+1),mine:occupants(s).includes(g.active),other:occupants(s).some(seat=>seat!==g.active)})),
    ...g.camps.map(s=>({s,name:s.name,mine:s.workers.includes(g.active),other:s.workers.some(w=>w!==null&&w!==g.active)}))
  ].filter(x=>x.s.guardian)
 }
@@ -184,14 +188,20 @@ function workers(g){
    if(worker===g.active)out.push({where:'camp:'+i+':'+j,camp:i,label:c.name+' · '+(j+1),remove:()=>{c.workers[j]=null}})
  }))
  g.sites.forEach((s,i)=>{
-   if(s.worker===g.active)out.push({where:'site:'+i,level:s.level,label:'Site '+(i+1),remove:()=>{s.worker=null}})
+   if(occupants(s).includes(g.active))out.push({where:'site:'+i,level:s.level,label:'Site '+(i+1),remove:()=>removeWorker(s,g.active)})
  })
  return out
 }
 function activate(g,api,loc){
  if(loc.camp!==undefined){
+   collectMine(g,'camp:'+loc.camp,api)
    put(g,['coin coin','compass compass','tablet tablet','arrowhead','campTrade'][loc.camp])
  }else{
+   if(g.encounters){
+     revealDeck(g,loc.tile)
+     const index=g.sites.findIndex(s=>s.tile===loc.tile)
+     if(index>=0)collectMine(g,'site:'+index,api)
+   }
    const text=siteText(api.active(g),api.sites[loc.tile])
    api.log(g,'Activation · '+api.describe(text))
    put(g,text.replace('choice','drawPile'))
@@ -204,7 +214,11 @@ function discountedTravel(g,api,op,option){
    const campOnly=op==='walking'||op==='confused'
    if(campOnly&&t.type!=='camp')continue
    const offered=new Set()
-   for(const cost of discountedRoutes(t.cost,icons,discount)){
+   if(op==='leather'&&(t.type!=='site'||g.sites[t.i].tile))continue
+   const routes=discountedRoutes(t.cost,icons,discount)
+   if(op==='leather')routes.push(...discountedRoutes(t.cost,'ship',0))
+   for(const cost of new Set(routes)){
+     if(op==='leather'&&cost===t.cost&&routes.some(r=>r!==cost))continue
      const reduced={...t,cost,...(campOnly?{effect:op}:{})}
      if(op==='confused')reduced.note='Ignore this camp and activate the bottom level I tile.'
      if(op==='walking')reduced.note+=' · Then you may activate a neighbouring camp.'
@@ -260,7 +274,7 @@ export function effectChoices(g,api,add){
      more(hike?'lantern':'tablet copyIdol')
    },snackArt(i))
    required=true
- }else if(op==='copyIdol'){
+ }else if(op==='copyIdol'||op==='swimIdol'){
    g.sites.forEach((s,i)=>{
      if(!s.face)return
      const n=idolIndex(s.face)
@@ -383,15 +397,15 @@ export function effectChoices(g,api,add){
    required=true
  }else if(op==='twice'){
    option('Activate '+g.camps[q.camp].name+' again',()=>activate(g,api,q))
- }else if(['cat','camera','hat','hammock','tent','lantern','dog','binoculars','shell','stars','starSecond','staff','sandals','crown'].includes(op)){
+ }else if(['frequent','cat','camera','hat','hammock','tent','lantern','dog','binoculars','shell','stars','starSecond','staff','sandals','crown'].includes(op)){
    const places=[
      ...g.camps.map((c,camp)=>({camp,guardian:c.guardian,label:c.name,level:0,occupied:c.workers.some(w=>w!==null),mine:c.workers.includes(g.active),space:c.workers.findIndex((w,j)=>w===null&&!(j&&c.blocked))})),
-     ...g.sites.map((s,i)=>({...s,i,label:'Site '+(i+1)+' · '+(s.tile?api.describe(api.sites[s.tile]):''),occupied:s.worker!==null,mine:s.worker===g.active})).filter(s=>s.tile)
+     ...g.sites.map((s,i)=>({...s,i,label:'Site '+(i+1)+' · '+(s.tile?api.describe(api.sites[s.tile]):''),occupied:s.worker!==null,mine:occupants(s).includes(g.active)})).filter(s=>s.tile)
    ]
    for(const loc of places){
      const {camp,level,occupied,label,mine,tile}=loc
      if(op==='cat'&&!level&&occupied)option(label,()=>activate(g,api,loc))
-     if(op==='camera'&&level===1&&g.sites.some((s,j)=>s.worker===g.active&&Math.floor(j/4)===Math.floor(loc.i/4)))
+     if(op==='camera'&&level===1&&g.sites.some((s,j)=>occupants(s).includes(g.active)&&Math.floor(j/4)===Math.floor(loc.i/4)))
        option(label,()=>activate(g,api,loc),tile)
      if(op==='tent'&&mine&&(level!==2||p.compass>=2))option(label+(level===2?' · 2 compasses':''),()=>{
        if(level===2)spend('compass',2)
@@ -413,17 +427,18 @@ export function effectChoices(g,api,add){
          },i===null?null:snackArt(i))
        })
      }
-     if((op==='staff'&&level<=1||['sandals','hat','hammock'].includes(op)&&!level)&&(!level||!occupied)){
+     if(op==='frequent'&&level===1||(op==='staff'&&level<=1||['sandals','hat','hammock'].includes(op)&&!level)&&(!level||!occupied)){
        if(marked(p,level?'site':'camp',level?loc.i:camp))continue
        // Relocation needs an open space at a different site. A second camp space can be open.
        const positions=level?[0]:[0,1].filter(j=>g.camps[camp].workers[j]===null&&!(j&&g.camps[camp].blocked))
        for(const w of workers(g)){
          if(op==='hat'&&w.camp===undefined||op==='hammock'&&w.level!==1)continue
-         if(!level&&camp===w.camp)continue
+         if(!level&&camp===w.camp||level&&w.where==='site:'+loc.i)continue
          for(const j of positions)option(w.label+' → '+label+(level?'':j?' · double boot':' · single boot'),()=>{
            moveFigure(p,w.where,level?'site:'+loc.i:'camp:'+camp+':'+j)
            w.remove()
-           if(level)g.sites[loc.i].worker=g.active
+           if(level&&occupied)(g.sites[loc.i].others??=[]).push(g.active)
+           else if(level)g.sites[loc.i].worker=g.active
            else g.camps[camp].workers[j]=g.active
            activate(g,api,loc)
          },tile)
@@ -440,7 +455,7 @@ export function effectChoices(g,api,add){
      }
    }
    required=op==='starSecond'
- }else if(['journal','blade','idolResearch'].includes(op)){
+ }else if(['mineResearch','journal','blade','idolResearch'].includes(op)){
    researchChoices(g,op,api,option,more)
  }else if(op==='rescue'){
    g.rescue.forEach((id,i)=>option('Rescue · '+assistantText(id,false)+' · Gold · '+assistantText(id,true),()=>{
@@ -536,6 +551,6 @@ export function effectChoices(g,api,add){
    const gain=double?'coin '+resource:resource
    option('Gain '+api.describe(gain),()=>put(g,gain))
    option('Travel this turn · '+(double?'2 ':'1 ')+icon,()=>p.travelPool.push(...Array(double?2:1).fill(icon)))
- }else required=extraChoice(g,api,{option,cardOption,more,trade,activate})
+ }else required=encounterChoice(g,api,{option,cardOption,more,activate})??extraChoice(g,api,{option,cardOption,more,trade,activate})
  if(!required||!index)add('resolve:'+op+':'+index,index?'Skip effect':'Continue · no eligible target',()=>{g.pending=null})
 }

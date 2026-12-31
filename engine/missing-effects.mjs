@@ -1,3 +1,4 @@
+import {occupants} from './paths.mjs'
 import {hiddenFear} from './leaders.mjs'
 import {tracks} from './temples.mjs'
 import {assistantPower,assistantText} from './research.mjs'
@@ -25,11 +26,11 @@ export function missingNow(g,p,q,api,more){
  switch(q.op){
  case 'afterIdol':api.reward(g,q.i,true);break
  case 'car':case 'ship':case 'plane':p.travelPool.push(q.op);break
- case 'notes':api.change(g,'tablet',Math.min(3,p.won.length+g.sites.filter(s=>s.guardian&&s.worker===g.active).length+g.camps.filter(c=>c.guardian&&c.workers.includes(g.active)).length));break
+ case 'notes':api.change(g,'tablet',Math.min(3,p.won.length+g.sites.filter(s=>s.guardian&&occupants(s).includes(g.active)).length+g.camps.filter(c=>c.guardian&&c.workers.includes(g.active)).length));break
  case 'spectacles':case 'helmet':case 'origin':p[q.op]=true;break
  case 'dinghy':case 'motorcycle':{
    const icon=q.op==='dinghy'?'ship':'car'
-   if(g.sites.some((s,i)=>s.worker===g.active&&tracks[g.board].travel[i].split(' ').includes(icon)))api.change(g,'compass')
+   if(g.sites.some((s,i)=>occupants(s).includes(g.active)&&tracks[g.board].travel[i].split(' ').includes(icon)))api.change(g,'compass')
    break
  }
  case 'loupe':case 'feather':{

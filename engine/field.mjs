@@ -1,3 +1,5 @@
+import {encounterSites,collectMine,revealDeck} from './encounters.mjs'
+import {occupants} from './paths.mjs'
 import {availableSnacks,marked,location,leave,whispers,slotValues,fearSlot,canInvoke,exileTile} from './paths.mjs'
 import {capacity,exileCard,blue,blueBenefit,roleArt,fly,deploy,income,recoverDelivery,delivery,canDeliver} from './leaders.mjs'
 import {guardian,travel,artId,cardName,describe,payments,reservedCards} from './payments.mjs'
@@ -8,7 +10,7 @@ import {cardActions,effectChoices,runEffects,migrate,interrupt} from './effects.
 // Image IDs stay stable when decks are shuffled.
 import {siteText} from './missing-effects.mjs'
 import {setup,idolNames,idolIndex,idolEffects,playerLabel} from './setup.mjs'
-export const sites={
+export const sites={...encounterSites,
  'el-site1-0':'fear coin tablet arrowhead','el-site1-1':'fear draw jewel','el-site1-2':'arrowhead upgrade',
  'el-site1-3':'compass compass tablet','el-site1-4':'tablet tablet upgrade',
  'el-site2-0':'fear compass arrowhead jewel','el-site2-1':'coin tablet tablet lantern','el-site2-2':'coin arrowhead upgrade draw',
@@ -56,6 +58,7 @@ function complete(g,i,discover){
      g.pending={kind:'effect',op:'trackOffer',i,title:'Tracking · draw two guardians?'}
      return
    }
+   if(!g.guardians.length){g.pending=null;return}
    s.guardian=g.guardians.shift()
    const {cost,boon}=guardian(s.guardian)
    log(g,'Guardian at site '+(i+1)+' · '+describe(cost)+' · Boon — '+boon)
@@ -73,9 +76,11 @@ function reward(g,i,discover){
    delete active(g).scouting
    s.tile=deck.shift()
  }
+ collectMine(g,'site:'+i,api)
+ revealDeck(g,s.tile)
  const text=siteText(active(g),sites[s.tile])
  log(g,'Site '+(i+1)+' · '+describe(text))
- if(s.tile.startsWith('el-')){
+ if(s.tile.startsWith('el-')||s.tile.startsWith('me-')){
    // Finish the reward (including camp choices) before revealing the guardian.
    g.effects.unshift(...text.split(' ').map(op=>({op})),{op:'siteEnd',i,discover})
    return
@@ -169,7 +174,7 @@ function advance(g,pass){
  }
  const needs=guardianReturns(g)
  g.returns=needs.map((n,i)=>({cards:0,tiles:0,blocked:g.players[i].mask?n:0}))
- for(const s of g.sites)s.worker=null
+ for(const s of g.sites){s.worker=null;delete s.others}
  for(const c of g.camps)c.workers=[null,null]
  for(const [i,p] of g.players.entries()){
    p.archaeologists=capacity(p)
@@ -185,7 +190,7 @@ function advance(g,pass){
 // A guardian at camp applies to every returning archaeologist there.
 export function guardianReturns(g){
  const needs=g.players.map(p=>g.lizard?.guardian?Number(p.glass===4)+Number(p.book===4):0)
- for(const s of g.sites)if(s.guardian&&s.worker!==null)needs[s.worker]++
+ for(const s of g.sites)if(s.guardian)for(const seat of occupants(s))needs[seat]++
  for(const c of g.camps)if(c.guardian)for(const i of c.workers)if(i!==null)needs[i]++
  return needs
 }
@@ -252,7 +257,7 @@ export function target(g,type,i,slot=0){
    label='Overcome · Site '+(i+1)
    note='Boon · '+guard.boon+' · 5 points'
    image=s.guardian
-   if(s.worker!==g.active)reason='Your archaeologist must be here'
+   if(!occupants(s).includes(g.active))reason='Your archaeologist must be here'
  }else{
    check(type==='site'&&s)
    const route=tracks[g.board].travel[i]
@@ -308,6 +313,7 @@ function commit(g,t,pay){
      if(tile)g.effects.unshift({op:'fromStack',tile})
      return
    }
+   collectMine(g,'camp:'+t.i,api)
    if(t.effect==='walking')g.effects.unshift({op:'neighbour',camp:t.i})
    if(t.i===4)g.pending={kind:'discard'}
    else for(const k of campRewards[t.i].split(' '))change(g,k)
@@ -367,7 +373,7 @@ function choices(g){
  }
  if(q?.kind==='effect'){
    effectChoices(g,api,add)
-   if(['darkPick','keepOne','putBack','aidPick','aidReturn','netTop'].includes(q.op))return list
+   if(['encPick','encPay','doubleBoon','exhaustAssistant','treasureBoon','darkPick','keepOne','putBack','aidPick','aidReturn','netTop'].includes(q.op))return list
  }else if(q){
    if(q.kind==='idolRefresh')for(const a of p.assistants)if(a.used)add('refresh:'+a.id,'Refresh assistant',()=>{a.used=false;finish()},a.id,false,a.gold)
    if(q.kind==='exile')exile('exile:',finish,false)

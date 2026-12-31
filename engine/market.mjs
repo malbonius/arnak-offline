@@ -42,6 +42,9 @@ export function offers(g,{type,discount=0,peek=false,gain=false}={}){
 }
 // Spend restricted tokens first. Ordinary costs elsewhere never see these tokens.
 export function payArtefact(g,p,key,cost,api){
+ if(key==='tablet'&&p.rubbing&&cost){
+   p.rubbing--;g.supply.tablet++;cost--
+ }
  const packed=Math.min(cost,p.suitcase?.[key]||0)
  if(packed){
    p.suitcase[key]-=packed

@@ -20,7 +20,7 @@ export const campNames=['Two coins','Two compasses','Two tablets','Arrowhead','D
 export const thresholds=tracks.bird.bonuses.flat()
 export const distribution={idols:[3,3,3,3,2,2],bonuses:[3,3,3,3,3,3]}
 const range=n=>Array.from({length:n},(_,i)=>i)
-function shuffled(values,seed,stream){
+export function shuffled(values,seed,stream){
   const list=values.slice()
   let state=(seed+Math.imul(stream,0x9e3779b9))>>>0
   for(let i=list.length-1;i>0;i--){
@@ -62,10 +62,11 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   })
   const mix=(arr,id)=>shuffled(arr,seed,id)
   const extra=(n,key)=>el?range(n).map(i=>'el-'+key+i):[]
-  const stack=(n,key,id,added)=>mix([...range(n).map(i=>key+i),...extra(added,key==='guardian'?'guardian-':key)],id)
+  const stack=(n,key,id,added)=>mix([...range(n).map(i=>key+i),...extra(added,key==='guardian'?'guardian-':key),
+    ...(options.encounters?range(key==='site1-'?4:1).map(i=>'me-'+key+i):[])],id)
   const items=mix([...Object.keys(cards.item),...extra(18,'item-'),...more(21,'item-')],10)
   let artefacts=mix([...Object.keys(cards.artefact).filter(id=>!el||id!=='artefact-1-4'),...extra(13,'artefact-'),...more(13,'artefact-')],11)
-  const overlay={}
+  const overlay=options.encounters?{encounters:{decks:{},discard:[]}}:{}
   if(monkey){
     const fixed=artefacts.findIndex(id=>allCards[id].cost===3)
     if(fixed<0)throw Error('Missing three-compass artefact')

@@ -2,7 +2,7 @@ import {payments} from './payments.mjs'
 import {trackFor,bookLimit} from './temples.mjs'
 const bonus=['exile','compass','draw','upgrade','coin','tablet']
 function discounted(cost,op){
- const remove=op==='blade'?['arrowhead','tablet tablet']:op==='idolResearch'?['jewel']:['']
+ const remove=op==='mineResearch'?['tablet tablet']:op==='blade'?['arrowhead','tablet tablet']:op==='idolResearch'?['jewel']:['']
  if(op==='journal')return [[]]
  return [...new Set(remove.map(pattern=>{
    const due=cost.split(' ')
