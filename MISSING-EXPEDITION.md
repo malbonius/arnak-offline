@@ -2,7 +2,21 @@
 
 [Release roadmap](ROADMAP.md) · [Installation](README.md)
 
-**1.11.0 delivered.** Select **Encounter sites** in **New setup** to use the five new sites. The shared supply still has its own switch. See the [installation guide](README.md) for the v2 artwork and the single-sheet repair. The five original ZIPs contain 114 source files. The app uses 82 for standard play.
+**1.12.0 delivered.** The Journalist is playable with the six Expedition Leaders. Select **Encounter sites** in **New setup** to use the five new sites. The shared supply still has its own switch. See the [installation guide](README.md) for the v2 artwork and the single-sheet repair. The five original ZIPs contain 114 source files. The app uses 82 for standard play.
+
+## Journalist
+
+See [how to play](README.md#play-as-the-journalist) for setup and controls. The rulebook and player aid give the following checks for pages 5–7.
+
+| Component | Check |
+| --- | --- |
+| Starting deck | Interview, Exploration, Reporting, Investigation and two Fear cards |
+| Articles | Twelve site tokens and three features at two seats, two features at three or four seats |
+| Newspapers | Two different tiles from four, with a random side up on each. All eight faces and 40 spaces are covered by tests. |
+| Idol slots | The first three score 2, 3 and 4 if empty. The two slots unlocked through publication carry no empty-slot points. |
+| Saves | Preserve newspaper sides, tokens on sites, features left, ready and published articles and unresolved payments. Reject duplicate articles, changed faces and publication out of order. |
+
+**Lizard Temple ruling.** The owner confirmed that a notebook reaching row 4 first stops and risks Fear while the guardian remains face down. Only a magnifying glass reveals the guardian. A notebook on the row can then challenge it. The guardian must be defeated before either token can move beyond the row.
 
 ## Encounter sites
 
@@ -78,8 +92,8 @@ For future large scan sets, open **tools/split-artwork.html** in a browser. Sele
 | 1.9.0 · Delivered | Artwork inventory and import | Initial pack and gallery. The v2 pack corrects the chapter inventory. |
 | 1.10.0 · Delivered | Common supply | All 34 market cards, both sides of four assistants, three guardians and four idol effects. |
 | 1.11.0 · Delivered | Encounter sites and cards | Shuffle a chapter deck when first needed. Resolve the left choice now or keep the right choice for its printed timing. Discard once. Preserve unplayed encounters, deck order and pending choices on restore. |
-| 1.12.0 · Next | Journalist | Test the notebook’s one-row lead, site travel, feature articles, two random newspapers, publishing order, reporting thresholds and blue slot unlocks. |
-| 1.13.0 | Mechanic and complete leader setups | Check the four widget pairs, round I, III and V choices, Teamwork, wheel rotation and effect order. Rusty joins in round III and cannot be exchanged. Enable eligible three- and four-seat simple leader line-ups. |
+| 1.12.0 · Delivered | Journalist | Test the notebook’s one-row lead, site travel, feature articles, two random newspapers, publishing order, reporting thresholds and blue slot unlocks. |
+| 1.13.0 · Next | Mechanic and complete leader setups | Check the four widget pairs, round I, III and V choices, Teamwork, wheel rotation and effect order. Rusty joins in round III and cannot be exchanged. Enable eligible three- and four-seat simple leader line-ups. |
 | 1.14.0 | Waterfall Temple | Test both island sides, moving cataract costs, the hidden level I sites, notebook detour, unused idol shortcut and bottom draws. Save during the hidden selection. |
 | 1.15.0 | Tree Temple | Reserve two hidden idol stacks of one per player before dealing sites. Test chamber claims, occupied slots, notebook choices, the artefact gate and early temple tiles. |
 | 1.16.0 | Combined release review | Recheck previous games, every supported module combination, legal leader line-ups, final scores, hidden information, backups, upgrades and touch controls. Record actual physical devices tested separately. |

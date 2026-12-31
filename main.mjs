@@ -1,6 +1,8 @@
 import {events,chapterOf} from './engine/encounters.mjs'
 import {snacks,snackArt,snackLabel,snackCost,availableSnacks,slotValues,fearSlot,pileSize,fearCount} from './engine/paths.mjs'
-import {roles,leaderCards,roleArt,blueBenefit,placed,hiddenFear,delivery,canDeliver,income} from './engine/leaders.mjs'
+import {unlocked,articleArt,articleCosts,paperArt} from './engine/journalist.mjs'
+import {pressPanel,reportingText} from './press-ui.mjs'
+import {availableRoles,boardArt,leaderCards,roleArt,blueBenefit,placed,hiddenFear,delivery,canDeliver,income} from './engine/leaders.mjs'
 import {leaderBoard,roleLabel,caseText} from './leader-board.mjs'
 import {paymentStep} from './payment-picker.mjs'
 import {enablePinch} from './pinch.mjs'
@@ -270,8 +272,8 @@ function render(replace=false){
   const snake=game.board==='snake',name=trackFor(game).name
   document.title='Arnak Offline · '+name
   $('h1').textContent=name
-  const incompleteME=game.options.me&&missingME()||game.options.encounters&&missingEvents()
-  const incomplete=incompleteME||overlayArt(game)&&!art[overlayArt(game)]||game.players.some(p=>p.role&&(!art['el-board-'+p.role.toLowerCase()]||!art[roleArt(p)]||
+  const incompleteME=game.players.some(p=>p.press&&(!art[boardArt(p)]||!art[roleArt(p)]||p.press.papers.some(id=>!art[paperArt(id)])||Object.keys(sets.me.parts).some(id=>/^me-(starter-[0-3]$|article-|aid-journalist)/.test(id)&&!art[id])))||game.options.me&&missingME()||game.options.encounters&&missingEvents()
+  const incomplete=incompleteME||overlayArt(game)&&!art[overlayArt(game)]||game.players.some(p=>p.role&&(!art[boardArt(p)]||!art[roleArt(p)]||
     !art['el-day-'+p.colour]||!art['el-night-'+p.colour]||p.role==='Falconer'&&!art['el-eagle']||p.suitcase&&!art['el-suitcase']||p.snacks&&snacks.some(i=>!art[snackArt(i)])||Object.keys(leaderCards).some(id=>leaderCards[id].role===p.role&&!art[id])))||game.options.pool==='el'&&missingCommon()||game.options.staff==='red'&&!art['el-staff']
   $('#modules').textContent=(overlayArt(game)?islandName(game)+' · ':'')+poolName(game)+' · '+staffName(game)+' · Five rounds'
   $('#banner').hidden=!!(art.board&&(!snake||art.snake)&&!incomplete)
@@ -321,7 +323,7 @@ function renderPlayer(){
   const canSlot=mine&&p.idols>0&&p.slots.filter(Boolean).length<slotValues(p).length&&actions(game).some(a=>a.id.startsWith('slot:'))
   let mat
   if(p.role){
-    mat=leaderBoard(p,game,e,{make,button,img,tile,inspect,hues,canSlot,idolMenu,legal:mine?actions(game):[],ability:()=>leaderMenu(p)})
+    mat=leaderBoard(p,game,e,{make,button,img,tile,inspect,hues,canSlot,idolMenu,legal:mine?actions(game):[],ability:k=>leaderMenu(p,Number.isInteger(k)?k:0)})
   }else if(art.board){
     mat=make('div','mat')
     const face=tile('player'+p.colour,playerLabel(p)+' player board',p.archaeologists+' in camp · '+p.deck.length+' in deck')
@@ -440,7 +442,10 @@ function renderPlayer(){
       if(!hand&&snack>=0)b.append(art[snackArt(snack)]?Object.assign(img(snackArt(snack),snackLabel[snack]),{className:'spentSnack'}):make('span','','Snack spent'))
       if(mine&&hand){
         b.onclick=()=>{
-          const message=c.id==='me-item-3'?'Notebook · '+p.book+' rows. Choose '+[1,3,5].filter(n=>p.book>=n).length+' different benefits.':
+          const message=c.id==='me-starter-2'?'Reporting · '+reportingText(p.press)+'. Published articles still count.':
+            c.id==='me-starter-3'?p.press.features.length+' feature articles left. Pay one plane after gaining a compass.':
+            c.id==='me-starter-0'?'Move a top supply assistant to the bottom without using it.':
+            c.id==='me-item-3'?'Notebook · '+p.book+' rows. Choose '+[1,3,5].filter(n=>p.book>=n).length+' different benefits.':
             c.id==='me-item-8'?'Guardians overcome · '+p.won.length+'. Choose '+Math.min(4,p.won.length)+' different benefits.':
             c.id==='me-item-20'?'Exile this card and discard another card from your hand to gain an item.':
             c.id===hiddenFear?'Travel only · −2 VP while held. Exile to gain Fear in play and 1 compass.':
@@ -564,6 +569,7 @@ function renderSurface(){
       token.style.borderRadius='50%'
       token.onclick=open
     }
+    const press=game.players.find(p=>p.press)?.press
     game.sites.forEach(({face,hidden,level,worker,others,tile,guardian:guard},i)=>{
       const [x,y]=sites[i],open=()=>locationMenu('site',i)
       const zone=piece('','Site '+(i+1),x,y-22,84,'',null,120)
@@ -582,6 +588,12 @@ function renderSurface(){
         zone.onclick=()=>menu()
       }
       markSnack('site:'+i,x+31,y+20,open)
+      const article=press?.sites[i]
+      if(article&&art[articleArt(article)]){
+        const token=piece(articleArt(article),'Article · Site '+(i+1),x,y+46,37)
+        token.onclick=()=>active(game).press&&actions(game).some(a=>a.id.startsWith('write:'+i+':'))?writeArticle(i,open):open()
+        if(active(game).press&&(worker===game.active||others?.includes(game.active)))token.classList.add('articleHere')
+      }
       markCoin('site:'+i,x-30,y-4,open)
       mark(worker,x-(others?16:0),y+26,!face&&!tile?()=>menu():open,'site:'+i)
       if(others)mark(others[0],x+16,y+26,open,worker===others[0]?'second':'site:'+i)
@@ -719,7 +731,8 @@ matchMedia('(max-height:520px) and (min-width:530px)').addEventListener('change'
   $('aside').scrollTop=0
 })
 const staffRule=value=>value==='red'?'Exile the two nearest cards on each side before moving. Round I has only one artefact.':'Exile the nearest card on each side before moving.'
-let roster=[...roles]
+const rosterOptions=()=>availableRoles($('#meChoice').checked)
+let roster=[...rosterOptions()]
 const playingLeaders=()=>$('#poolChoice').value==='leaders'
 function dealPreview(){
   const island=$('#boardChoice').value==='snake'?'Snake':'Bird'
@@ -734,15 +747,20 @@ function dealPreview(){
   $('#dealPreview').textContent=[content+($('#encounterChoice').checked?' + Encounters':''),temple,staff].join(' · ')+'\n'+seats(players)
 }
 function roleFields(){
+  const allowed=rosterOptions()
+  // Keep the other seats in place when the Journalist becomes unavailable.
+  const spare=roster.filter(r=>allowed.includes(r)&&!roster.slice(0,+$('#count').value).includes(r))
+  roster=roster.slice(0,+$('#count').value).map(r=>allowed.includes(r)?r:spare.shift()).filter(Boolean)
+  roster.push(...spare,...allowed.filter(r=>!roster.includes(r)&&!spare.includes(r)))
   dealPreview()
   $('#roles').hidden=!playingLeaders()
   if(!playingLeaders())return
   $('#assignments').replaceChildren(...roster.slice(0,+$('#count').value).map((role,i)=>{
     const label=make('label'),select=make('select')
     label.append(make('span','',draftNames[i]?.trim()||draft[i]))
-    if(art['el-role-'+role.toLowerCase()])label.prepend(img('el-role-'+role.toLowerCase(),''))
+    if(art[roleArt({role})])label.prepend(img(roleArt({role}),''))
     select.setAttribute('aria-label','Seat '+(i+1)+' leader')
-    for(const r of roles)select.add(new Option(r,r,false,r===role))
+    for(const r of allowed)select.add(new Option(r,r,false,r===role))
     select.onchange=()=>{
       const j=roster.indexOf(select.value)
       ;[roster[i],roster[j]]=[roster[j],roster[i]]
@@ -753,7 +771,7 @@ function roleFields(){
   }))
 }
 $('#randomRoles').onclick=()=>{
-  roster=[...roles]
+  roster=[...rosterOptions()]
   for(let i=roster.length-1;i>0;i--){
     const j=Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*(i+1))
     ;[roster[i],roster[j]]=[roster[j],roster[i]]
@@ -764,6 +782,7 @@ function moduleInfo(){
   const expanded=$('#poolChoice').value!=='base',staff=$('#staffChoice').value
   $('#poolInfo').textContent=playingLeaders()?'Choose 2–4 expeditions with the expanded supply. Each seat needs a different leader.':expanded?'Base game and Expedition Leaders components with standard player boards.':'Original cards and tiles.'
   const me=$('#meChoice').checked
+  if(playingLeaders())$('#poolInfo').textContent+=me?' The Journalist is available.':' Tick The Missing Expedition to add the Journalist.'
   $('#meInfo').hidden=!me
   $('#meInfo').textContent=(expanded?'Both expansions':'Base game and The Missing Expedition')+' · '+(expanded?'79 items and 60 artefacts':'61 items and 48 artefacts')+'.'+(me&&missingME()?' Add The Missing Expedition pack in Artwork for all pictures.':'')
   if($('#encounterChoice').checked){
@@ -781,7 +800,7 @@ $('#trackChoice').onchange=()=>{
   if($('#trackChoice').value!=='printed'&&$('#poolChoice').value==='base')$('#poolChoice').value='el'
   boardInfo();moduleInfo();orderFields()
 }
-$('#encounterChoice').onchange=$('#meChoice').onchange=()=>{moduleInfo();dealPreview()}
+$('#encounterChoice').onchange=$('#meChoice').onchange=()=>{moduleInfo();roleFields()}
 $('#staffChoice').onchange=()=>{moduleInfo();dealPreview()}
 let draft=[],draftNames=[]
 function boardInfo(){
@@ -818,9 +837,9 @@ function orderFields(){
 $('#new').onclick=()=>{
   draftNames=game.players.map(p=>p.name||'')
   draft=[...state.order,...colours.filter(c=>!state.order.includes(c))]
-  roster=game.options.leaders[0]?[...game.options.leaders,...roles.filter(r=>!game.options.leaders.includes(r))]:[...roles]
-  $('#poolChoice').value=game.options.leaders[0]?'leaders':game.options.pool
   $('#meChoice').checked=!!game.options.me
+  roster=game.options.leaders[0]?[...game.options.leaders,...rosterOptions().filter(r=>!game.options.leaders.includes(r))]:[...rosterOptions()]
+  $('#poolChoice').value=game.options.leaders[0]?'leaders':game.options.pool
   $('#encounterChoice').checked=!!game.options.encounters
   $('#staffChoice').value=game.options.staff
   moduleInfo()
@@ -1047,7 +1066,9 @@ function guardianPanel(){
   const {guardian:id,revealed}=game.lizard
   if(!id){box.append(make('p','flag','Guardian defeated. Both paths are open.'));return}
   if(!revealed){
-    box.append(make('p','flag','The first glass here reveals the guardian. It blocks both tokens from advancing beyond row 4.'))
+    const p=active(game)
+    const risk=p.book===4?(p.mask?' War Mask protects you this round.':' Your notebook risks 1 Fear at round end, even while the guardian is face down.'):''
+    box.append(make('p','flag','The first glass here reveals the guardian. It blocks both tokens from advancing beyond row 4.'+risk))
     return
   }
   const t=templeTarget(),p=active(game)
@@ -1062,7 +1083,8 @@ function researchMenu(spot){
   const p=active(game),routes=previewRoutes().filter(r=>!spot||atSpace(r,spot))
   const status='Glass '+p.glass+' · Notebook '+bookPosition(p)+' · '+researchPoints(p)+' research VP'+(game.options.track==='snake'||game.lizard?' · Unslotted idols '+p.idols:'')
   panel(spot?locationName(spot):'Research',status)
-  if(game.lizard&&(spot?.row===4||game.lizard.guardian&&game.lizard.revealed&&(!spot||spot.row>4)))guardianPanel()
+  if(p.press&&!spot)box.append(make('p','sub','Preliminary Findings · Your notebook may move one row ahead of your glass.'))
+  if(game.lizard&&(spot?.row===4||game.lizard.guardian&&(game.lizard.revealed||p.book===4)&&(!spot||spot.row>4)))guardianPanel()
   if(game.lizard&&spot?.row===6){
     if(spot.col===0)box.append(make('p','flag','Pay an unslotted idol. Remove it from the game.'))
     box.append(make('p','sub','Spare idols · '+game.lizard.spares.length))
@@ -1230,6 +1252,7 @@ function result(){
   for(const text of game.log.slice(game.lastMain??-1))box.append(make('div','event',text))
   const s=game.sites[game.lastSite]
   if(s?.tile)showPiece(s.tile,'Site '+(game.lastSite+1))
+  if(active(game).press&&actions(game).some(a=>/^(write|publish):/.test(a.id)))box.append(button('Write or publish an article',()=>leaderMenu(active(game)),'gold wide'))
   if(s?.guardian)showPiece(s.guardian,'Guardian · '+describe(guardian(s.guardian).cost))
   for(const a of actions(game))if(a.free&&a.id.startsWith('encounter:'))option(a)
   box.append(endButton())
@@ -1247,9 +1270,10 @@ function freeOptions(back){
   const opts=actions(game).filter(a=>a.free)
   if(!opts.length)box.append(make('p','sub','No free effects available. Travel boons appear when paying.'))
   let group=''
+  if(opts.some(a=>a.id.startsWith('publish:')||a.id.startsWith('write:')))box.append(button('Write or publish an article',()=>leaderMenu(active(game)),'gold wide'))
   if(active(game).role&&opts.some(a=>a.id.startsWith('slot:')))box.append(button('Use an idol · choose slot',()=>idolMenu(),'wide'))
   for(const a of opts){
-    if(active(game).role&&a.id.startsWith('slot:'))continue
+    if(a.id.startsWith('write:')||a.id.startsWith('publish:')||active(game).role&&a.id.startsWith('slot:'))continue
     const type=a.id.startsWith('encounter:')?'Kept encounters':a.id.startsWith('eagle:')?'Return the eagle':a.id.startsWith('slot')?'Idols · Fill the leftmost slot':/^((el|me)-)?guardian/.test(a.id)?'Guardian · '+guardian(a.id.split(':')[0]).boon:a.id.startsWith('assist:')?'Assistants':'Play a free card'
     if(group!==type){group=type;box.append(make('h3','',type))}
     option(a,back)
@@ -1271,6 +1295,7 @@ function menu(mode){
   if(q){
     panel(q.title||choiceTitle[q.kind],q.op==='encounter'?'':q.kind==='keep'?'Discard individual cards, then keep the rest. You will draw back up to '+(p.calendar?'six.':'five.'):'Finish this choice before continuing. You can reopen it with Resolve.')
     if(['mineResearch','journal','blade','idolResearch'].includes(q.op))box.append(button('View research routes',()=>researchMenu(),'wide'))
+    if(q.op==='feature')box.append(make('p','flag',p.press.features.length+' features left · '+(actions(game).some(a=>a.trip)?'Pay a plane or skip.':'No plane available. You can use free actions or skip.')))
     if(q.op==='encounter'){
       const card=events[q.id]
       if(art[q.id]){
@@ -1334,6 +1359,10 @@ function menu(mode){
         sides.append(b)
       }
       box.append(sides)
+    }else if(q.op==='feature'&&choices.some(a=>a.trip)){
+      const rows=choices.filter(a=>a.trip).map(a=>({command:a.id,pay:a.trip.pay,cost:'plane'}))
+      paymentPicker(choices[0].trip.target,rows,()=>menu())
+      for(const a of choices)if(!a.trip)option(a)
     }else if(choices.some(a=>a.trip))tripDestinations(choices)
     else for(const a of choices)option(a)
     if(q.kind!=='keep'&&actions(game).some(a=>a.free)){
@@ -1415,7 +1444,20 @@ function confirmPass(){
   if(actions(game).some(a=>a.free))box.append(button('Free actions',()=>menu('free'),'wide'))
   box.append(button('Back',()=>menu(),'wide'))
 }
-function leaderMenu(p){
+function writeArticle(i,back){
+  const opts=actions(game).filter(a=>a.id.startsWith('write:'+i+':'))
+  if(!opts.length)return menu()
+  const t=opts[0].trip.target
+  panel(t.label,'Free action · pay one '+articleCosts(game,i).join(' or ')+'.')
+  showPiece(opts[0].image,'Article · Site '+(i+1))
+  paymentPicker(t,opts.map(a=>({command:a.id,pay:a.trip.pay,cost:a.trip.target.cost})),()=>writeArticle(i,back))
+  box.append(button('Back',back,'wide'))
+}
+function leaderMenu(p,k=0){
+  if(p.press){
+    const opts=p===active(game)?actions(game):[]
+    return pressPanel(game,p,opts,k,{make,button,img,panel,box,option,inspect,write:writeArticle,back:()=>menu()})
+  }
   if(p.snacks){
     panel('Explorer’s snacks','Choose a destination first. To move again, pay for a snack as well as travel. You cannot revisit a marked site this round. Other players can.')
     const usable=availableSnacks(p,game.round)
@@ -1493,8 +1535,8 @@ function idolMenu(index){
     const grid=make('div','slotGrid')
     for(let i=0;i<p.slots.length;i++){
       const b=button('Slot '+(i+1)+' · '+slotValues(p)[i]+' VP',()=>idolMenu(i),i>=2?'blueSlot':'')
-      b.disabled=!!p.slots[i]
-      b.append(make('span','sub',p.slots[i]?'Filled':(i<2?'Standard':'Blue')+(fearSlot(p,i)?' · gain Fear':'')))
+      b.disabled=!!p.slots[i]||!unlocked(p,i)
+      b.append(make('span','sub',p.slots[i]?'Filled':!unlocked(p,i)?'Publish all four in the '+(i===3?'top':'middle')+' row':(i<2?'Standard':'Blue')+(fearSlot(p,i)?' · gain Fear':'')))
       grid.append(b)
     }
     box.append(grid,make('p','sub','Blue benefit · '+blueBenefit(p)))
@@ -1626,6 +1668,15 @@ function locationMenu(type,i){
   if(camp&&game.camps[i].guardian)list.unshift(target(game,'campGuard',i))
   if(!camp&&!temple&&s.guardian)list.unshift(target(game,'guard',i))
   panel(temple?'Temple guardian':camp?game.camps[i].name:'Island site '+(i+1),camp?'Choose an open worker space.':'Choose a payment to review it before committing.')
+  if(!camp&&!temple){
+    const writer=game.players.find(p=>p.press)
+    if(writer?.press.sites[i]){
+      const cost=articleCosts(game,i).join(' or ')
+      if(writer===active(game)&&actions(game).some(a=>a.id.startsWith('write:'+i+':')))
+        box.append(button('Write article · '+cost,()=>writeArticle(i,again),'gold wide'))
+      else box.append(make('p','sub','Article · '+playerLabel(writer)+' · '+cost+' with an archaeologist here'))
+    }
+  }
   if(!temple){
     const owner=game.players.find(p=>p.mine?.includes((camp?'camp:':'site:')+i))
     if(owner)box.append(make('p','flag','Abandoned Mine · '+playerLabel(owner)+' collects a coin on activation.'))

@@ -631,3 +631,30 @@ html{scroll-padding-top:62px}
  .encSides{display:flex;flex-direction:column}
  #moves:has(.encFace) details{clear:both}
 }
+
+/* Journalist board and the two separate newspaper tiles. */
+.journalistMat{aspect-ratio:1270/328}
+.journalistMat .pile{left:1.55%;width:13.45%;top:5%}
+.journalistMat .matAssistant{left:53.7%;width:9.1%}
+.journalistMat .roleSlot{width:5%}
+.journalistMat .roleSlot.notOpen{background:#092122b5}
+.journalistMat .roleSlot.open{background:#edc38122}
+.journalistMat .featureToken{position:absolute;top:0;width:5.7%;height:10%;object-fit:cover;border-radius:6%;pointer-events:none}
+.paperMini,.printMark{display:grid;place-items:center;position:absolute;min-height:0;background:transparent;border:0;padding:0}
+.paperMini{top:26%;width:11.5%;aspect-ratio:579/624;color:#25190b;font-size:10px}
+.paperMini img,.pressFace>img{display:block;width:100%;height:auto;border-radius:7%}
+.printMark img{width:96%;height:94%;object-fit:contain;filter:drop-shadow(0 1px 3px #241308ce)}
+.printMark{overflow:hidden;color:#291a0d;font-size:13px;border-radius:8px}
+.pressFace{position:relative;width:min(100%,305px,46dvh);margin:14px auto}
+.pressFace .canPrint{box-shadow:inset 0 0 0 3px #0e6553,inset 0 0 0 5px #ffe899}
+.pressFace .locked{background:#142c2b9c}
+.pressFace .printMark:focus-visible,.pressFace .printMark:hover{outline:2px solid #fff3bd;outline-offset:0}
+.paperTabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:6px 0}
+.articleCrate{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.articleCrate img{width:39px;border-radius:4px}
+.piece.articleHere{outline:2px solid var(--gold);z-index:2}
+@media(max-height:500px) and (min-width:570px){
+ .pressFace{float:left;width:42%;margin:0 12px 12px 0}
+ #moves:has(.pressFace) .place,#moves:has(.pressFace) .pressFace+.wide{width:53%}
+ #moves:has(.pressFace) .flag{clear:both}
+}

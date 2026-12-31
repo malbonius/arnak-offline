@@ -1,3 +1,4 @@
+import {checkPress} from './engine/journalist.mjs'
 import {events,chapterDeck,chapterOf,validEncounterPayment} from './engine/encounters.mjs'
 import {occupants} from './engine/paths.mjs'
 import {arrivalsFor} from './engine/research.mjs'
@@ -177,6 +178,7 @@ export function validate({n,s,i,order,view,game:g}){
  }
  for(const q of [g.pending,...g.effects.map(e=>e.value)].filter(Boolean)){
    const current=g.players[g.active]
+   if(['interview','feature','pressItem','pressArtefact','pressIdol'].includes(q.op))check(current.role==='Journalist')
    if(['ritual','ritualBuy','blindsight'].includes(q.op))check(current.role==='Mystic')
    if(['scoutOffer','scoutPick','snackMap','snackHike','copyIdol'].includes(q.op))check(current.role==='Explorer')
    if(['scoutOffer','scoutPick','blindsight'].includes(q.op)){
@@ -208,6 +210,7 @@ export function validate({n,s,i,order,view,game:g}){
    if(p.glass!==8)check(p.templeScore==null)
    check(list(p.slots)&&p.slots.length<=slotValues(p).length&&list(p.won)&&list(p.assistants)&&list(p.templeTiles)&&list(p.travelPool))
    check((p.role??null)===g.options.leaders[seat])
+   checkPress(p,base.players[seat].press,check)
    check(int(p.archaeologists,capacity(p))&&p.archaeologists+workers.filter(w=>w===seat).length+Number(!!p.specialist)===capacity(p))
    if(p.role==='Explorer'){
      check(list(p.snacks,3)&&(g.round>=3||p.snacks[0]===null))

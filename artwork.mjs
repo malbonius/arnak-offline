@@ -235,7 +235,7 @@ export function initArt(key,render){
     row.append(choose,browse,input)
     inputs.push(input,choose)
     card.append(title,meter)
-    if(k==='me')card.append(el('p','sub','Enable the shared components and encounter sites separately in New setup. The new leaders and temples are available to browse only.'))
+    if(k==='me')card.append(el('p','sub','Enable the shared components and encounter sites separately in New setup. Choose the Journalist with Expedition Leaders and The Missing Expedition enabled. The Mechanic and new temples are available to browse only.'))
     card.append(row,status,list)
     $('#artSets').append(card)
     controls[k]={key:k,count,meter,status,list,browse,choose}

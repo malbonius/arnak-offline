@@ -1,6 +1,6 @@
 # Arnak Offline · Expansion roadmap
 
-**Current version — 1.11.0.** Monkey Temple and Lizard Temple work over either island with either staff. Play with ordinary expeditions or choose two to four of the six leaders. The printed tracks and base-only setup remain available.
+**Current version — 1.12.0.** Monkey Temple and Lizard Temple work over either island with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist to the original six. The printed tracks and base-only setup remain available.
 
 **Expedition Leaders review — delivered.** All 72 expanded configurations completed five rounds. See the [release review](EXPEDITION-LEADERS.md#180--release-review) for test coverage, device limitations and two provisional Lizard Temple interpretations.
 
@@ -14,7 +14,9 @@
 
 **1.11.0 delivered.** Five optional sites use 48 standard encounters. The app saves the order of every open deck, held cards and unresolved effects. The corrected private pack contains 162 images.
 
-**Next up is 1.12.0.** Add the Journalist, including notebook movement, reporting, articles and newspapers. The Mechanic, eligible simple leaders, Waterfall Temple and Tree Temple follow in separate releases.
+**1.12.0 delivered.** The Journalist can lead with the notebook, write site and feature articles, publish in two newspapers and unlock two additional blue idol slots.
+
+**Next up is 1.13.0.** Add the Mechanic, the machine wheel, widgets and Rusty. Allow the Prospector and Traveller only in the rulebook line-ups alongside the Journalist and Mechanic. Waterfall Temple, Tree Temple and a combined release review follow. The wider interface review will follow the standard expansion content.
 
 ## Expedition Leaders release history
 
