@@ -1,19 +1,26 @@
-# Arnak Offline · 1.7.0
+# Arnak Offline · 1.8.0
 
 Play two to four expeditions with standard boards or choose from all six Expedition Leaders. Choose Bird or Snake island, its printed research track, Monkey Temple or Lizard Temple, and either moon staff. One person controls every seat on the same device. The game runs locally after the first online visit.
 
-## Update from 1.6.0
+## Update from 1.7.0
 
-1. Extract **Arnak-Offline-1.7.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add the new files and keep everything else. No build step is required. Suggested tag — v1.7.0.
-2. Publish the merged folder at the same HTTPS address. Open the game online in the same browser profile. Allow the new files to download, close all Arnak tabs and installed app windows, wait a few seconds for the update to activate, then reopen. Check for **1.7.0** and **Offline ready** before disconnecting.
+1. Extract **Arnak-Offline-1.8.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add the new files and keep everything else. No build step is required. Suggested tag — v1.8.0.
+2. Publish the merged folder at the same HTTPS address. Open the game online in the same browser profile. Allow the new files to download, close all Arnak tabs and installed app windows, wait a few seconds for the update to activate, then reopen. Check for **1.8.0** and **Offline ready** before disconnecting.
 3. Check the temple, round and active expedition. If a choice was pending, select **Resolve**. Saves and previously imported artwork are retained.
 4. Existing packs work as they are. If you have not installed the expansion artwork yet, open **Artwork** and choose the Expedition Leaders ZIP. On a phone, use **Menu → Artwork**.
 
-## What changed in 1.7.0
+## What changed in 1.8.0
+
+- **New setup** shows the island, research track, staff and clockwise seating order just above **Deal**. Check the names, colours and leader assignments there. **Cancel** leaves the current game untouched.
+- **Saves** shows who is playing each leader and which decision is outstanding. Backup filenames include the overlay when you use Monkey or Lizard Temple. The file format is unchanged.
+- Opening another view or inspecting another player in a second tab no longer stops autosave. If another window actually changes the game, the older window warns you and protects the newer position. Play in one window at a time.
+- The restore checks now catch duplicate or misplaced temple arrival scores, inconsistent research tiles and invalid shared bonus choices. The safety copy remains available if the main save is damaged.
+
+See the [compatibility report](EXPEDITION-LEADERS.md#180--release-review) for coverage and the [roadmap](ROADMAP.md) for what follows. Strategy tools remain deferred until after the expansions.
+
+### Lizard Temple reference
 
 Choose **New setup → Research track → Lizard Temple**. The app enables the expanded supply automatically. To assign leaders, choose **Expedition Leaders** under **Game content**. Both island sides and both moon staffs work with this track. Selecting **Base game** restores the printed track.
-
-### Reaching the temple
 
 - The opening bridges require a boot and resources. Tap a destination, pick a travel source and confirm. The first two glass rewards each offer a coin or compass. The third notebook reward allows an artefact purchase for two compasses less.
 - The first glass to reach row 4 reveals a guardian. Tap it to inspect the cost and boon. A research token on the row lets you challenge it as your main action. The notebook can catch up while the guardian remains. Nobody can move past it until someone defeats it.
@@ -25,8 +32,6 @@ Choose **New setup → Research track → Lizard Temple**. The app enables the e
 ### Two provisional rulings
 
 Bow and Arrows counts the temple guardian only after you defeat it. A spent Explorer snack continues to mark the same location after an eruption until the round ends. These interactions are covered by tests and can be revised if clarified.
-
-Next on the [roadmap](ROADMAP.md) is the Expedition Leaders compatibility review in 1.8.0. Strategy tools remain deferred until after the expansions.
 
 ## Private artwork packs
 
@@ -58,14 +63,15 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 Run `node --test` in the merged folder with Node 22 or later. The suite includes the [component audit](COMPONENTS.md), the 75 base and 31 expansion market faces on both boards, five-round simulations, save validation during play, damaged files, interrupted choices, storage failures, offline file coverage and final scoring.
 
-The five-round checks cover 576 games on the printed tracks, 72 on Monkey Temple and 72 on Lizard Temple. The overlay checks cover both islands, both staffs, all three seat counts and games with and without leaders. Targeted Lizard Temple tests include all 20 possible guardian faces, alternative ways to defeat them, Fear shortages, both research tokens, eruption timing and rediscovery.
+The 311 automated tests include 1,006 complete games. All 72 expanded configurations are represented, including every leader pairing in both seat orders. The six base setups also match the original 1.0.4 deals for seed 42.
 
-Chromium checks used emulated phone, tablet and desktop screen sizes. They included upgrading from 1.6.0 with both existing artwork packs, playing offline and resuming a site reward before the eruption. Physical Android Brave and Windows Firefox checks remain outstanding.
+Chromium checks covered the offline upgrade from 1.7.0, unfinished choices, backup restoration, duplicate tabs, an interrupted artwork import and touch controls. Physical Android Brave and Windows Firefox checks remain outstanding.
 
 ## Release history
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
+| 1.7.0 | Lizard Temple, the guardian on row 4, eruptions and rediscovery | Required baseline for 1.8.0 |
 | 1.6.0 | Monkey Temple, hidden bonuses, the fixed artefact and early temple tiles | Required baseline for 1.7.0 |
 | 1.5.0 | Explorer and Mystic, snacks, rituals and all six leaders | Required baseline for 1.6.0 |
 | 1.4.0 | Baroness and Professor, Special Delivery, archive, suitcase and two to four leader seats | Required baseline for 1.5.0 |

@@ -122,12 +122,16 @@ function save(replace=false){
   notice(store.commit({...state,game},replace)||recovered)
 }
 window.addEventListener('storage',e=>{
-  if(!e.key||e.key===key+'-base-v1')notice('The local save changed. Export this position or reload to use the current game.')
+  if((!e.key||e.key===key+'-base-v1')&&store.changed())notice('The local save changed. Export this position or reload to use the current game.')
 })
+function seats(players){
+  return players.map(p=>playerLabel(p)+(p.role?' · '+p.role:'')).join('  /  ')
+}
 function summary(g){
   const turn=g.done?'Final scores':g.pending?.kind==='returnFear'?'Allocate Fear':playerLabel(g.players[g.active])+
     (g.pending?' · '+(g.pending.title||choiceTitle[g.pending.kind]||'Resolve choice'):g.main?' · Finish turn':' · Main action')
-  return [templeName(g),poolName(g),staffName(g),g.players.length+' expeditions','Round '+roman[g.round],turn,'Seed '+g.seed].join(' · ')
+  return [templeName(g),g.options.leaders[0]?'Expedition Leaders':poolName(g),staffName(g),g.players.length+' expeditions','Seed '+g.seed].join(' · ')+
+    '\n'+seats(g.players)+'\nRound '+roman[g.round]+' · '+turn
 }
 let candidate,selection=0
 const saves=$('#saves'),file=$('#saveFile'),restore=$('#restoreGame'),preview=$('#preview')
@@ -148,7 +152,7 @@ $('#exportGame').onclick=async()=>{
     const json=await exportSave({...state,game})
     const link=document.createElement('a')
     link.href=URL.createObjectURL(new Blob([json],{type:'application/json'}))
-    link.download='Arnak-'+game.board+'-'+state.s+'-R'+game.round+'-'+Date.now()+'.json'
+    link.download='Arnak-'+game.board+'-'+(overlayArt(game)?game.options.track+'-':'')+state.s+'-R'+game.round+'-'+Date.now()+'.json'
     document.body.append(link)
     link.click()
     link.remove()
@@ -167,7 +171,7 @@ file.onchange=async()=>{
   try{
     const checked=await readSave(backup)
     if(number!==selection)return
-    preview.textContent=summary(checked.game)+'. Restoring replaces the current game. Export it first if you want to keep it.'
+    preview.textContent=summary(checked.game)+'\n\nRestoring replaces the current game. Export it first if you want to keep it.'
     candidate=checked
     restore.disabled=false
   }catch{
@@ -657,7 +661,20 @@ matchMedia('(max-height:520px) and (min-width:530px)').addEventListener('change'
 const staffRule=value=>value==='red'?'Exile the two nearest cards on each side before moving. Round I has only one artefact.':'Exile the nearest card on each side before moving.'
 let roster=[...roles]
 const playingLeaders=()=>$('#poolChoice').value==='leaders'
+function dealPreview(){
+  const island=$('#boardChoice').value==='snake'?'Snake':'Bird'
+  const track=$('#trackChoice').value
+  const players=draft.slice(0,+$('#count').value).map((colour,i)=>{
+    const name=draftNames[i]?.trim().replace(/\s+/g,' ')
+    return {colour,name:name===colour?'':name,role:playingLeaders()?roster[i]:null}
+  })
+  const temple=track==='printed'?island+' Temple':(track==='monkey'?'Monkey':'Lizard')+' Temple · '+island+' island'
+  const content=$('#poolChoice').selectedOptions[0].text
+  const staff=$('#staffChoice').selectedOptions[0].text+' moon staff'
+  $('#dealPreview').textContent=[content,temple,staff].join(' · ')+'\n'+seats(players)
+}
 function roleFields(){
+  dealPreview()
   $('#roles').hidden=!playingLeaders()
   if(!playingLeaders())return
   $('#assignments').replaceChildren(...roster.slice(0,+$('#count').value).map((role,i)=>{
@@ -697,7 +714,7 @@ $('#trackChoice').onchange=()=>{
   if($('#trackChoice').value!=='printed'&&$('#poolChoice').value==='base')$('#poolChoice').value='el'
   boardInfo();moduleInfo();orderFields()
 }
-$('#staffChoice').onchange=moduleInfo
+$('#staffChoice').onchange=()=>{moduleInfo();dealPreview()}
 let draft=[],draftNames=[]
 function boardInfo(){
   const snake=$('#boardChoice').value==='snake'
@@ -708,7 +725,7 @@ function boardInfo(){
   }
   $('#boardInfo').textContent=snake?'Mixed travel costs, an assistant rescue and shared research bonuses.'+(!art.snake?' Load the reverse board from Artwork or use the lists.':''):'The original research track. Recommended for your first game.'
 }
-$('#boardChoice').onchange=boardInfo
+$('#boardChoice').onchange=()=>{boardInfo();dealPreview()}
 function orderFields(){
   const n=+$('#count').value
   $('#order').replaceChildren(...draft.slice(0,n).map((colour,i)=>{
@@ -744,6 +761,7 @@ $('#new').onclick=()=>{
   $('#seed').value=state.s
   orderFields()
   $('#settings').showModal()
+  $('#settings').scrollTop=0
 }
 $('#count').onchange=orderFields
 $('#random').onclick=()=>$('#seed').value=crypto.getRandomValues(new Uint32Array(1))[0]

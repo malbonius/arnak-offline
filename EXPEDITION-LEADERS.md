@@ -132,4 +132,24 @@ Both overlays use the existing visual travel picker for travel costs. Two rows b
 
 ### 1.8.0 · Release review
 
-Run the [completion checks](ROADMAP.md#completion-checks). Compare the final scoring breakdown with the printed boards, particularly Hidden Fear, Mystic rituals, empty blue slots, removed idols and temple arrival. Keep the original five-round base game available. Record fixes, untested devices and any remaining rule questions in the release notes.
+The [completion checks](ROADMAP.md#completion-checks) cover both islands, all four tracks, both staffs, all six leaders and two to four seats. Run `node --test` from the merged repository with Node 22 or later. This review used Node 24 and Chromium 131.
+
+| Five-round games | Standard expeditions | With leaders | Total |
+| --- | ---: | ---: | ---: |
+| Original supply, Bird and Snake | 84 | 0 | 84 |
+| Expanded supply, printed tracks | 60 | 432 | 492 |
+| Monkey Temple, both islands | 36 | 179 | 215 |
+| Lizard Temple, both islands | 36 | 179 | 215 |
+| Total | 216 | 790 | 1,006 |
+
+**Base compatibility.** The six opening deals at seed 42 match the 1.0.4 game state byte for byte after excluding the newer setup options. Replaying the 116 original checks required one adjustment. The old site test derived the level from the fifth character of the ID. It now needs to limit its input to the original 16 sites. All 116 passed with that scope. The current suite also covers the expansion sites.
+
+**Coverage.** The 922 expanded games span six island and track combinations, three seat counts, both staffs and ordinary or leader boards. Every island, track and staff combination includes all 30 ordered pairs of leaders. All 20 groups of three and 15 groups of four appear on each track. On the overlays, larger groups are distributed across the islands and staffs. Seat colours rotate. The tests sample legal actions and do not exhaust every move sequence or larger seating order.
+
+**Scores and saves.** During each game the tests check active seats, starting player rotation, inventories and save validity. The first occurrence of each encountered decision type per track passes through JSON export and restore, with game state and legal actions compared afterwards. Separate cases exercise all 31 expansion market faces, leader decisions, hidden stacks and interrupted eruptions. Final scores are recomputed from board values, temple tiles, guardians, held cards, Fear, idols and unused slots. Separate ties on all four tracks cover arrival order, research points and shared victories.
+
+**Offline upgrade.** Chromium reopened the cached 1.8.0 app without a network connection after closing 1.7.0. A base game retained its keep-or-discard choice and both artwork packs. A four-leader game retained the Monkey Temple artefact decision, the Professor’s archive and shuffled order through both local recovery and a 1.7.0 JSON export. Switching seats and views in a second tab allowed saving. Changing the game blocked an older tab from overwriting it.
+
+**Artwork and controls.** Interrupting the expansion import left all 191 base images intact. Leader guidance was available with the expansion pack missing. Adding all 123 images restored the board without changing the game. Touch checks used 320 × 640, 360 × 800, 800 × 360, 768 × 1024, 1024 × 768 and 1366 × 768 viewports. They covered tapping the concealed guardian, both sides of all six leader aids, enlargement, board panning and two-finger zoom with the page scale unchanged.
+
+**Open checks.** Physical Android Brave and Windows Firefox remain untested. Check installed launch where available, offline restart, backup location and touch or mouse scrolling. The supplied rules on pages 15 and 20–21 do not explicitly settle the two interactions in the Lizard Temple section. Both provisional rulings remain unchanged.

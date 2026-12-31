@@ -1,8 +1,8 @@
 # Arnak Offline · Expedition Leaders roadmap
 
-**Current playable version — 1.7.0.** Monkey Temple and Lizard Temple work over either island with either staff. Play with ordinary expeditions or choose two to four of the six leaders. The printed tracks and base-only setup remain available.
+**Current playable version — 1.8.0.** Monkey Temple and Lizard Temple work over either island with either staff. Play with ordinary expeditions or choose two to four of the six leaders. The printed tracks and base-only setup remain available.
 
-**Next release — 1.8.0.** Review Expedition Leaders compatibility across all modules, scoring, saves, offline updates and controls. Revisit the two provisional Lizard Temple rulings in the [component inventory and test plan](EXPEDITION-LEADERS.md).
+**Expedition Leaders review — delivered.** All 72 expanded configurations completed five rounds. See the [release review](EXPEDITION-LEADERS.md#180--release-review) for test coverage, device limitations and two provisional Lizard Temple interpretations.
 
 ## Release plan
 
@@ -15,11 +15,11 @@
 | 1.5.0 · Delivered | Explorer and Mystic. All six leaders available. | Check snack placement and reuse, site restrictions, Fear exhaustion, rituals and five idol slots. Save and resume each special choice. |
 | 1.6.0 · Delivered | Monkey Temple over either island, with or without leaders | Check hidden stacks, the fixed artefact, separate research routes, travel payments and early temple purchases. |
 | 1.7.0 · Delivered | Lizard Temple over either island, with or without leaders | Check the blocking guardian, Fear per token, volcanic destruction, rediscovery and separate arrival scores. |
-| 1.8.0 | Expedition Leaders completion and compatibility review | Run the full combination checks below, compare final scores with the boards and verify offline updates, backups and controls. Publish the release checks and any remaining device limitations. |
+| 1.8.0 · Delivered | Expedition Leaders completion and compatibility review | Run the full combination checks below, compare final scores with the boards and verify offline updates, backups and controls. Publish the release checks and any remaining device limitations. |
 
-Versions after 1.7.0 are proposed milestones. Keep the existing game playable throughout. If a feature is incomplete, leave it unavailable in normal setup. Every release should include the changed files only, a short installation note, current changes and a table of earlier versions. Keep scans and saves private.
+Keep the existing game playable throughout. If a feature is incomplete, leave it unavailable in normal setup. Every release should include the changed files only, a short installation note, current changes and a table of earlier versions. Keep scans and saves private.
 
-## How setup will work
+## How setup works
 
 1. **Game content.** Keep a base-only game available. An expanded game mixes in the common components. Players may use this expanded pool without assigning leaders. Add the common pool automatically when a leader game or a new research overlay is selected.
 2. **Island and research.** Choose Bird or Snake for island travel. Keep its printed research track or overlay Monkey or Lizard. Offer Snake as the suggested island for either overlay, as recommended on page 18. An overlay replaces the printed research rules, including the Snake rescue space.
@@ -28,6 +28,8 @@ Versions after 1.7.0 are proposed milestones. Keep the existing game playable th
 5. **Before dealing.** Show the selected modules, seats, island, track and staff. Preserve the active game until Deal is confirmed. Restoring a game uses its saved choices, regardless of what was most recently selected.
 
 ## Completion checks
+
+The [1.8.0 report](EXPEDITION-LEADERS.md#180--release-review) records which checks ran in the engine, which ran in Chromium and which still require physical devices.
 
 - **Base regression.** Retain the 116 checks passing at 1.0.4. Recheck the six original island and player-count combinations with identical seeds. A base-only installation needs no expansion files.
 - **Expanded games.** Test the six island and track combinations at two, three and four seats with both staffs, with and without leaders. That gives 72 configurations before varying leaders and seeds. Complete five rounds and verify the component totals, turn order, scores and tie-breaks.

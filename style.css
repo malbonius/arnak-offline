@@ -596,3 +596,6 @@ dialog input,dialog select{font-family:Arial,sans-serif}
 /* Keep board targets in view when the browser scrolls them into focus. */
 html{scroll-padding-top:62px}
 @media(max-width:700px) and (min-height:521px){html{scroll-padding-top:90px}}
+
+#dealPreview,#currentGame,#preview{white-space:pre-line;overflow-wrap:anywhere;line-height:1.55}
+#dealPreview{display:block;margin:8px 0 12px;padding:10px 12px;border-left:3px solid var(--gold);background:#142f2b;border-radius:4px;font-size:.9rem}

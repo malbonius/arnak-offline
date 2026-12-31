@@ -69,9 +69,9 @@ export function validate({n,s,i,order,view,game:g}){
    for(const q of g.effects)if(q.op==='eruption'){
      check(int(q.i,7)&&q.tile&&q.tile===g.sites[q.i].tile&&g.sites[q.i].worker===null&&l.spares.length)
    }
-   const scores=g.players.filter(p=>p.glass===8).map(p=>p.templeScore)
-   check(sameBag(scores,arrivalsFor(g).slice(0,scores.length)))
  }else check(g.lizard===undefined)
+ const scores=g.players.filter(p=>p.glass===8).map(p=>p.templeScore)
+ check(sameBag(scores,arrivalsFor(g).slice(0,scores.length)))
  let idols=0
  for(const c of g.camps){
    check(list(c.workers,2)&&typeof c.name==='string'&&typeof c.blocked==='boolean')
@@ -92,20 +92,31 @@ export function validate({n,s,i,order,view,game:g}){
  check(list(g.assistants,3)&&g.assistants.every(a=>list(a))&&list(g.rescue))
  check(list(g.research,base.research.length)&&g.research.every(x=>x===null||bonus(x.face)))
  check(list(g.templeBonuses)&&g.templeBonuses.every(bonus))
- if(base.lizard){
-   check(!g.rescue.length&&g.research.every((x,i)=>!x||x.face===base.research[i]?.face))
-   const remaining=base.templeBonuses.slice()
-   for(const id of g.templeBonuses){check(remaining.includes(id));remaining.splice(remaining.indexOf(id),1)}
+ check(g.research.every((x,i)=>x===null||x.face===base.research[i]?.face))
+ if(base.lizard)check(!g.rescue.length)
+ // Taking a tile removes it without reordering the other hidden bonuses.
+ function remaining(left,pool){
+   check(list(left))
+   let next=0
+   for(const face of left){
+     const index=pool.indexOf(face,next)
+     check(index>=0)
+     next=index+1
+   }
+ }
+ remaining(g.templeBonuses,base.templeBonuses)
+ for(const q of [g.pending,...g.effects.map(e=>e.op==='resume'?e.value:e)].filter(Boolean)){
+   if(q.op==='templeBonus')check(g.templeBonuses.length)
+   if(q.op==='tales'){
+     const track=trackFor(g)
+     check(list(q.indices)&&q.indices.length&&track.shared?.some(row=>
+       sameBag(q.indices,track.indices[row-1].filter(i=>g.research[i]))))
+   }
  }
  check(g.monkeyArtefact===base.monkeyArtefact)
  if(base.monkeyArtefact){
    check(g.rescue.length===0&&g.monkeyBonuses&&Object.keys(g.monkeyBonuses).length===2)
-   for(const row of [3,5,8]){
-     const left=row===8?g.templeBonuses:g.monkeyBonuses[row]
-     const pool=[...(row===8?base.templeBonuses:base.monkeyBonuses[row])]
-     check(list(left))
-     for(const face of left){check(pool.includes(face));pool.splice(pool.indexOf(face),1)}
-   }
+   for(const row of [3,5])remaining(g.monkeyBonuses[row],base.monkeyBonuses[row])
    for(const q of [g.pending,...g.effects.map(e=>e.value)].filter(Boolean)){
      if(q.op==='monkeyBonus')check([3,5].includes(q.stack)&&g.monkeyBonuses[q.stack].length>0)
      if(q.op==='fixedArtefact')check(q.id===g.monkeyArtefact)
@@ -144,7 +155,7 @@ export function validate({n,s,i,order,view,game:g}){
    if(base.lizard)for(const token of ['glass','book']){
      if(p[token])check(int(p[token+'Col'],trackFor(g).bridges[p[token]-1].length-1))
    }
-   if(p.glass===8)check(arrivalsFor(g).includes(p.templeScore))
+   if(p.glass!==8)check(p.templeScore==null)
    check(list(p.slots)&&p.slots.length<=slotValues(p).length&&list(p.won)&&list(p.assistants)&&list(p.templeTiles)&&list(p.travelPool))
    check((p.role??null)===g.options.leaders[seat])
    check(int(p.archaeologists,capacity(p))&&p.archaeologists+workers.filter(w=>w===seat).length+Number(!!p.specialist)===capacity(p))
@@ -263,16 +274,36 @@ export function openStore(key,storage=()=>localStorage){
    blocked=true
    notice=expected===undefined?'Browser storage unavailable. Export a backup from Saves before closing this window.':'The saved game could not be opened. This temporary deal will not overwrite it. Restore a backup in Saves or deal a new game.'
  }
+ // Other tabs may browse a different seat or view between two moves.
+ // Compare the entire last committed envelope apart from those two UI fields.
+ function changed(actual){
+   if(!db||expected===undefined)return false
+   try{
+     if(actual===undefined)actual=db.getItem(slot)
+     if(actual===expected)return false
+     if(!actual||!expected)return true
+     function comparable(raw){
+       const data=JSON.parse(raw)
+       const pos=data.position
+       check(data.format==='arnak-offline'&&data.schema===1&&pos.game&&int(pos.i,pos.n-1)&&views.includes(pos.view))
+       delete pos.i
+       delete pos.view
+       return JSON.stringify(data)
+     }
+     return comparable(actual)!==comparable(expected)
+   }catch{return true}
+ }
  function commit(current,replace=false){
    if(blocked&&!replace)return notice
    try{
      if(!db||expected===undefined)throw Error()
-     if(db.getItem(slot)!==expected)return 'Another window changed the game. This window is not saving. Export your position or reload to use the current game.'
+     const actual=db.getItem(slot)
+     if(changed(actual))return 'Another window changed the game. This window is not saving. Export your position or reload to use the current game.'
      const value=JSON.stringify(envelope(current))
-     if(value!==expected){
+     if(value!==actual){
        db.setItem(slot,value)
-       expected=value
      }
+     expected=value
      blocked=false
      if(db.getItem(mirror)!==value){
        try{db.setItem(mirror,value)}
@@ -281,5 +312,5 @@ export function openStore(key,storage=()=>localStorage){
      return ''
    }catch{return 'Autosave unavailable. Export a backup from Saves before closing this window.'}
  }
- return {position,notice,commit}
+ return {position,notice,commit,changed}
 }
