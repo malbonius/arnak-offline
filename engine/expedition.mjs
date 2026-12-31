@@ -1,3 +1,4 @@
+import {blue,blueBenefit,roleArt,exileCard} from './leaders.mjs'
 import {allCards as cards} from './catalogue.mjs'
 import {acquire,offers,refill} from './market.mjs'
 import {assistantPower,assistantText} from './research.mjs'
@@ -109,8 +110,7 @@ export function extraChoice(g,api,{option,cardOption,more,trade}){
        if(!q.removed)cardOption(c,'Keep ',()=>{p.hand.push(take());next({op:'aidReturn'})})
        cardOption(c,'Exile ',()=>{
          take()
-         if(c.type==='fear')g.fear++
-         else g.exile.push(c.id)
+         exileCard(g,p,c,api)
          next(q.removed?{op:'aidReturn'}:{op,removed:1})
        })
      }
@@ -138,6 +138,7 @@ export function extraChoice(g,api,{option,cardOption,more,trade}){
    }
    break
  case 'idolBenefit':
+   if(p.role)option(blueBenefit(p),()=>blue(p,g,api),roleArt(p))
    trade('coin','jewel')
    option('Gain 1 arrowhead',()=>more('arrowhead'),'arrowhead')
    option('Gain 2 tablets',()=>more('tablet tablet'),'tablet')

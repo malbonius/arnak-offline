@@ -1,4 +1,5 @@
 // Base game pp. 11, 17–18 and 23. Scores are derived, never written back to a save.
+import {hiddenFear} from './leaders.mjs'
 import {allCards as catalogue} from './catalogue.mjs'
 import {researchBreakdown} from './research.mjs'
 
@@ -26,8 +27,9 @@ export function scoreExpedition(p){
    items:cardPoints('item'),artefacts:cardPoints('artefact'),
    fear:0-sum(Object.values(fearZones)),tiles:0-2*p.fearTiles
  }
+ if(p.role==='Captain')points.hidden=[...p.deck,...p.hand,...p.play].some(c=>c.id===hiddenFear)?-2:0
  const total=sum(Object.values(points))
- return {...(p.name?{name:p.name}:{}),colour:p.colour,seat:p.seat,points,total,empty,slotted,cards,fearZones,
+ return {...(p.role?{role:p.role}:{}),...(p.name?{name:p.name}:{}),colour:p.colour,seat:p.seat,points,total,empty,slotted,cards,fearZones,
    arrival:p.templeScore||0,research:points.glass+points.book}
 }
 // A higher footprint is an earlier arrival. Only compare the tied expeditions.

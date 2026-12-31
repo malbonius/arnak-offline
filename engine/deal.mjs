@@ -1,5 +1,6 @@
 // Fixed stream per seat so adding a seat cannot change an earlier deal.
-export function deal(count, seed) {
+import {leaderCards} from './leaders.mjs'
+export function deal(count, seed, leaders=[]) {
   if (!Number.isInteger(count) || count < 2 || count > 4) throw RangeError('Choose 2–4 seats')
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw RangeError('Expected unsigned 32-bit seed')
   return Array.from({length:count}, (_, seat) => {
@@ -12,6 +13,11 @@ export function deal(count, seed) {
     }
     const deck = ['funding','funding','exploration','exploration','fear','fear']
       .map((type,i)=>({id: `p${seat+1}-${i}`,type}))
+    if(leaders[seat]){
+      const starters=Object.keys(leaderCards).filter(id=>leaderCards[id].role===leaders[seat])
+      if(starters.length!==4)throw RangeError('Unknown leader')
+      deck.splice(0,4,...starters.map(id=>({id,type:'leader'})))
+    }
     for (let i=deck.length-1;i>0;i--) {
       const j=Math.floor(random()*(i+1))
       ;[deck[i],deck[j]]=[deck[j],deck[i]]

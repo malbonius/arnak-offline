@@ -1,4 +1,5 @@
 import {tracks} from './temples.mjs'
+import {initialise} from './leaders.mjs'
 import {deal} from './deal.mjs'
 import {standardOptions,validOptions} from './game-options.mjs'
 import {cards} from './cards.mjs'
@@ -36,7 +37,7 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   if(!validOptions(options,board,n))throw RangeError('Invalid game settings')
   const el=options.pool==='el'
   if(!Object.hasOwn(tracks,board))throw RangeError('Invalid temple')
-  const players=deal(n,seed)
+  const players=deal(n,seed,options.leaders)
   if(order.length!==n||new Set(order).size!==n||order.some(c=>!colours.includes(c)))throw RangeError('Invalid colours')
   const supply={coin:27,compass:27,tablet:16,arrowhead:12,jewel:9}
   players.forEach((p,i)=>{
@@ -44,6 +45,7 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
     supply.coin-=coin
     supply.compass-=compass
     Object.assign(p,{board,colour:order[i],coin,compass,archaeologists:2,glass:0,book:0})
+    if(options.leaders[i])initialise(p,options.leaders[i])
   })
   const mix=(arr,id)=>shuffled(arr,seed,id)
   const extra=(n,key)=>el?range(n).map(i=>'el-'+key+i):[]

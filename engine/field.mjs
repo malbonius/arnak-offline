@@ -1,3 +1,4 @@
+import {capacity,leaderCards,exileCard,blue,blueBenefit,roleArt,fly,deploy} from './leaders.mjs'
 import {travelOptions,transport} from './travel.mjs'
 import {trackFor} from './temples.mjs'
 import {allCards as catalogue} from './catalogue.mjs'
@@ -37,10 +38,10 @@ const itemTravel={
  '2-16':'ship','2-18':'car','2-19':'ship','2-20':'car','2-22':'ship',
  '3-2':'ship','3-4':'ship','3-8':'car car','3-15':'ship ship','3-19':'plane','3-23':'car','4-0':'car','4-1':'ship'
 }
-export const artId=(p,c)=>catalogue[c.id]?c.id:c.type==='fear'?'fear':p.colour.toLowerCase()+c.id.split('-')[1]
-export const travel=c=>catalogue[c.id]?.icons||baseTravel(c)
+export const artId=(p,c)=>catalogue[c.id]||leaderCards[c.id]?c.id:c.type==='fear'?'fear':p.colour.toLowerCase()+c.id.split('-')[1]
+export const travel=c=>leaderCards[c.id]?.travel||catalogue[c.id]?.icons||baseTravel(c)
 const baseTravel=c=>c.type==='artefact'?(c.id==='artefact-1-8'?'plane plane':'plane'):c.type==='item'?itemTravel[c.id.slice(5)]:c.type==='fear'?'boot':Number(c.id.split('-')[1])%2?'ship':'car'
-export const cardName=c=>(catalogue[c.id]?.name||({funding:'Funding',exploration:'Exploration',fear:'Fear'})[c.type])+' · '+travel(c)
+export const cardName=c=>(leaderCards[c.id]?.name||catalogue[c.id]?.name||({funding:'Funding',exploration:'Exploration',fear:'Fear'})[c.type])+' · '+travel(c)
 export const roman=['','I','II','III','IV','V']
 export function describe(text){
  if(text==='choice')return '2 compasses or a free item'
@@ -55,7 +56,7 @@ export function describe(text){
 export function start(n,seed,order,board='bird',options={}){
  const g=setup(n,seed,order,undefined,board,options)
  Object.assign(g,{version:8,main:false,passed:[],first:0,pending:null,exile:[],serial:0,log:[],done:false})
- for(const p of g.players)Object.assign(p,{tablet:0,arrowhead:0,jewel:0,play:[],idols:0,slots:[],won:[],fearTiles:0})
+ for(const p of g.players)Object.assign(p,{tablet:0,arrowhead:0,jewel:0,play:[],idols:0,slots:p.slots||[],won:[],fearTiles:0})
  for(const c of g.camps)c.workers=[null,null]
  for(const s of g.sites)Object.assign(s,{worker:null,tile:null,guardian:null})
  return migrate(g)
@@ -82,6 +83,10 @@ function draw(p){if(p.deck.length)p.hand.push(p.deck.shift())}
 function complete(g,i,discover){
  if(discover){
    const s=g.sites[i]
+   if(active(g).tracking&&g.guardians.length>=2){
+     g.pending={kind:'effect',op:'trackOffer',i,title:'Tracking · draw two guardians?'}
+     return
+   }
    s.guardian=g.guardians.shift()
    const {cost,boon}=guardian(s.guardian)
    log(g,'Guardian at site '+(i+1)+' · '+describe(cost)+' · Boon — '+boon)
@@ -143,6 +148,7 @@ function cleanup(g){
  g.players.forEach((p,i)=>recycle(p,g.seed+Math.imul(g.round*4+i,0x9e3779b9)))
  shiftStaff(g)
  g.round++
+ for(const p of g.players)if(p.role==='Falconer')fly(p)
 
  g.first=(g.first+1)%n
  g.active=g.first
@@ -152,6 +158,7 @@ function cleanup(g){
 function advance(g,pass){
  const n=g.players.length
  active(g).travelPool=[]
+ delete active(g).tracking
  if(pass||g.forcePass)g.passed.push(g.active)
  g.forcePass=false
  g.main=false
@@ -164,7 +171,8 @@ function advance(g,pass){
  for(const s of g.sites)s.worker=null
  for(const c of g.camps)c.workers=[null,null]
  for(const [i,p] of g.players.entries()){
-   p.archaeologists=2
+   p.archaeologists=capacity(p)
+   if(p.role==='Captain'){p.specialist=false;p.grey=null}
    if(p.mask&&needs[i]){
      needs[i]=0
      g.log.push(roman[g.round]+' · '+playerLabel(p)+' · War Mask prevented guardian Fear')
@@ -240,7 +248,7 @@ export function target(g,type,i,slot=0){
    image=s.tile||s.face
    if(s.worker!==null)reason='Occupied by '+playerLabel(g.players[s.worker])
  }
- if(!reason&&type!=='guard'&&type!=='campGuard'&&!p.archaeologists)reason='Both archaeologists are out'
+ if(!reason&&type!=='guard'&&type!=='campGuard'&&!p.archaeologists)reason='No archaeologist available'
  if(g.done||g.main||g.pending)reason='No main action available'
  return {type,i,slot,cost,label,note,reason,image}
 }
@@ -292,7 +300,7 @@ function commit(g,t,pay){
    s.guardian=null
    return
  }
- p.archaeologists--
+ deploy(p,t.type==='camp'?'camp:'+t.i+':'+t.slot:'site:'+t.i)
  if(t.type==='camp'){
    g.camps[t.i].workers[t.slot]=g.active
    if(t.i===4)g.pending={kind:'discard'}
@@ -336,8 +344,7 @@ function choices(g){
    for(const zone of ['hand','play'])for(const c of p[zone]){
      add(prefix+c.id,'Exile '+cardName(c)+' · '+(zone==='play'?'in play':'hand'),()=>{
        take(p[zone],c.id)
-       if(c.type==='fear')g.fear++
-       else g.exile.push(c.id)
+       exileCard(g,p,c,api)
        after()
      },artId(p,c),free)
    }
@@ -378,9 +385,9 @@ function choices(g){
    const key=c.type==='funding'?'coin':'compass'
    add('play:'+c.id,cardName(c)+' · gain 1 '+key,()=>{p.play.push(take(p.hand,c.id));change(g,key)},artId(p,c),true)
  }
- if(p.idols&&p.slots.filter(Boolean).length<4){
-   const next=p.slots.includes(null)?p.slots.indexOf(null):p.slots.length
-   const slot=(id,label,fn,image)=>add('slot:'+id,'Slot '+(next+1)+' · '+label,()=>{
+ if(p.idols)for(let next=0;next<4;next++){
+   if(p.slots[next])continue
+   const slot=(id,label,fn,image)=>add('slot:'+(p.role?next+':':'')+id,'Slot '+(next+1)+' · '+label,()=>{
      p.idols--;p.slots[next]=id;fn()
    },image,true)
    if(p.coin)slot('jewel','Pay 1 coin for 1 jewel',()=>{change(g,'coin',-1);change(g,'jewel')},'jewel')
@@ -388,11 +395,16 @@ function choices(g){
    slot('tablet','Gain 2 tablets',()=>change(g,'tablet',2),'tablet')
    slot('pair','Gain 1 coin and 1 compass',()=>{change(g,'coin');change(g,'compass')},'pair-'+p.colour)
    if(p.deck.length)slot('draw','Draw one card',()=>draw(p),'back')
+   if(!p.role)break
+   if(next>=2)slot('blue',blueBenefit(p),()=>blue(p,g,api),roleArt(p))
  }
  for(const w of p.won){
    if(w.used)continue
    const {boon}=guardian(w.id),prefix=w.id+':'
    const use=()=>{w.used=true}
+   if(p.role==='Falconer')add(prefix+'fly',p.eagle<4?'Spend boon to advance the eagle':'Spend boon · eagle already at the end',()=>{
+     use();fly(p)
+   },w.id,true)
    if(boon==='exile')exile(prefix,use,true)
    if(boon==='upgrade'||p.riders)trades(prefix,use,true)
    if(boon==='coin and boot')add(prefix+'gain','Boon · Gain 1 coin and 1 boot',()=>{
