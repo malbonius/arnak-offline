@@ -4,19 +4,20 @@ import assert from 'node:assert/strict'
 import {start,step,actions,targets,payments} from '../engine/field.mjs'
 import {finalResults} from '../engine/scoring.mjs'
 import {researchPoints} from '../engine/research.mjs'
-import {catalogue} from '../engine/catalogue.mjs'
+import {allCards as catalogue} from '../engine/catalogue.mjs'
 function verify(g){
  validate({n:g.players.length,s:g.seed,i:g.active,order:g.players.map(p=>p.colour),view:"Board",game:g})
+ const el=g.options.pool==='el'
  const owners=g.players.flatMap(p=>p.hand.concat(p.play,p.deck))
  const all=[...g.items,...g.artefacts,...g.market,...g.exile,...owners.map(c=>c.id),...(g.pending?.drawn||[]).map(c=>c.id)]
  const ids=all.filter(x=>catalogue[x])
- assert.equal(ids.length,75)
- assert.equal(new Set(ids).size,75)
+ assert.equal(ids.length,el?105:75)
+ assert.equal(new Set(ids).size,el?105:75)
  assert.equal(g.fear+owners.concat(g.pending?.drawn||[]).filter(c=>c.type==='fear').length,19)
- assert.equal(g.guardians.length+g.players.flatMap(p=>p.won).length+[...g.camps,...g.sites].filter(s=>s.guardian).length,15)
+ assert.equal(g.guardians.length+g.players.flatMap(p=>p.won).length+[...g.camps,...g.sites].filter(s=>s.guardian).length,el?20:15)
  const people=[...g.rescue,...g.assistants.flat(),...g.players.flatMap(p=>p.assistants.map(a=>a.id))]
- assert.equal(people.length,12)
- assert.equal(new Set(people).size,12)
+ assert.equal(people.length,el?15:12)
+ assert.equal(new Set(people).size,el?15:12)
  assert.ok(g.players.every(p=>p.book<=p.glass&&p.book<=7&&p.idols>=0))
  assert.equal(g.sites.reduce((n,s)=>n+(s.face?s.level:0),0)+g.players.reduce((n,p)=>n+p.idols+p.slots.filter(Boolean).length+(p.sacrificed||0),0),16)
  assert.equal(g.players.flatMap(p=>p.templeTiles).length+g.temple.reduce((n,t)=>n+t.count,0),6*g.players.length)
@@ -25,9 +26,10 @@ function verify(g){
    assert.ok(['coin','compass','jewel','tablet','arrowhead'].every(k=>p[k]>=0))
  }
 }
-for(const board of ['bird','snake'])for(const n of [2,3,4])test(board+' · Market and field actions over five rounds · '+n+' players',()=>{
- for(let seed=0;seed<12;seed++){
-   let x=seed+1234,g=start(n,seed,undefined,board)
+for(const [pool,staff,seeds] of [['base','standard',12],['base','red',2],['el','standard',5],['el','red',5]])
+for(const board of ['bird','snake'])for(const n of [2,3,4])test(pool+' · '+staff+' · '+board+' · Market and field actions over five rounds · '+n+' players',()=>{
+ for(let seed=0;seed<seeds;seed++){
+   let x=seed+1234,g=start(n,seed,undefined,board,{pool,staff})
    const next=()=>((x=Math.imul(x,1664525)+1013904223>>>0)/4294967296)
    const pick=list=>list[Math.floor(next()*list.length)]
    for(let i=0;i<400&&!g.done;i++){

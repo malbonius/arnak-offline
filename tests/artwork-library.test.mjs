@@ -68,7 +68,7 @@ test('Upgrading an unfinished game records only its existing rules and preserves
    const pos={game:structuredClone(g),s:42,n:2,i:0,order:g.players.map(p=>p.colour),view:'Hand'}
    delete pos.game.options
    assert.deepEqual(validate(pos).game,g)
-   for(const override of [{staff:'red'},{pool:'el'},{track:'lizard'},{leaders:['Mystic',null]}]){
+   for(const override of [{staff:'purple'},{pool:'el'},{track:'lizard'},{leaders:['Mystic',null]}]){
      const bad=structuredClone(pos)
      Object.assign(bad.game.options,override)
      assert.throws(()=>validate(bad))

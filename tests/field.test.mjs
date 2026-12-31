@@ -79,12 +79,12 @@ test('Level II uses only the visible idol, even if the hidden one would exile',(
 })
 test('Every tile resolves, re-digging never charges discovery or awakens a second guardian',()=>{
  for(const [id,effects] of Object.entries(sites)){
-   const lvl=Number(id[4]),i=lvl===1?0:8
+   const lvl=Number(id.replace('el-','')[4]),i=lvl===1?0:8
    let g=rich()
    g.siteDecks[lvl-1][0]=id
    g.sites[i].face='idol5'
    g=step(g,move('site',i))
-   if(g.pending)g=step(g,g.pending.kind==='choice'?'compasses':'skip')
+   while(g.pending)g=step(g,g.pending.kind==='choice'?'compasses':g.pending.kind==='effect'?actions(g).filter(a=>!a.free).at(-1).id:'skip')
    assert.equal(g.sites[i].tile,id)
    if(effects.includes('fear'))assert.ok(active(g).play.some(c=>c.id==='fear-1'))
    const original=g.sites[i].guardian
@@ -92,7 +92,7 @@ test('Every tile resolves, re-digging never charges discovery or awakens a secon
    g.main=false
    active(g).compass=0
    g=step(g,move('site',i))
-   if(g.pending)g=step(g,g.pending.kind==='choice'?'compasses':'skip')
+   while(g.pending)g=step(g,g.pending.kind==='choice'?'compasses':g.pending.kind==='effect'?actions(g).filter(a=>!a.free).at(-1).id:'skip')
    assert.equal(g.sites[i].guardian,original)
    assert.equal(g.guardians.length,14)
  }
