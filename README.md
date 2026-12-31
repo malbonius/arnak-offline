@@ -2,6 +2,12 @@
 
 Play two to four expeditions with standard boards or choose from all six Expedition Leaders. Choose Bird or Snake island, its printed research track, Monkey Temple or Lizard Temple, and either moon staff. One person controls every seat on the same device. The game runs locally after the first online visit.
 
+## Preparing The Missing Expedition
+
+The [standard game roadmap](MISSING-EXPEDITION.md) includes an inventory and release plan. Extract **Arnak-Offline-Missing-Expedition-roadmap-update.zip** over 1.8.0 to add these files. The playable version stays at 1.8.0. No new artwork import is required yet.
+
+To send large source scans, open **tools/split-artwork.html** directly in a browser and select the original ZIP. Choose **Prepare ZIPs** and download each numbered part. Keep the scans private.
+
 ## Update from 1.7.0
 
 1. Extract **Arnak-Offline-1.8.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add the new files and keep everything else. No build step is required. Suggested tag — v1.8.0.
@@ -63,9 +69,11 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 Run `node --test` in the merged folder with Node 22 or later. The suite includes the [component audit](COMPONENTS.md), the 75 base and 31 expansion market faces on both boards, five-round simulations, save validation during play, damaged files, interrupted choices, storage failures, offline file coverage and final scoring.
 
-The 311 automated tests include 1,006 complete games. All 72 expanded configurations are represented, including every leader pairing in both seat orders. The six base setups also match the original 1.0.4 deals for seed 42.
+The 311 tests in the 1.8.0 release include 1,006 complete games. All 72 expanded configurations are represented, including every leader pairing in both seat orders. The six base setups also match the original 1.0.4 deals for seed 42.
 
 Chromium checks covered the offline upgrade from 1.7.0, unfinished choices, backup restoration, duplicate tabs, an interrupted artwork import and touch controls. Physical Android Brave and Windows Firefox checks remain outstanding.
+
+The preparation update adds four checks covering the ZIP tool and the simple leaders’ setup rules.
 
 ## Release history
 

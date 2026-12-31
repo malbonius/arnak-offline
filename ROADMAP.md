@@ -1,10 +1,16 @@
-# Arnak Offline · Expedition Leaders roadmap
+# Arnak Offline · Expansion roadmap
 
 **Current playable version — 1.8.0.** Monkey Temple and Lizard Temple work over either island with either staff. Play with ordinary expeditions or choose two to four of the six leaders. The printed tracks and base-only setup remain available.
 
 **Expedition Leaders review — delivered.** All 72 expanded configurations completed five rounds. See the [release review](EXPEDITION-LEADERS.md#180--release-review) for test coverage, device limitations and two provisional Lizard Temple interpretations.
 
-## Release plan
+## The Missing Expedition
+
+[Standard game roadmap, inventory and upload instructions](MISSING-EXPEDITION.md)
+
+The preparation update includes an offline ZIP splitter and starter checks. The next proposed playable updates cover common components, encounters, the Journalist and Mechanic, eligible simple leaders, Waterfall Temple and Tree Temple. The running game remains at 1.8.0 until the artwork has been checked.
+
+## Expedition Leaders release history
 
 | Target | What becomes available | How to check it |
 | --- | --- | --- |
@@ -37,9 +43,9 @@ The [1.8.0 report](EXPEDITION-LEADERS.md#180--release-review) records which chec
 - **Offline play.** Export, reload and restore at every new type of unfinished choice. Keep hidden tiles hidden and preserve shuffled order. Test interrupted imports, duplicate tabs, an update with an active game and a missing artwork pack.
 - **Displays.** Check phone portrait and landscape, tablet and desktop. Test direct taps, zoom, panning, labelled controls and access to a leader’s reference card. Record physical Android Brave and Windows Firefox checks separately from browser emulation.
 
-## After Expedition Leaders
+## After The Missing Expedition
 
-Review The Missing Expedition, Twisted Paths and smaller modules as their artwork becomes available. The campaign and automated rival need separate scope decisions. Keep strategy checkpoints, branching, replay and comparison tools deferred until the expansion content is complete.
+Continue with Twisted Paths and the smaller modules as artwork becomes available. Revisit solo play, the automated rival and the campaign after all other expansion content is complete. Strategy checkpoints, branching, replay and comparison tools are also deferred until then.
 
 ## Base game history
 
