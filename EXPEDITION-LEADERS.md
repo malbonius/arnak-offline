@@ -70,7 +70,13 @@ In this version the expanded pool selects the revised pair automatically. All se
 - Use a single purchase and effect system for old and new cards. In particular, test Tool Box copying self-exiling items, the order of Army Belt and Hand Lens choices, the First Aid Kit inspection window, Landing Net after exile, Camera’s site rows and Rod of Division’s discard. See pages 21 and 24.
 - For the red staff (page 22), exile up to two nearest cards on each side before moving the staff. Follow the examples on page 22 when only one artefact is available in round I. Do not compensate by removing an extra item. Check depleted decks and final-round scoring.
 
-### 1.3.0–1.5.0 · Leaders
+### 1.3.0 · Captain and Falconer delivered
+
+Use the expanded supply with one of each role. A leader deck contains four role cards and two ordinary Fear cards. Hidden Fear is a separate Captain card. The grey archaeologist is the last figure to leave the tent when all three are available. The specialist stays on the board until the round ends. The Falconer starts round I at eagle space 1. The eagle can return to any unlocked benefit, and spent guardian boons can be restored normally.
+
+The leader boards use four slots worth 1, 2, 3 and 4 VP when empty. Slots 3 and 4 are blue. The Captain’s extra effect is a compass and a plane for the turn. The Falconer’s is a compass and one eagle advance. Both sides of the player aids and common reference are available while playing.
+
+### Leader checks through 1.5.0
 
 Use the leader’s four cards and two ordinary Fear cards instead of the standard starter deck. Apply individual setup rules. Any open slot can be chosen in leader games. Blue slots allow the unique effect as well as the five standard benefits. Score the actual printed values of empty slots. Keep the active player’s remaining resources, worker count and legal choices visible.
 

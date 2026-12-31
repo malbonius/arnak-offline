@@ -1,3 +1,4 @@
+import {capacity,leaderCards} from './engine/leaders.mjs'
 import {validOptions,standardOptions} from './engine/game-options.mjs'
 import {start,actions} from './engine/field.mjs'
 import {migrate} from './engine/effects.mjs'
@@ -14,7 +15,7 @@ const bonus=x=>typeof x==='string'&&/^bonus[0-5]$/.test(x)
 const resource=['coin','compass','jewel','tablet','arrowhead']
 function pending(q,n){
  check(['effect','keep','returnFear','draw','choice','exile','upgrade','idolRefresh','discard'].includes(q.kind))
- if(q.kind==='returnFear')check(list(q.needs,n)&&q.needs.every(x=>int(x,2)))
+ if(q.kind==='returnFear')check(list(q.needs,n)&&q.needs.every(x=>int(x,3)))
  else if(q.kind==='effect'){
    check(typeof q.op==='string'&&typeof q.title==='string')
    if(['aidPick','aidReturn'].includes(q.op))check(list(q.drawn)&&q.drawn.length>0&&q.drawn.length<=4)
@@ -43,6 +44,7 @@ export function validate({n,s,i,order,view,game:g}){
  if(g.done)check(g.round===5&&!g.pending&&g.passed.length===n)
  else if(['keep','returnFear'].includes(g.pending?.kind))check(g.passed.length===n)
  else check(!g.passed.includes(g.active))
+ if(g.pending?.kind==='returnFear')check(g.pending.needs.every((v,i)=>v<=capacity(base.players[i])))
  check(list(g.sites,12)&&list(g.camps,5)&&list(g.siteDecks,2)&&list(g.guardians))
  const locations=[...g.sites,...g.camps],workers=[]
  let idols=0
@@ -66,6 +68,10 @@ export function validate({n,s,i,order,view,game:g}){
  check(list(g.research,base.research.length)&&g.research.every(x=>x===null||bonus(x.face)))
  check(list(g.templeBonuses)&&g.templeBonuses.every(bonus))
  check(list(g.temple,6)&&g.temple.every((t,j)=>t.points===base.temple[j].points&&int(t.count,n)))
+ for(const action of [g.pending,...g.effects.map(q=>q.value)])if(['trackOffer','trackPick'].includes(action?.op)){
+   const site=g.sites[action.i]
+   check(g.players[g.active].tracking&&site?.tile&&!site.guardian&&site.worker===g.active&&g.guardians.length>=2)
+ }
  const owned=[...(g.pending?.drawn||[])],tiles=[]
  for(const [seat,p] of g.players.entries()){
    if(p.name!==undefined)check(typeof p.name==='string'&&p.name.length<=24&&!/[\u0000-\u001f]/.test(p.name))
@@ -74,7 +80,22 @@ export function validate({n,s,i,order,view,game:g}){
    check(int(p.glass,8)&&int(p.book,Math.min(p.glass,7)))
    if(p.glass===8)check([23,21,20,19].includes(p.templeScore))
    check(list(p.slots)&&p.slots.length<=4&&list(p.won)&&list(p.assistants)&&list(p.templeTiles)&&list(p.travelPool))
-   check(int(p.archaeologists,2)&&p.archaeologists+workers.filter(w=>w===seat).length===2)
+   check((p.role??null)===g.options.leaders[seat])
+   check(int(p.archaeologists,capacity(p))&&p.archaeologists+workers.filter(w=>w===seat).length+Number(!!p.specialist)===capacity(p))
+   if(p.role==='Captain'){
+     check(typeof p.specialist==='boolean')
+     const occupied=[...g.sites.flatMap((s,i)=>s.worker===seat?['site:'+i]:[]),
+       ...g.camps.flatMap((c,i)=>c.workers.flatMap((w,j)=>w===seat?['camp:'+i+':'+j]:[]))]
+     if(p.specialist)occupied.push('specialist')
+     check(p.grey===null?p.archaeologists>0:occupied.includes(p.grey))
+   }else check(!p.specialist&&!p.grey)
+   if(p.role==='Falconer')check(int(p.eagle,4)&&(!p.tracking||p.tracking===true&&seat===g.active))
+   else check(p.eagle===undefined&&!p.tracking)
+   if(p.role){
+     check(list(p.slots,4)&&p.slots.every((v,j)=>v===null||['pair','tablet','arrowhead','jewel','draw'].includes(v)||v==='blue'&&j>=2))
+     const ownedHere=[...p.hand,...p.deck,...p.play,...(g.active===seat?g.pending?.drawn||[]:[])]
+     check(ownedHere.every(c=>c.type!=='leader'||leaderCards[c.id]?.role===p.role))
+   }
    idols+=p.idols+p.slots.filter(Boolean).length+(p.sacrificed||0)
    tiles.push(...p.templeTiles)
    for(const zone of [p.hand,p.deck,p.play]){check(list(zone));owned.push(...zone)}

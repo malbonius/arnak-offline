@@ -78,6 +78,7 @@ function reverse(id){
   if(id==='el-starter-23')return 'el-delivery-back'
   if(id==='el-delivery-back')return 'el-starter-23'
 }
+export function reference(id){preview('el',id)}
 function preview(key,id){
   const dialog=$('#artPreview'),urls=loaded[key],parts=sets[key].parts
   function show(id){

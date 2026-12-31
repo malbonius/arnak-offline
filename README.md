@@ -1,22 +1,24 @@
-# Arnak Offline · 1.2.0
+# Arnak Offline · 1.3.0
 
-Play with the base game or the shared Expedition Leaders components on either temple with two, three or four expeditions. One person controls every seat on the same device. The game runs locally after the first online visit.
+Play as the Captain and Falconer with two seats, or use standard expeditions with two to four seats. Both temples and both moon staffs are available. One person controls every seat on the same device. The game runs locally after the first online visit.
 
-## Update from 1.1.0
+## Update from 1.2.0
 
-1. Extract **Arnak-Offline-1.2.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add the new files and keep everything else. No build step is required. Suggested tag — v1.2.0.
-2. Publish the merged folder at the same HTTPS address. Open the game online in the same browser profile. Allow the new files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.2.0** and **Offline ready** before disconnecting.
+1. Extract **Arnak-Offline-1.3.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add the new files and keep everything else. No build step is required. Suggested tag — v1.3.0.
+2. Publish the merged folder at the same HTTPS address. Open the game online in the same browser profile. Allow the new files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.3.0** and **Offline ready** before disconnecting.
 3. Check the temple, round and active expedition. If a choice was pending, select **Resolve**. Saves and previously imported artwork are retained.
 4. Existing packs work as they are. If you have not installed the expansion artwork yet, open **Artwork** and choose the Expedition Leaders ZIP. On a phone, use **Menu → Artwork**.
 
-## What changed in 1.2.0
+## What changed in 1.3.0
 
-- Choose **New setup → Game content → Base + Expedition Leaders** for the expanded supply. Keep standard players on Bird or Snake. Named leaders start with the Captain and Falconer in the next [roadmap](ROADMAP.md) milestone.
-- Expanded games use 58 items, 47 artefacts, 15 assistants, 20 guardians, 15 level I sites and 9 level II sites. The revised miner and Stone Key replace their originals. Base games keep both originals.
-- The [confirmed idol mix](EXPEDITION-LEADERS.md) includes two Fear and arrowhead idols. Deal 16 of 20 and return four to the box. Only visible idols trigger effects.
-- Choose **Moon staff → Red** with either pool to exile up to two cards on each side before advancing. After round I that means one artefact and two items. Standard is the default.
-- All six leader boards now display to the edge of their artwork, including images already on this device. Five have a transparent margin removed. The wider Mystic keeps its entire board.
-- **Saves** shows the selected pool and staff. Restoring a saved game uses its original settings. To switch settings, export any position you want to keep before dealing a new game.
+Choose **New setup → Game content → Captain and Falconer**. This uses the expanded supply and two seats. Assign the roles yourself or choose **Randomise**. Swapping the leaders preserves the seat names and colours. Choose **Expanded supply** to play with the shared expansion components and ordinary player boards.
+
+- **Captain** — The grey figure is your third archaeologist. Tap the specialist space or an available supply assistant to commit a worker for the round and use the assistant’s silver effect. That worker cannot move and does not count towards Transmission or Theodolite. Hidden Fear costs 2 VP if kept. Exiling it gives you a Fear and a compass.
+- **Falconer** — Tap the eagle track to return for the current or any earlier reward. The coin and tablet-plus-plane rewards are free actions. Activating a discovered site takes your main action. The eagle advances at the start of each round, including round I. You can spend a guardian boon to advance it. Tracking lets you choose between two guardians on discovery.
+- **Leader boards** — Tap an open slot or your reserve idol to choose where to place it. Slots 3 and 4 also offer a leader benefit. Empty slots score their printed values. The tent switches to night when you pass. **Player aid** and **Icons** open the reference cards without using an action.
+- **Saves** — Existing deals keep their settings. A leader save includes the assigned roles, figure locations, eagle position and pending decisions. Export a backup before dealing if you want to keep a position.
+
+The [roadmap](ROADMAP.md) places the Baroness and Professor in 1.4.0, followed by the Explorer and Mystic in 1.5.0.
 
 ## Private artwork packs
 
@@ -48,12 +50,13 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 Run `node --test` in the merged folder with Node 22 or later. The suite includes the [component audit](COMPONENTS.md), the 75 base and 31 expansion market faces on both boards, five-round simulations, save validation during play, damaged files, interrupted choices, storage failures, offline file coverage and final scoring.
 
-Chromium checks covered both artwork ZIPs, a new installation, an offline upgrade from 1.1.0 with a choice pending, and a four-seat expanded Snake game with the red staff. All six leader boards were checked on both import paths. Phone, tablet and desktop screen sizes were emulated. Physical Android Brave and Windows Firefox checks remain outstanding.
+Leader tests include 40 five-round simulations across Bird and Snake, with both staffs and both starting orders. Additional checks cover the specialist, grey figure movement, Hidden Fear, Tracking saves, eagle returns, slot scoring and role assignment. Browser checks used Chromium with emulated screen sizes. Physical Android Brave and Windows Firefox checks remain outstanding.
 
 ## Release history
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
+| 1.2.0 | Expanded supply, optional red staff and corrected board crops | Required baseline for 1.3.0 |
 | 1.1.0 | One artwork pack per set, gallery, missing file repairs and saved rules | Required baseline for 1.2.0 |
 | 1.0.4 | Correct market prices, visual payments, direct idol use, token counts and JPEG support | Required baseline for 1.1.0 |
 | 1.0.3 | Gold assistant artwork and reverse previews | Included in 1.0.4 |

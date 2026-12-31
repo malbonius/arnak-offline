@@ -1,3 +1,4 @@
+import {hiddenFear} from './engine/leaders.mjs'
 import {playerLabel} from './engine/setup.mjs'
 import {trackFor} from './engine/temples.mjs'
 import {categories,finalResults} from './engine/scoring.mjs'
@@ -32,12 +33,13 @@ function comparison(ranked,hues){
    head.append(th)
  }
  const body=table.createTBody()
- for(const [key,name] of categories){
+ const lines=ranked.some(s=>s.role==='Captain')?[...categories,['hidden','Hidden Fear']]:categories
+ for(const [key,name] of lines){
    const row=body.insertRow(),label=node('th',name)
    label.scope='row'
    row.append(label)
    for(const s of ranked){
-     const n=s.points[key]
+     const n=s.points[key]??0
      row.append(node('td',vp(n),n<0?'negative':n===0?'zero':''))
    }
  }
@@ -48,7 +50,7 @@ function comparison(ranked,hues){
 }
 function breakdown(g,s,hues,inspect){
  const p=g.players[s.seat-1],details=node('details','','scoreDetail')
- const title=node('summary',playerLabel(s)+' · '+vp(s.total)+' VP')
+ const title=node('summary',playerLabel(s)+(s.role?' · '+s.role:'')+' · '+vp(s.total)+' VP')
  title.style.setProperty('--seat',hues[s.colour])
  details.append(title)
  function part(label,formula,value){
@@ -77,11 +79,12 @@ function breakdown(g,s,hues,inspect){
  part('Notebook','Row '+p.book,points.book)
  if(p.templeTiles.length)part('Temple tiles',p.templeTiles.join(' + '),points.temple)
  part('Idols',p.idols+' in reserve · '+s.slotted+' slotted · 3 VP each',points.idols)
- if(p.sacrificed)details.append(node('p','Returned at the rescue bridge · '+p.sacrificed+' excluded from scoring','sub'))
+ if(p.sacrificed)details.append(node('p','Idols removed · '+p.sacrificed+' excluded from scoring','sub'))
  part('Empty slots',s.empty.join(' + ')||'All four slots filled',points.empty)
- for(const w of p.won)component(w.id,'Guardian '+(Number(w.id.slice(8))+1),w.used?'Boon used':'Boon unused',5)
+ for(const w of p.won)component(w.id,(w.id.startsWith('el-')?'Expansion guardian '+(Number(w.id.at(-1))+1):'Guardian '+(Number(w.id.slice(8))+1)),w.used?'Boon used':'Boon unused',5)
  for(const c of s.cards)component(c.id,c.name,(c.type==='item'?'Item':'Artefact')+' · '+zoneName[c.zone],c.points)
  part('Fear cards',Object.entries(s.fearZones).map(([z,n])=>zoneName[z]+' '+n).join(' · '),points.fear)
+ if(p.role==='Captain')component(hiddenFear,'Hidden Fear',points.hidden?'Still in the expedition':'Exiled',points.hidden)
  if(p.fearTiles)part('Fear tiles',p.fearTiles+' × −2',points.tiles)
  const r=g.returns?.[s.seat-1]
  if(r&&(r.cards||r.tiles||r.blocked)){

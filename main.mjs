@@ -1,3 +1,5 @@
+import {roles,leaderCards,roleArt,blueBenefit,placed,hiddenFear} from './engine/leaders.mjs'
+import {leaderBoard} from './leader-board.mjs'
 import {paymentStep} from './payment-picker.mjs'
 import {enablePinch} from './pinch.mjs'
 import {trackFor} from './engine/temples.mjs'
@@ -16,9 +18,9 @@ const key=location.pathname.replace(/index\.html$/,'')+'arnak-opening'
 const hues={Blue:'#599cde',Green:'#7aba79',Yellow:'#efd05b',Red:'#e46f65'}
 const commonArt=Object.keys(sets.el.parts).filter(id=>/^el-(item-|artefact-|site[12]-|guardian-|idol-|assistant|gold-assistant)/.test(id))
 const missingCommon=()=>commonArt.some(id=>!art[id])
-const poolName=g=>g.options.pool==='el'?'Expedition Leaders · shared components':'Base game'
+const poolName=g=>g.options.leaders[0]?g.options.leaders.join(' / '):g.options.pool==='el'?'Expedition Leaders · shared components':'Base game'
 const staffName=g=>g.options.staff==='red'?'Red moon staff':'Standard moon staff'
-const labels={...Object.fromEntries(Object.values(catalogue).map(c=>[c.id,c.name])),coin:'Coins',compass:'Compasses',jewel:'Jewels',arrowhead:'Arrowheads',tablet:'Tablets'}
+const labels={...Object.fromEntries(Object.values(catalogue).map(c=>[c.id,c.name])),...Object.fromEntries(Object.entries(leaderCards).map(([id,c])=>[id,c.name])),coin:'Coins',compass:'Compasses',jewel:'Jewels',arrowhead:'Arrowheads',tablet:'Tablets'}
 const make=(tag,cls='',txt='')=>Object.assign(document.createElement(tag),{className:cls,textContent:txt})
 function button(label,fn,cls=''){
   const b=make('button',cls,label)
@@ -246,7 +248,8 @@ function render(replace=false){
   const snake=game.board==='snake',name=trackFor(game).name
   document.title='Arnak Offline · '+name
   $('h1').textContent=name
-  const incomplete=game.options.pool==='el'&&missingCommon()||game.options.staff==='red'&&!art['el-staff']
+  const incomplete=game.players.some(p=>p.role&&(!art['el-board-'+p.role.toLowerCase()]||!art[roleArt(p)]||
+    !art['el-day-'+p.colour]||!art['el-night-'+p.colour]||!art['el-eagle']||Object.keys(leaderCards).some(id=>!art[id])))||game.options.pool==='el'&&missingCommon()||game.options.staff==='red'&&!art['el-staff']
   $('#modules').textContent=poolName(game)+' · '+staffName(game)+' · Five rounds'
   $('#banner').hidden=!!(art.board&&(!snake||art.snake)&&!incomplete)
   $('#missingArt').textContent=!art.board?'Choose the base artwork pack to see the board and cards.':incomplete?'Add the missing Expedition Leaders artwork. You can play using the lists.':'Add the Snake Temple board from Artwork. List controls are available now.'
@@ -260,7 +263,8 @@ function render(replace=false){
   $('#players').replaceChildren(...game.players.map((player,i)=>{
     const {colour}=player
     const b=button(player.name||colour,()=>{state.i=i;renderPlayer();save()})
-    b.title=playerLabel(player)
+    if(player.role&&art[roleArt(player)])b.prepend(img(roleArt(player),player.role))
+    b.title=playerLabel(player)+(player.role?' · '+player.role:'')
     b.style.setProperty('--colour',hues[colour])
     return b
   }))
@@ -278,7 +282,7 @@ function renderPlayer(){
   Array.from($('#players').children).forEach((el,i)=>el.setAttribute('aria-pressed',i===state.i))
   const heading=make('div','heading')
   const inspecting=state.i!==game.active&&!game.done
-  heading.append(make('h3','',playerLabel(p)+' expedition'),make('span','sub',p.seat===game.first+1?'Starting player':'Seat '+p.seat))
+  heading.append(make('h3','',playerLabel(p)+(p.role?' · '+p.role:' expedition')),make('span','sub',p.seat===game.first+1?'Starting player':'Seat '+p.seat))
   if(inspecting)heading.append(button('Back to '+(active(game).name||active(game).colour),()=>$('#players').children[game.active].click(),'backSeat'))
   const stats=make('div','stats')
   for(const [id,label] of [['coin','coin'],['compass','compass'],['tablet','tablet'],['arrowhead','arrowhead'],['jewel','jewel']]){
@@ -293,7 +297,9 @@ function renderPlayer(){
   const mine=state.i===game.active&&!game.done&&!['keep','returnFear'].includes(game.pending?.kind)
   const canSlot=mine&&p.idols>0&&p.slots.filter(Boolean).length<4&&actions(game).some(a=>a.id.startsWith('slot:'))
   let mat
-  if(art.board){
+  if(p.role){
+    mat=leaderBoard(p,game,e,{make,button,img,tile,inspect,hues,canSlot,idolMenu,legal:mine?actions(game):[],ability:()=>leaderMenu(p)})
+  }else if(art.board){
     mat=make('div','mat')
     const face=tile('player'+p.colour,playerLabel(p)+' player board',p.archaeologists+' in camp · '+p.deck.length+' in deck')
     face.className='matFace'
@@ -334,7 +340,7 @@ function renderPlayer(){
     e.append(mat)
   }
 
-  const tags=[p.net?'Landing Net · optional top placement':'',p.riders?'Divine Riders · upgrade with any boon':'',p.flight?'All travel counts as planes':'',p.mask?'Protected from guardian Fear':'',...p.travelPool]
+  const tags=[p.tracking?'Tracking · reveal two guardians on discovery':'',p.net?'Landing Net · optional top placement':'',p.riders?'Divine Riders · upgrade with any boon':'',p.flight?'All travel counts as planes':'',p.mask?'Protected from guardian Fear':'',...p.travelPool]
   if(tags.some(Boolean))e.append(make('p','flag',tags.filter(Boolean).join(' · ')))
   if(game.done){
     const score=finalResults(game).ranked.find(s=>s.seat===p.seat)
@@ -382,8 +388,11 @@ function renderPlayer(){
       const b=tile(artId(p,c),cardName(c),hand?'In hand':'In play')
       if(mine&&hand){
         b.onclick=()=>{
-          inspect(artId(p,c),cardName(c),'Choose a site to use this card for travel.')
-          const options=actions(game).filter(a=>['play:','use:','passCard:','candle:'].some(prefix=>a.id===prefix+c.id))
+          const message=c.id===hiddenFear?'Travel only · −2 VP while held. Exile to gain Fear in play and 1 compass.':
+            c.id==='el-starter-9'?placed(p)+' archaeologists placed. The specialist does not count.':
+            c.id==='el-starter-14'?p.won.length+' guardians overcome.':'Choose a site to use this card for travel.'
+          inspect(artId(p,c),cardName(c),message)
+          const options=actions(game).filter(a=>a.id.startsWith('leader:')&&a.image===c.id||['play:','use:','passCard:','candle:'].some(prefix=>a.id===prefix+c.id))
           for(const a of options)detailAction(a)
           if(c.type==='artefact'&&!p.tablet)$('#look').append(make('p','sub','Playing this artefact requires 1 tablet.'))
           if(catalogue[c.id]&&!options.length&&game.main)$('#look').append(make('p','sub','Main action already used.'))
@@ -401,7 +410,7 @@ function renderPlayer(){
   if(p.play.length){e.append(make('p','sub','In play'));row(p.play,false)}
   e.append(make('p','sub',p.idols+' available idol'+(p.idols===1?'':'s')+' · '+p.slots.filter(Boolean).length+' of 4 slots used'+(p.fearTiles?' · '+p.fearTiles+' Fear tiles':'')))
   if(p.sacrificed)e.append(make('p','sub','Idols removed from the game · '+p.sacrificed))
-  if(canSlot)e.append(button('Use an idol',idolMenu))
+  if(canSlot)e.append(button('Use an idol',()=>idolMenu()))
   if(p.won.length){
     e.append(make('p','sub','Guardians · '+p.won.length*5+' points'))
     const grid=make('div','grid')
@@ -452,11 +461,12 @@ function renderSurface(){
     piece(game.options.staff==='red'&&art['el-staff']?'el-staff':'staff',staffName(game),110+(game.staff-1)*120,223,31,'Round '+roman[game.round]+' · '+staffRule(game.options.staff))
   }
   if(view==='Board'||view==='Island'){
-    function mark(seat,x,y,fn){
+    function mark(seat,x,y,fn,where){
       if(seat===null)return
       const owner=game.players[seat]
       const b=piece('',playerLabel(owner)+' archaeologist',x,y,32,'',null,32)
       b.className='piece deployed'
+      if(owner.grey===where)b.classList.add('grey')
       b.style.setProperty('--colour',hues[owner.colour])
       b.append(make('i','worker'))
       b.onclick=fn
@@ -477,15 +487,15 @@ function renderSurface(){
         zone.textContent='Resolve'
         zone.onclick=()=>menu()
       }
-      mark(worker,x,y+26,!face&&!tile?()=>menu():open)
+      mark(worker,x,y+26,!face&&!tile?()=>menu():open,'site:'+i)
     })
     game.camps.forEach(({name,blocked,workers},i)=>{
       const [x,y,bx,by]=camps[i],open=()=>locationMenu('camp',i)
       piece('',name,x,y,76,'',null,123).onclick=open
       if(game.camps[i].guardian)piece(game.camps[i].guardian,'Guardian · '+name,x,y-24,57).onclick=open
       if(blocked)piece('block','Blocked · '+name,bx,by,39,'The double-boot space is unavailable for this game.')
-      mark(workers[0],x-18,by,open)
-      mark(workers[1],bx,by,open)
+      mark(workers[0],x-18,by,open,'camp:'+i+':0')
+      mark(workers[1],bx,by,open,'camp:'+i+':1')
     })
   }
   if(view==='Board'||view==='Research'){
@@ -572,13 +582,44 @@ matchMedia('(max-height:520px) and (min-width:530px)').addEventListener('change'
   $('aside').scrollTop=0
 })
 const staffRule=value=>value==='red'?'Exile the two nearest cards on each side before moving. Round I has only one artefact.':'Exile the nearest card on each side before moving.'
+let roster=[...roles]
+const playingLeaders=()=>$('#poolChoice').value==='leaders'
+function roleFields(){
+  $('#roles').hidden=!playingLeaders()
+  if(!playingLeaders())return
+  $('#assignments').replaceChildren(...roster.map((role,i)=>{
+    const label=make('label'),select=make('select')
+    label.append(make('span','',draftNames[i]?.trim()||draft[i]))
+    if(art['el-role-'+role.toLowerCase()])label.prepend(img('el-role-'+role.toLowerCase(),''))
+    select.setAttribute('aria-label','Seat '+(i+1)+' leader')
+    for(const r of roles)select.add(new Option(r,r,false,r===role))
+    select.onchange=()=>{
+      const j=roster.indexOf(select.value)
+      ;[roster[i],roster[j]]=[roster[j],roster[i]]
+      roleFields()
+    }
+    label.append(select)
+    return label
+  }))
+}
+$('#randomRoles').onclick=()=>{
+  roster=[...roles]
+  for(let i=roster.length-1;i>0;i--){
+    const j=Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*(i+1))
+    ;[roster[i],roster[j]]=[roster[j],roster[i]]
+  }
+  roleFields()
+}
 function moduleInfo(){
-  const expanded=$('#poolChoice').value==='el',staff=$('#staffChoice').value
-  $('#poolInfo').textContent=expanded?'58 items, 47 artefacts and the shared tiles, including the revised miner and Stone Key. Standard player boards.':'Original cards and tiles.'
+  const expanded=$('#poolChoice').value!=='base',staff=$('#staffChoice').value
+  $('#count').disabled=playingLeaders()
+  if(playingLeaders())$('#count').value='2'
+  $('#poolInfo').textContent=playingLeaders()?'Two expeditions with the expanded supply. Assign the leaders below.':expanded?'Base game and Expedition Leaders components with standard player boards.':'Original cards and tiles.'
   $('#staffInfo').textContent=staffRule(staff)
   if(expanded&&missingCommon()||staff==='red'&&!art['el-staff'])$('#staffInfo').textContent+=' Add the Expedition Leaders pack in Artwork for all pictures.'
 }
-$('#poolChoice').onchange=$('#staffChoice').onchange=moduleInfo
+$('#poolChoice').onchange=()=>{moduleInfo();orderFields()}
+$('#staffChoice').onchange=moduleInfo
 let draft=[],draftNames=[]
 function boardInfo(){
   const snake=$('#boardChoice').value==='snake'
@@ -600,15 +641,17 @@ function orderFields(){
     const field=make('label','','Name')
     const input=Object.assign(make('input'),{type:'text',maxLength:24,value:draftNames[i]||'',placeholder:colour,autocomplete:'off'})
     input.setAttribute('aria-label','Seat '+(i+1)+' name')
-    input.oninput=()=>draftNames[i]=input.value
+    input.oninput=()=>{draftNames[i]=input.value;roleFields()}
     field.append(input)
     return [l,field]
   }).flat())
+  roleFields()
 }
 $('#new').onclick=()=>{
   draftNames=game.players.map(p=>p.name||'')
   draft=[...state.order,...colours.filter(c=>!state.order.includes(c))]
-  $('#poolChoice').value=game.options.pool
+  roster=game.options.leaders[0]?[...game.options.leaders]:[...roles]
+  $('#poolChoice').value=game.options.leaders[0]?'leaders':game.options.pool
   $('#staffChoice').value=game.options.staff
   moduleInfo()
   $('#boardChoice').value=game.board
@@ -623,7 +666,8 @@ $('#random').onclick=()=>$('#seed').value=crypto.getRandomValues(new Uint32Array
 $('#options').onsubmit=e=>{
   e.preventDefault()
   const n=+$('#count').value,s=+$('#seed').value,order=draft.slice(0,n)
-  game=start(n,s,order,$('#boardChoice').value,{pool:$('#poolChoice').value,staff:$('#staffChoice').value})
+  const config=playingLeaders()?{pool:'el',leaders:[...roster]}:{pool:$('#poolChoice').value}
+  game=start(n,s,order,$('#boardChoice').value,{...config,staff:$('#staffChoice').value})
   game.players.forEach((p,i)=>{
     const name=draftNames[i]?.trim().replace(/\s+/g,' ')
     if(name&&name!==p.colour)p.name=name
@@ -867,6 +911,7 @@ function researchMenu(spot){
 }
 function supplyAssistant(id){
   inspect(id,'Available assistant','Silver · '+assistantText(id,false)+' / Gold · '+assistantText(id,true))
+  for(const a of actions(game))if(a.id==='specialist:'+id)detailAction(a)
   if(['recruit','friendship','wine','coconut'].includes(game.pending?.op))for(const a of actions(game))if(!a.free&&a.image===id)detailAction(a)
 }
 function marketCard(id){
@@ -881,7 +926,10 @@ function showExile(){
   panel('Exile','Exiled Fear returns to its supply.')
   if(!game.exile.length)box.append(make('p','','No exiled cards.'))
   for(const id of game.exile){
-    if(catalogue[id])showPiece(id,labels[id])
+    if(leaderCards[id]){
+      if(art[id])showPiece(id,labels[id])
+      else box.append(make('p','',labels[id]))
+    }else if(catalogue[id])showPiece(id,labels[id])
     else{
       const [seat,n]=id.split('-')
       const owner=game.players[Number(seat.slice(1))-1]
@@ -895,7 +943,7 @@ function option(a,back){
   if(face&&hasArt(face)&&(a.free||!['first','fromStack'].includes(game.pending?.op))){
     const pair=make('div','actionPair')
     const title=/^(el-)?assistant\d+$/.test(a.image)?(a.goldFace?'Gold':'Silver')+' assistant':
-      a.id==='slot:pair'?'Coin and compass':labels[a.image]||'Inspect'
+      a.id.startsWith('slot:')&&a.id.endsWith(':pair')?'Coin and compass':labels[a.image]||'Inspect'
     const view=tile(face,title,a.label)
     view.classList.add('inspectSmall')
     pair.append(view,b)
@@ -950,8 +998,10 @@ function freeOptions(back){
   const opts=actions(game).filter(a=>a.free)
   if(!opts.length)box.append(make('p','sub','No free effects available. Travel boons appear when paying.'))
   let group=''
+  if(active(game).role&&opts.some(a=>a.id.startsWith('slot:')))box.append(button('Use an idol · choose slot',()=>idolMenu(),'wide'))
   for(const a of opts){
-    const type=a.id.startsWith('slot')?'Idols · Fill the leftmost slot':/^(el-)?guardian/.test(a.id)?'Guardian · '+guardian(a.id.split(':')[0]).boon:a.id.startsWith('assist:')?'Assistants':'Play a free card'
+    if(active(game).role&&a.id.startsWith('slot:'))continue
+    const type=a.id.startsWith('eagle:')?'Return the eagle':a.id.startsWith('slot')?'Idols · Fill the leftmost slot':/^(el-)?guardian/.test(a.id)?'Guardian · '+guardian(a.id.split(':')[0]).boon:a.id.startsWith('assist:')?'Assistants':'Play a free card'
     if(group!==type){group=type;box.append(make('h3','',type))}
     option(a,back)
   }
@@ -1024,6 +1074,7 @@ function menu(mode){
   const opts=actions(game)
   const shortcuts=make('div','shortcuts')
   if(opts.some(a=>a.free))shortcuts.append(button('Free actions',()=>menu('free'),'gold wide'))
+  if(p.role)shortcuts.append(button(p.role==='Captain'?(p.specialist?'Specialist used':'Call on a specialist'):'Eagle · '+p.eagle+'/4',()=>leaderMenu(p),'wide'))
   shortcuts.append(button('Pass for this round',confirmPass,'wide'))
   box.append(shortcuts)
   shortcuts.append(button('Research · '+opts.filter(a=>a.id.startsWith('research:')).length+' affordable',()=>researchMenu(),'wide'))
@@ -1075,11 +1126,42 @@ function confirmPass(){
   if(actions(game).some(a=>a.free))box.append(button('Free actions',()=>menu('free'),'wide'))
   box.append(button('Back',()=>menu(),'wide'))
 }
-function idolMenu(){
+function leaderMenu(p){
+  const captain=p.role==='Captain'
+  panel(captain?'Call on a specialist':'Eagle · '+p.eagle+'/4',captain?
+    'Main action · Commit an archaeologist for the round to copy a silver assistant from the supply.':
+    'Return the eagle to the start for one unlocked benefit. Activating a discovered site uses your main action.')
+  if(p!==active(game)||game.done){box.append(make('p','sub','Viewing '+playerLabel(p)));return}
+  const opts=actions(game).filter(a=>a.id.startsWith(captain?'specialist:':'eagle:'))
+  if(!opts.length)box.append(make('p','flag',captain&&p.specialist?'Already used this round.':captain&&!p.archaeologists?'No archaeologist in camp.':!captain&&!p.eagle?'The eagle is at rest.':'No action available now.'))
+  for(const free of [true,false]){
+    const group=opts.filter(a=>a.free===free)
+    if(group.length)box.append(make('h3','',free?'Free actions':'Main action'))
+    for(const a of group)option(a)
+  }
+  if(!captain&&p.eagle>=3&&!game.main&&!game.pending&&!opts.some(a=>!a.free))
+    box.append(make('p','sub','No discovered site at an unlocked level.'))
+  if(p.tracking)box.append(make('p','sub','Tracking is active this turn.'))
+  box.append(button('Back',()=>menu(),'wide'))
+}
+function idolMenu(index){
   const p=active(game),opts=actions(game).filter(a=>a.id.startsWith('slot:'))
   if(!opts.length)return
-  panel('Use an idol',p.idols+' available · Choose one benefit for the leftmost open slot.')
-  for(const a of opts)option(a)
+  if(p.role&&index===undefined){
+    panel('Choose an idol slot',p.idols+' available · Any open slot can be used. The number is its value if left empty.')
+    const grid=make('div','slotGrid')
+    for(let i=0;i<4;i++){
+      const b=button('Slot '+(i+1)+' · '+(i+1)+' VP',()=>idolMenu(i),i>=2?'blueSlot':'')
+      b.disabled=!!p.slots[i]
+      b.append(make('span','sub',p.slots[i]?'Filled':i<2?'Standard':'Blue · extra option'))
+      grid.append(b)
+    }
+    box.append(grid,make('p','sub','Blue benefit · '+blueBenefit(p)))
+    return
+  }
+  panel(p.role?'Slot '+(index+1):'Use an idol',p.idols+' available · '+(p.role?'Choose a benefit.':'Choose one benefit for the leftmost open slot.'))
+  for(const a of opts)if(!p.role||a.id.startsWith('slot:'+index+':'))option(a)
+  if(p.role)box.append(button('Change slot',()=>idolMenu(),'wide'))
 }
 function paymentSource(id,choose,discard=false){
   const p=active(game),card=p.hand.find(c=>c.id===id)

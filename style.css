@@ -511,3 +511,50 @@ aside{top:64px}
 #options p{margin:0 0 12px}
 #options .row{margin-top:7px}
 @media(max-width:480px){#settings{padding:14px}#order{gap:0 7px}}
+
+/* Expedition Leaders. Board coordinates use the visible 980 × 328 artwork. */
+.roleTitle,.roleInfo,.campTray,.reserveIdol,.roleInfo button{display:flex;align-items:center;gap:7px}
+.roleTitle{justify-content:space-between;margin:9px 0}
+#assignments,.slotGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#assignments label{min-width:0}
+#assignments label span{overflow-wrap:anywhere}
+#assignments img,#players img,.roleInfo img{width:26px;height:26px;border-radius:50%;vertical-align:middle}
+#assignments img,#players img{margin-right:6px}
+#players button:has(img){padding-block:5px}
+.roleInfo{margin:8px 0;gap:5px;flex-wrap:wrap}
+.roleInfo button{font-size:14px;padding:5px 8px;justify-content:center;flex:auto}
+.roleInfo button.available,.reserveIdol:is(button){border-color:var(--gold);color:var(--gold)}
+.leaderMat{margin:8px 0;aspect-ratio:980/328}
+.leaderMat .pile{left:1.55%;width:17.45%;top:6.5%}
+.leaderMat .matAssistant{left:85%;width:12.3%}
+.roleSlot,.abilityHit{position:absolute;background:transparent;padding:0;min-height:0;border:0;border-radius:12%}
+.roleSlot{width:6.4%;height:24%;top:2.5%;pointer-events:none}
+.roleSlot.open{z-index:1}
+.roleSlot.open,.abilityHit.available{box-shadow:0 0 0 2px var(--gold),0 0 7px 2px #172c27;pointer-events:auto}
+.roleSlot img{height:100%;object-fit:contain}
+.specialistHit{left:32%;top:60%;width:12%;height:35%}
+.specialistHit .worker{width:77%;left:5%;top:6%}
+.grey{--colour:#acb3bc!important}
+.eagleHit{left:51%;top:8%;width:31%;height:82%;clip-path:polygon(0 100%,0 48%,39% 48%,68% 0,100% 0,100% 100%)}
+.eagleHit.available{box-shadow:none}
+.leaderMat .flightToken{position:absolute;width:7.8%;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 1px 3px #010f0d)}
+.campTray{gap:9px;margin:6px 0 12px}
+.roleTent{width:31%;max-width:145px;position:relative;aspect-ratio:8/3;flex:none}
+.roleTent img{display:block;width:100%;border-radius:7px}
+.roleTent .worker{top:12%;width:26%;filter:drop-shadow(0 1px 1px black)}
+.leaderStatus{min-width:0;flex:1}
+.leaderStatus span{display:block}
+.campTray>img{width:8%}
+.reserveIdol{gap:3px;padding:4px 6px}
+.reserveIdol img{width:23px}
+.slotGrid button{min-height:66px}
+.slotGrid span{display:block}
+.blueSlot{background:#154c68;border-color:#76b9dc}
+@media(max-width:420px){
+ .campTray{gap:5px;font-size:13px}
+ .campTray .sub{font-size:12px}
+ .roleInfo button{font-size:13px;padding:4px 6px}
+ #assignments img{width:22px;height:22px}
+ #assignments select{font-size:15px}
+}
+dialog input,dialog select{font-family:Arial,sans-serif}
