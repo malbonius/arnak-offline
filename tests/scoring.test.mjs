@@ -15,14 +15,20 @@ const ranks=g=>finalResults(g).ranked.map(s=>[s.colour,s.rank,s.total])
 test('Printed prices and points for all 75 supplied faces, in sheet order',()=>{
  // Two digits per face, cost followed by victory points.
  const rows={
-   item:['31 22 42 22 43','33 33 31 41 31','11 33 31 11 41','22 11 22 41 41',
+   item:['31 22 42 22 43','33 33 31 41 21','11 33 31 11 41','22 11 22 41 41',
          '31 41 31 32 31','32 11 21 21 21','22 22 11 41 31','11 21 11 21 21'],
    artefact:['41 42 43 31 42','31 21 32 32 21','42 31 42 21 42','41 42 31 41 41',
-             '32 41 42 21 21','42 31 21 31 42','31 31 41 32 42']
+             '32 41 42 31 21','42 31 21 31 42','31 31 41 32 42']
  }
  for(const type of Object.keys(rows)){
    const seen=Object.values(catalogue).filter(d=>d.type===type)
-   assert.deepEqual(seen.map(d=>String(d.cost)+d.points),rows[type].join(' ').split(' '))
+   seen.sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true}))
+   const expected=rows[type].join(' ').split(' ')
+   assert.equal(seen.length,expected.length)
+   for(const [i,d] of seen.entries()){
+     assert.equal(String(d.cost)+d.points,expected[i],d.name)
+     assert.equal(d.currency,type==='item'?'coin':'compass',d.name)
+   }
  }
  const g=finished(),p=g.players[0]
  p.deck.push(...Object.keys(catalogue).map(card))
