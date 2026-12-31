@@ -10,7 +10,7 @@ Checked against the supplied English rulebook, pp. 2, 4–7 and 19, and the base
 | Idols | 16 | Three each of coin, compass, tablet and exile. Two each of upgrade and refresh. The Fear + arrowhead face belongs to Twisted Paths and is excluded. |
 | Research bonuses | 18 | Three each of exile, compass, draw, resource upgrade, coin and tablet |
 | Temple tiles | 24 | One 11-point stack, two 6-point stacks and three 2-point stacks. Each has one tile per player. |
-| Assistants | 12 | Bird uses three stacks of four. See below for Snake. The 1605 × 1506 assistantsGold.webp sheet contains the 12 reverse faces in the same order as the silver sides, four per row. Each pair represents one tile. |
+| Assistants | 12 | Bird uses three stacks of four. See below for Snake. The 1605 × 1506 gold assistant sheet contains the 12 reverse faces in the same order as the silver sides, four per row. Each pair represents one tile. |
 | Level I / II site tiles | 10 / 6 | Two shuffled stacks. The island has eight level I and four level II discovery positions. |
 | Guardians | 15 | One shuffled stack. Back images on the source sheets do not count as extra faces. |
 | Blocking tiles | 5 | Each corresponds to one camp. Only the wave side is displayed. |
@@ -28,7 +28,11 @@ Checked against the supplied English rulebook, pp. 2, 4–7 and 19, and the base
 | 3 | 3 random | 9 | 3 | 6 | 13 |
 | 4 | 0 | 11 | 4 | 3 | 11 |
 
-All 12 discovery positions receive a visible idol. Each level II position also receives one hidden idol. Research row one has no bonus. The two spaces marked 3+ and two marked 4 follow the printed track. On both sides, the Lost Temple stack uses the separately supplied researchTokenBack.webp (242 × 242). The count remains visible, and the faces can be examined when choosing the bonus on arrival. The back is shared by all tiles and adds no tiles to the inventory.
+All 12 discovery positions receive a visible idol. Each level II position also receives one hidden idol. Research row one has no bonus. The two spaces marked 3+ and two marked 4 follow the printed track. On both sides, the Lost Temple stack uses the separately supplied square token back in JPEG or WebP format. The count remains visible, and the faces can be examined when choosing the bonus on arrival. The back is shared by all tiles and adds no tiles to the inventory.
+
+## Printed market prices
+
+The 1.0.4 audit compared the symbols at the bottom left of each card with the purchase price in the catalogue. Of 40 items and 35 artefacts, 73 matched. Hot Air Balloon changed from 3 coins to 2 and Pathfinder’s Sandals from 2 compasses to 3. The tests check the printed prices in scan order and verify the affordability thresholds for both corrections.
 
 ## Snake Temple
 

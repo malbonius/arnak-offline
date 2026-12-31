@@ -1,3 +1,4 @@
+import {scanBlob} from './scan.mjs'
 // Source sheet in silver ID order. The three rows have slightly different
 // gutters, particularly the white seam beside the captain in the bottom row.
 export const goldRegions=[
@@ -6,9 +7,8 @@ export const goldRegions=[
  [2,1007,400,498],[410,1006,391,499],[804,1006,398,499],[1206,1006,397,499]
 ]
 export async function decodeGold(file){
-  if(!file.size||file.size>4000000||await file.slice(0,4).text()!=='RIFF'||await file.slice(8,12).text()!=='WEBP')
-    throw Error('Expected the gold WebP sheet')
-  const sheet=await createImageBitmap(file)
+  const blob=await scanBlob(file,8000000)
+  const sheet=await createImageBitmap(blob)
   try{
     if(sheet.width!==1605||sheet.height!==1506)throw Error('Incorrect sheet dimensions')
     const canvas=document.createElement('canvas')

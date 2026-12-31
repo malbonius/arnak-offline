@@ -1,3 +1,4 @@
+import {paymentStep} from './payment-picker.mjs'
 import {enablePinch} from './pinch.mjs'
 import {trackFor} from './engine/temples.mjs'
 import {showResults,headline} from './results.mjs'
@@ -5,7 +6,7 @@ import {finalResults} from './engine/scoring.mjs'
 import {catalogue,price} from './engine/catalogue.mjs'
 import {openStore,readSave,exportSave} from './saves.mjs'
 import {assistantText,researchRoutes,researchPoints,arrivals,rewardName,spaceInfo,stackInfo} from './engine/research.mjs'
-import {start,active,guardianReturns,artId,cardName,guardian,actions,step,targets,target,payments,describe,roman} from './engine/field.mjs'
+import {start,active,guardianReturns,artId,cardName,travel,guardian,actions,step,targets,target,payments,describe,roman} from './engine/field.mjs'
 import {colours,idolNames,bonusNames,playerLabel} from './engine/setup.mjs'
 import {cards} from './engine/cards.mjs'
 import {initArt,art} from './artwork.mjs'
@@ -282,6 +283,8 @@ function renderPlayer(){
   stats.append(make('span','','·  '+p.archaeologists+' in camp'))
   e.replaceChildren(heading,stats)
   stats.hidden=!!art.board&&state.i===game.active&&!$('#stock').hidden
+  const mine=state.i===game.active&&!game.done&&!['keep','returnFear'].includes(game.pending?.kind)
+  const canSlot=mine&&p.idols>0&&p.slots.filter(Boolean).length<4&&actions(game).some(a=>a.id.startsWith('slot:'))
   let mat
   if(art.board){
     mat=make('div','mat')
@@ -305,13 +308,16 @@ function renderPlayer(){
       idol.style.top='8%'
       mat.append(idol)
     }
-    for(const [j,id] of ['coin','compass','tablet','arrowhead','jewel','idolTokenBack'].filter(k=>k==='idolTokenBack'?p.idols:p[k]).entries()){
-      const resource=img(id,id)
-      resource.className='crate'
-      resource.style.left=(30+j*8)+'%'
-      resource.style.maxHeight='22%'
-      resource.style.objectFit='contain'
-      mat.append(resource)
+    const tokens=['coin','compass','tablet','arrowhead','jewel','idols'].filter(id=>p[id])
+    for(const [j,id] of tokens.entries()){
+      const usable=id==='idols'&&canSlot
+      const token=usable?button('',idolMenu,'matToken idolButton'):make('span','matToken')
+      token.style.left=(29+j*8.55)+'%'
+      const name=id==='idols'?'Unslotted idols':labels[id]
+      token.title=(usable?'Use an idol · ':'')+name+' · '+p[id]
+      token.setAttribute('aria-label',token.title)
+      token.append(img(id==='idols'?'idolTokenBack':id,name),make('span','badge',String(p[id])))
+      mat.append(token)
     }
     if(p.seat===game.first+1){
       const marker=img('startPlayer','Starting player')
@@ -320,7 +326,7 @@ function renderPlayer(){
     }
     e.append(mat)
   }
-  const mine=state.i===game.active&&!game.done&&!['keep','returnFear'].includes(game.pending?.kind)
+
   const tags=[p.flight?'All travel counts as planes':'',p.mask?'Protected from guardian Fear':'',...p.travelPool]
   if(tags.some(Boolean))e.append(make('p','flag',tags.filter(Boolean).join(' · ')))
   if(game.done){
@@ -388,7 +394,7 @@ function renderPlayer(){
   if(p.play.length){e.append(make('p','sub','In play'));row(p.play,false)}
   e.append(make('p','sub',p.idols+' available idol'+(p.idols===1?'':'s')+' · '+p.slots.filter(Boolean).length+' of 4 slots used'+(p.fearTiles?' · '+p.fearTiles+' Fear tiles':'')))
   if(p.sacrificed)e.append(make('p','sub','Idols returned at the rescue bridge · '+p.sacrificed))
-  if(mine&&p.idols&&p.slots.filter(Boolean).length<4)e.append(button('Use an idol',()=>menu('free')))
+  if(canSlot)e.append(button('Use an idol',idolMenu))
   if(p.won.length){
     e.append(make('p','sub','Guardians · '+p.won.length*5+' points'))
     const grid=make('div','grid')
@@ -428,7 +434,7 @@ function renderSurface(){
     Object.assign(b.style,{left:100*(x-left)/w+'%',top:100*(y-top)/h+'%',width:width*100/w+'%'})
     if(id)b.append(img(id))
     else{b.classList.add('hot');b.style.height=height*100/h+'%'}
-    if(badge)b.append(make('span','badge',badge))
+    if(badge||badge===0)b.append(make('span','badge',badge))
     scene.append(b)
     return b
   }
@@ -964,7 +970,8 @@ function menu(mode){
       for(const a of choices.filter(a=>a.id==='keep'||a.id==='dropAll'))quick.append(button(a.label,()=>dispatch(a.id),'wide'))
       box.append(quick)
       for(const a of choices.filter(a=>a.id.startsWith('drop:')))option(a)
-    }else for(const a of choices)option(a)
+    }else if(choices.some(a=>a.trip))tripDestinations(choices)
+    else for(const a of choices)option(a)
     if(q.kind!=='keep'&&actions(game).some(a=>a.free)){
       const d=make('details')
       d.append(make('summary','','Free actions during this effect'))
@@ -1040,6 +1047,103 @@ function confirmPass(){
   if(actions(game).some(a=>a.free))box.append(button('Free actions',()=>menu('free'),'wide'))
   box.append(button('Back',()=>menu(),'wide'))
 }
+function idolMenu(){
+  const p=active(game),opts=actions(game).filter(a=>a.id.startsWith('slot:'))
+  if(!opts.length)return
+  panel('Use an idol',p.idols+' available · Choose one benefit for the leftmost open slot.')
+  for(const a of opts)option(a)
+}
+function paymentSource(id,choose,discard=false){
+  const p=active(game),card=p.hand.find(c=>c.id===id)
+  let face,name,caption
+  if(card){
+    face=artId(p,card)
+    name=cardName(card).split(' · ')[0]
+    caption=discard?'Discard':p.flight?travel(card).split(' ').map(()=>'plane').join(' '):travel(card)
+    caption=caption.replace(' ',' + ')
+  }else if(id.startsWith('pilot')){
+    face='coin'
+    name='Pilot'
+    caption='2 coins · plane'
+  }else if(id.startsWith('pool')){
+    name='Spare travel'
+    caption=p.flight?'plane':p.travelPool[Number(id.slice(4))]
+  }else{
+    face=id
+    name='Guardian boon'
+    caption=p.flight?'plane':guardian(id).boon
+  }
+  const b=button('',choose,'paySource')
+  b.dataset.source=id
+  const picture=make('span','payPicture')
+  if(face&&art[face]){
+    const image=img(face)
+    if(!card)image.className='payToken'
+    picture.append(image)
+  }else picture.append(make('strong','',caption))
+  b.append(picture,make('span','payName',name),make('span','payTravel',caption))
+  b.setAttribute('aria-label',name+' · '+caption)
+  return b
+}
+function paymentPicker(t,rows,back,chosen=[]){
+  const {next,ready}=paymentStep(rows,chosen)
+  const review=ready.length>0,discard=!!rows[0].pay.discard
+  const cost=[...new Set(rows.map(r=>describe(r.cost)||'Free'))].join(' or ')
+  const draw=picks=>paymentPicker(t,rows,back,picks)
+  if(chosen.length){
+    panel(t.label,'Cost · '+cost)
+    box.append(make('p','sub',t.note))
+  }
+  if(!chosen.length&&!review)box.append(make('p','payPrompt',discard?'Choose a card to discard.':'Choose how to travel.'))
+  if(chosen.length)box.append(make('p','payPrompt',review?'Review payment · tap a selection to change it':'Choose the rest of your travel.'))
+  const grid=make('div','payGrid')
+  for(const id of chosen){
+    const b=paymentSource(id,back,discard)
+    b.setAttribute('aria-pressed','true')
+    grid.append(b)
+  }
+  const hand=active(game).hand.map(c=>c.id)
+  const order=id=>hand.includes(id)?hand.indexOf(id):id.startsWith('pilot')?hand.length+1:hand.length
+  for(const id of next.sort((a,b)=>order(a)-order(b)))grid.append(paymentSource(id,()=>draw([...chosen,id]),discard))
+  if(grid.childElementCount)box.append(grid)
+  if(review){
+    if(t.type==='site'&&!game.sites[t.i].tile)box.append(make('p','sub','Confirm to take the idols and reveal the site.'))
+    const pay=ready[0].pay,spent=[...pay.fixed,...pay.ids.filter(id=>id.startsWith('pilot')).flatMap(()=>['coin','coin'])]
+    if(spent.length)box.append(make('p','payTotal','Spend '+resourceList(spent)))
+    if(ready.length>1)box.append(make('p','payPrompt','Choose which travel to keep.'))
+    for(const r of ready){
+      const keep=r.pay.spare.length?' · Keep '+r.pay.spare.join(' + '):''
+      box.append(button('Confirm payment'+keep,()=>dispatch(r.command),'gold wide payConfirm'))
+    }
+  }
+  if(chosen.length)box.append(button('Cancel',back,'wide'))
+}
+// A travel effect can offer dozens of payments. Show each destination once.
+function tripDestinations(choices){
+  const groups=new Map()
+  for(const a of choices){
+    if(!a.trip)continue
+    const {target:t,pay}=a.trip,key=[t.type,t.i,t.slot].join('/')
+    if(!groups.has(key))groups.set(key,{t,rows:[]})
+    groups.get(key).rows.push({command:a.id,pay,cost:t.cost})
+  }
+  const grid=make('div','destinations')
+  for(const {t,rows} of groups.values()){
+    const cost=[...new Set(rows.map(r=>describe(r.cost)||'Free'))].join(' or ')
+    const open=()=>{
+      panel(t.label,'After discount · '+cost)
+      if(t.image)showPiece(t.image,t.note)
+      box.append(make('p','sub',t.note))
+      paymentPicker(t,rows,open)
+      box.append(button('Back to destinations',()=>menu(),'wide'))
+    }
+    const b=button(t.label,open,'place payable')
+    b.append(make('span','sub',cost+' · '+t.note))
+    grid.append(b)
+  }
+  box.append(grid)
+  for(const a of choices)if(!a.trip)option(a)
+}
 function locationMenu(type,i){
   const camp=type==='camp'||type==='campGuard',s=game.sites[i],again=()=>locationMenu(type,i)
   if(!camp&&!s.face&&!s.tile)return menu()
@@ -1050,18 +1154,18 @@ function locationMenu(type,i){
   for(const t of list){
     box.append(make('h3','',t.label))
     if(t.image)showPiece(t.image,t.note)
-    box.append(make('p','sub',t.note+' · Cost — '+describe(t.cost)))
+    box.append(make('p','sub paymentCost',t.note+'\nCost · '+describe(t.cost)))
     const opts=payments(game,t)
     if(!opts.length)box.append(make('p','',t.reason||'Cannot pay with current resources. Check free actions below.'))
-    opts.forEach((pay,j)=>box.append(button(pay.label,()=>{
-      panel(t.label,'Cost · '+describe(t.cost))
-      box.append(make('p','',pay.label),make('p','',t.note))
-      if(t.type==='site'&&!s.tile)box.append(make('p','sub','This commits payment and takes the idols before revealing the new site.'))
-      box.append(button('Confirm payment',()=>dispatch({type:t.type,i,slot:t.slot,payment:j}),'gold wide'),button('Cancel',again,'wide'))
-    },'option')))
+    else paymentPicker(t,opts.map((pay,j)=>({pay,cost:t.cost,command:{type:t.type,i,slot:t.slot,payment:j}})),again)
   }
   if(!game.pending&&!game.done&&actions(game).some(a=>a.free)){
+    const d=make('details')
+    d.append(make('summary','','Free actions'))
+    box.append(d)
+    const n=box.children.length
     freeOptions(again)
+    d.append(...Array.from(box.children).slice(n))
   }
   if(!game.done)box.append(button(game.pending?'Back to choice':'Back to actions',()=>menu(),'wide'))
 }

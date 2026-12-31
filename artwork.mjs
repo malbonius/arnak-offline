@@ -1,3 +1,4 @@
+import {researchScan} from './scan.mjs'
 import {decodeGold} from './gold-art.mjs'
 import {snakeScan} from './snake-art.mjs'
 import {sizes} from './sizes.mjs'
@@ -63,7 +64,7 @@ export function initArt(key,render){
       const faces=await decodeGold(file)
       await storage(faces,'gold-assistants')
       showGold(faces)
-    }catch{goldStatus.textContent='Import failed. Check free space and select the original 1605 × 1506 assistantsGold.webp. Existing artwork unchanged.'}
+    }catch{goldStatus.textContent='Import failed. Check free space and select the original 1605 × 1506 assistantsGold sheet (JPG, JPEG or WebP, up to 8 MB). Existing artwork unchanged.'}
     finally{gold.value='';gold.disabled=false}
   }
   function show(images){
@@ -94,15 +95,10 @@ export function initArt(key,render){
     if(!file)return
     research.disabled=true
     try{
-      if(file.size>1000000||await file.slice(0,4).text()!=='RIFF'||await file.slice(8,12).text()!=='WEBP')throw Error()
-      const bitmap=await createImageBitmap(file)
-      const valid=bitmap.width===242&&bitmap.height===242
-      bitmap.close()
-      if(!valid)throw Error()
-      const blob=file.slice(0,file.size,'image/webp')
+      const blob=await researchScan(file)
       await storage(blob,'research-back')
       showBack(blob)
-    }catch{message.textContent='Choose the original 242 × 242 researchTokenBack.webp. Existing artwork unchanged.'}
+    }catch{message.textContent='Check free space and choose a square JPG, JPEG or WebP token back (64 to 2048 pixels per side, up to 4 MB). Existing artwork unchanged.'}
     finally{research.value='';research.disabled=false}
   }
   board.disabled=true
