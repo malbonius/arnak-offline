@@ -22,6 +22,17 @@ function removePlayed(g,p,id){
 }
 export function immediate(g,p,q,api,more){
  switch(q.op){
+ case 'eruption':{
+   const s=g.sites[q.i]
+   if(s.level!==1||s.worker!==null||s.tile!==q.tile||!g.lizard.spares.length)throw Error('Invalid eruption')
+   g.lizard.eruptions.push({i:q.i,tile:s.tile,guardian:s.guardian})
+   const removed=s.guardian?' and its guardian':''
+   s.tile=null
+   s.guardian=null
+   s.face=g.lizard.spares.shift()
+   api.log(g,'Eruption · removed site '+(q.i+1)+removed+' · '+api.idolNames[Number(s.face.at(-1))]+' idol')
+   break
+ }
  case 'siteEnd':api.complete(g,q.i,q.discover);break
  case 'boot':p.travelPool.push('boot');break
  case 'net':case 'riders':p[q.op]=true;break

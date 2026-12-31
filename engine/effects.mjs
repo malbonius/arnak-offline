@@ -8,6 +8,7 @@ import {acquire,offers,receiveItem,payArtefact} from './market.mjs'
 import {researchChoices,assistantPower,assistantText,bonusEffect,rewardName} from './research.mjs'
 const trips={canopy:['plane plane',0],goat:['boot',0],aeroplane:['plane',2],balloon:['plane',3],boots:['boot boot',0],turtle:['ship',0],ostrich:['car',0]}
 const shopping={
+ templeBuy:{type:'artefact',discount:2},
  gear:{type:'item',discount:2},
  rod:{type:'item',discount:3,peek:true},precision:{type:'artefact',discount:3,peek:true},
  whip:{type:'artefact',discount:4},airdrop:{type:'item',gain:true,destination:'hand'},
@@ -17,6 +18,7 @@ const shopping={
 const titles={...extraTitles,
  ritual:'Choose a ritual',scoutPick:'Scouting · choose a site',snackHike:'Hike · choose a snack',
  snackMap:'Cartography · choose a snack',copyIdol:'Activate a face-up idol',trackPick:'Tracking · put the other guardian at the bottom',
+ coinOrCompass:'Choose a coin or compass',volcano:'Activate a site before the eruption',
  monkeyBonus:'Choose one research bonus',fixedArtefact:'Use the temple artefact?',rotate:'Use a silver assistant from the supply',
  train:'Recruit or upgrade an assistant',refreshPair:'Refresh two different assistants',
  first:'Use the new artefact?',draw:'Draw a card',bottom:'Draw from the bottom',exile:'Exile a card',upgrade:'Upgrade a resource',
@@ -158,8 +160,11 @@ export function cardActions(g,api,add){
    }
  })
 }
-function guarded(g){
+function guarded(g,includeTemple=false){
+ const temple=includeTemple&&g.lizard?.revealed&&g.lizard.guardian
  return [
+   ...(temple?[{s:g.lizard,name:'Lizard Temple',mine:g.players[g.active].glass===4,
+     other:g.players.some((p,i)=>i!==g.active&&p.glass===4)}]:[]),
    ...g.sites.map((s,i)=>({s,name:'site '+(i+1),mine:s.worker===g.active,other:s.worker!==null&&s.worker!==g.active})),
    ...g.camps.map(s=>({s,name:s.name,mine:s.workers.includes(g.active),other:s.workers.some(w=>w!==null&&w!==g.active)}))
  ].filter(x=>x.s.guardian)
@@ -275,6 +280,20 @@ export function effectChoices(g,api,add){
    option('Use '+catalogue[q.id].name+' · no tablet',()=>put(g,catalogue[q.id].effect),q.id)
  }else if(op==='draw'||op==='bottom'){
    if(p.deck.length)option(op==='bottom'?'Draw bottom card':'Draw top card',()=>p.hand.push(op==='bottom'?p.deck.pop():p.deck.shift()))
+ }else if(op==='coinOrCompass'){
+   option('Gain 1 coin',()=>more('coin'),'coin')
+   option('Gain 1 compass',()=>more('compass'),'compass')
+   required=true
+ }else if(op==='volcano'){
+   if(g.lizard.spares.length)g.sites.forEach((s,i)=>{
+     if(s.level!==1||!s.tile||s.worker!==null)return
+     const loss=s.guardian?' · Remove this guardian too':''
+     option('Site '+(i+1)+' · '+api.describe(api.sites[s.tile])+loss,()=>{
+       more({op:'eruption',i,tile:s.tile})
+       activate(g,api,s)
+     },s.tile)
+   })
+   required=true
  }else if(op==='drawPile'){
    option('Gain 2 compasses',()=>api.change(g,'compass',2))
    buy({type:'item',gain:true})
@@ -331,7 +350,7 @@ export function effectChoices(g,api,add){
    for(const w of workers(g))option('Return from '+w.label,()=>{moveFigure(p,w.where);w.remove();p.archaeologists++})
    required=true
  }else if(['club','trap','revolver'].includes(op)){
-   guarded(g).forEach(({s,name,mine,other})=>{
+   guarded(g,true).forEach(({s,name,mine,other})=>{
      if((op==='trap'?other:!mine)||op==='revolver'&&!p.compass)return
      option('Overcome at '+name,()=>{
        if(op==='revolver')spend('compass')
@@ -433,7 +452,7 @@ export function effectChoices(g,api,add){
      const bonus=bonusEffect(face)
      option('Take · '+rewardName(bonus),()=>{
        g.research[i]=null
-       more({op:'order',row:q.row,bonus,image:face})
+       more(q.row?{op:'order',row:q.row,bonus,image:face}:bonus)
      },face)
    }
    required=true

@@ -11,6 +11,7 @@ function discounted(cost,op){
  }))].map(s=>s?s.split(' '):[]).filter((a,i,options)=>!options.some(b=>b.length<a.length&&b.every(k=>a.filter(x=>x===k).length>=b.filter(x=>x===k).length)))
 }
 export const arrivals=[23,21,20,19]
+export const arrivalsFor=x=>trackFor(x).arrivals??arrivals
 export function researchBreakdown(p){
  const {scores}=trackFor(p)
  return {
@@ -21,6 +22,8 @@ export function researchBreakdown(p){
 }
 export const researchPoints=p=>Object.values(researchBreakdown(p)).reduce((a,b)=>a+b,0)
 export const rewardName=op=>({
+ coinOrCompass:'Choose a coin or compass',templeBuy:'Buy an artefact for 2 compasses less',
+ volcano:'Activate and destroy an unoccupied level I site','fear fear':'Take 2 Fear',
  rotate:'Use a silver supply assistant, then move it to the bottom',train:'Recruit or upgrade an assistant',
  fixedArtefact:'Use the temple artefact for free',binoculars:'Activate a discovered level I site',
  refreshPair:'Refresh two different assistants','coin coin coin':'3 coins',
@@ -42,11 +45,11 @@ export function spaceInfo(g,row,col){
      glassVP:!glass?null:row===8?arrivals[g.players.filter(x=>x.templeScore).length]:scores.glass[row],
      bookVP:book?scores.book[bookStep]:null}
  }
- const shared=g.board==='snake'&&row===7
+ const shared=trackFor(g).shared?.includes(row)
  const pool=indices[row-1].filter(i=>g.research[i])
  const index=indices[row-1][col]
  const face=shared?null:g.research[index]?.face
- const points=arrivals[g.players.filter(x=>x.templeScore).length]
+ const points=arrivalsFor(g)[g.players.filter(x=>x.templeScore).length]
  return {row,col,index,face,choices:shared?pool:[],bonus:face?bonusEffect(face):null,cost:bridges[row-1][col],
    glass:rows.glass[row-1],book:rows.book[row-1],glassVP:row===8?points:scores.glass[row],bookVP:scores.book[row]}
 }
@@ -64,7 +67,7 @@ export function researchRoutes(g,op='standard'){
    for(const due of discounted(cost,op)){
      if(op==='journal'&&routes.some(r=>r.token===token&&r.row===info.row&&r.col===info.col))continue
      const missing=due.filter((key,i)=>due.slice(0,i).filter(k=>k===key).length>=p[key==='idol'?'idols':key])
-     const icon=due.find(k=>['car','ship','plane','discard'].includes(k))
+     const icon=due.find(k=>['boot','car','ship','plane','discard'].includes(k))
      const fares=icon?payments(g,{type:'research',cost:due.join(' ')}):null
      if(icon&&!fares.length&&(!missing.length||!payments(g,{type:'research',cost:icon}).length))missing.push(icon)
      routes.push({...info,token,level,cost,due,missing,id,fares})
@@ -74,13 +77,14 @@ export function researchRoutes(g,op='standard'){
    if(token==='book'?p.book>=bookLimit(p):op==='journal')continue
    const level=p[token]+1,column=p[token+'Col']||0
    const row=level-Number(monkey&&token==='book'&&level>=5)
+   if(g.lizard?.guardian&&row>4)continue
    if(row<=8)bridges[row-1].forEach((cost,i)=>{
      if(links[row]&&!links[row][column].includes(i))return
      if(monkey&&row===4&&i!==(token==='glass'?0:level-3))return
      const shared=monkey&&row===3
      offer(spaceInfo(g,row,shared?0:i),token,level,cost,shared?i:undefined)
    })
-   if(token==='glass'&&(p.glass===8||monkey&&p.glass>=6)){
+   if(token==='glass'&&(p.glass===8||p.track&&p.glass>=6)){
      const max=p.glass===8?11:p.glass===7?6:2
      stacks.forEach((cost,col)=>{
        const info=stackInfo(g,col)
@@ -113,12 +117,21 @@ export function researchChoices(g,op,api,option,enqueue){
        }
        p[r.token]=r.level
        p[r.token+'Col']=r.col
+       if(g.lizard&&r.row===4&&r.token==='glass'&&!g.lizard.revealed){
+         g.lizard.revealed=true
+         const guard=api.guardian(g.lizard.guardian)
+         api.log(g,'Temple guardian revealed · '+api.describe(guard.cost)+' · Boon · '+guard.boon)
+       }
        if(r.row===8){
          p.templeScore=r.glassVP
          api.log(g,'Discovered the Lost Temple · '+p.templeScore+' points')
        }
        const effect=r[r.token]
-       if(r.secret)enqueue({op:'monkeyBonus',stack:r.row,row:effect})
+       // Expedition Leaders p. 21 makes this Fear immediate, before the bonus.
+       if(effect==='fear fear'){
+         enqueue(effect,...(r.choices.length?[{op:'tales',indices:r.choices}]:[]))
+       }
+       else if(r.secret)enqueue({op:'monkeyBonus',stack:r.row,row:effect})
        else if(effect==='fixedArtefact')enqueue({op:effect,id:g.monkeyArtefact})
        else if(r.choices.length)enqueue({op:'tales',row:effect,indices:r.choices})
        else if(!r.face)enqueue(effect)

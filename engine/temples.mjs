@@ -2,6 +2,26 @@
 // Links list the destination columns for each source column one row below.
 // No entry means all columns are connected.
 export const tracks={
+ lizard:{
+   name:'Lizard Temple',arrivals:[28,26,25,24],
+   bridges:[
+     ['boot tablet tablet','boot arrowhead','boot compass compass'],
+     ['compass jewel','tablet jewel'],
+     ['arrowhead arrowhead','jewel','tablet tablet arrowhead'],
+     ['coin compass tablet'],['arrowhead jewel'],
+     ['tablet tablet idol','boot coin jewel'],['tablet arrowhead arrowhead'],['jewel jewel']
+   ],
+   links:{2:[[0],[0,1],[1]],3:[[0,1],[1,2]]},
+   // No bonus in the middle of row 3. Rows 5 and 7 share a pool across the row.
+   bonuses:[[],[2,2],[2,5,2],[2],[3,2,2,4],[],[3,2,2,4],[]],
+   shared:[5,7],
+   rows:{
+     glass:['coinOrCompass','coinOrCompass','coin coin','draw','compass','compass','fear fear','templeBonus'],
+     book:['recruit','recruit','templeBuy','promote','promote','volcano','club']
+   },
+   scores:{glass:[0,1,2,3,4,8,12,20],book:[0,0,1,3,3,7,10,13]},
+   costs:['coin compass tablet','jewel','tablet arrowhead']
+ },
  monkey:{
    name:'Monkey Temple',
    // Row 3 has two bridges to one space. Row 4 has two notebook steps.
@@ -40,7 +60,7 @@ export const tracks={
    travel:['car','car','ship','ship','car','car','ship','ship','car car','car car','ship ship','ship ship']
  },
  snake:{
-   name:'Snake Temple',
+   name:'Snake Temple',shared:[7],
    bridges:[
      ['compass tablet tablet','jewel'],['coin compass arrowhead','tablet jewel','arrowhead arrowhead'],
      ['tablet tablet arrowhead','coin jewel'],['idol'],['arrowhead arrowhead','tablet jewel'],

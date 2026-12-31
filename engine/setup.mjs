@@ -47,7 +47,7 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
     supply.coin-=coin
     supply.compass-=compass
     Object.assign(p,{board,colour:order[i],coin,compass,archaeologists:2,glass:0,book:0})
-    if(monkey)p.track=options.track
+    if(options.track!==board)p.track=options.track
     if(options.leaders[i])initialise(p,options.leaders[i])
     // Income is already on the round track, outside the common supply.
     for(let r=2;r<=5;r++){
@@ -75,6 +75,10 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   const perStack=(options.track==='snake'?3:4)+Number(el)
   const blocked=mix(range(5),13).slice(0,[5,3,0][n-2])
   const idols=mix([...bag(counts.idols,6,16,'idol'),...(el?['el-idol-2','el-idol-3','el-idol-6','el-idol-6']:[])],14)
+  const guardians=stack(15,'guardian',18,5)
+  if(options.track==='lizard'){
+    overlay.lizard={guardian:guardians.shift(),revealed:false,spares:mix(idols.splice(16),20),eruptions:[]}
+  }
   const bonuses=mix(bag(counts.bonuses,6,18,'bonus'),15)
   const templeBonuses=bonuses.splice(0,n)
   if(monkey)overlay.monkeyBonuses={3:bonuses.splice(0,n),5:bonuses.splice(0,n)}
@@ -84,7 +88,7 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
     assistants:[assistants.splice(0,perStack),assistants.splice(0,perStack),assistants],
     camps:campNames.map((name,i)=>({name,blocked:blocked.includes(i)})),
     sites:range(12).map(i=>({level:i<8?1:2,face:idols.shift(),hidden:i<8?[]:[idols.shift()]})),
-    siteDecks:[stack(10,'site1-',16,5),stack(6,'site2-',17,3)],guardians:stack(15,'guardian',18,5),
+    siteDecks:[stack(10,'site1-',16,5),stack(6,'site2-',17,3)],guardians,
     temple:[11,6,6,2,2,2].map(points=>({points,count:n})),templeBonuses,
     research:tracks[options.track].bonuses.flat().map(min=>n>=min?{face:bonuses.shift()}:null)
   }

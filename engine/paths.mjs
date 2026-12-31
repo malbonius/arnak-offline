@@ -43,7 +43,7 @@ export function exileTile(p){
 export const canInvoke=(p,extra=0)=>pileSize(p)>=2||pileSize(p)===1&&(extra||p.fearTiles||[...p.hand,...p.play].some(c=>c.type==='fear'))
 export const fearCount=(cards,tiles)=>cards+' card'+(cards===1?'':'s')+' · '+tiles+' tile'+(tiles===1?'':'s')
 export function ritualChoices(g,p,option,more){
- const guard=g.camps.some(c=>c.guardian&&c.workers.includes(g.active))||g.sites.some(s=>s.guardian&&s.worker===g.active)
+ const guard=g.lizard?.guardian&&p.glass===4||g.camps.some(c=>c.guardian&&c.workers.includes(g.active))||g.sites.some(s=>s.guardian&&s.worker===g.active)
  const benefits=['Gain a coin and a compass','Buy an artefact for 3 less','Overcome a guardian at your site']
  for(const cost of [2,3,4]){
    if(cost>pileSize(p)||cost===4&&!guard)continue

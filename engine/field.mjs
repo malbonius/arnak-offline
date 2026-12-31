@@ -178,7 +178,7 @@ function advance(g,pass){
 }
 // A guardian at camp applies to every returning archaeologist there.
 export function guardianReturns(g){
- const needs=g.players.map(()=>0)
+ const needs=g.players.map(p=>g.lizard?.guardian?Number(p.glass===4)+Number(p.book===4):0)
  for(const s of g.sites)if(s.guardian&&s.worker!==null)needs[s.worker]++
  for(const c of g.camps)if(c.guardian)for(const i of c.workers)if(i!==null)needs[i]++
  return needs
@@ -220,6 +220,14 @@ export function target(g,type,i,slot=0){
    note=describe(campRewards[i])
    if(slot&&c.blocked)reason='Blocked for this game'
    else if(c.workers[slot]!==null)reason='Occupied by '+playerLabel(g.players[c.workers[slot]])
+ }else if(type==='templeGuard'){
+   check(i===4&&slot===0&&g.lizard?.revealed&&g.lizard.guardian)
+   image=g.lizard.guardian
+   const guard=guardian(image)
+   cost=guard.cost
+   label='Overcome · Lizard Temple'
+   note='Boon · '+guard.boon+' · 5 points'
+   if(p.glass!==4&&p.book!==4)reason='Reach row 4 with a research token first'
  }else if(type==='campGuard'){
    check(c?.guardian)
    const guard=guardian(c.guardian)
@@ -271,13 +279,13 @@ function payCost(g,pay){
  if(pay.discard)p.play.push(take(p.hand,pay.discard))
 }
 function commit(g,t,pay){
- const p=active(g),s=t.type==='campGuard'?g.camps[t.i]:g.sites[t.i]
+ const p=active(g),s=t.type==='templeGuard'?g.lizard:t.type==='campGuard'?g.camps[t.i]:g.sites[t.i]
  payCost(g,pay)
  if(!g.main)g.lastMain=g.log.length
  g.main=true
- g.lastSite=t.type.startsWith("camp")?null:t.i
+ g.lastSite=t.type.startsWith('camp')||t.type==='templeGuard'?null:t.i
  log(g,t.label+' · '+describe(t.cost)+(pay.label===describe(t.cost)?'':' · '+pay.label))
- if(t.type==='guard'||t.type==='campGuard'){
+ if(t.type==='guard'||t.type==='campGuard'||t.type==='templeGuard'){
    p.won.push({id:s.guardian,used:false})
    s.guardian=null
    return
@@ -295,7 +303,8 @@ function commit(g,t,pay){
  }
 }
 export function targets(g){
- return [...g.camps.flatMap((c,i)=>[target(g,'camp',i),target(g,'camp',i,1),...(c.guardian?[target(g,'campGuard',i)]:[])]),
+ return [...(g.lizard?.revealed&&g.lizard.guardian?[target(g,'templeGuard',4)]:[]),
+ ...g.camps.flatMap((c,i)=>[target(g,'camp',i),target(g,'camp',i,1),...(c.guardian?[target(g,'campGuard',i)]:[])]),
  ...g.sites.flatMap((s,i)=>[target(g,'site',i),...(s.guardian?[target(g,'guard',i)]:[])])]
 }
 // The same choices drive the interface and validate replayed commands.
