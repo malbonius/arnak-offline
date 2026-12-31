@@ -1,6 +1,9 @@
-// Expedition Leaders, pp. 4–13. Each group starts at its printed sheet index.
-export const roles=['Captain','Falconer','Baroness','Professor']
+import {slotValues,pileSize,availableSnacks} from './paths.mjs'
+// Expedition Leaders, pp. 4–17. Each group starts at its printed sheet index.
+export const roles=['Captain','Falconer','Baroness','Professor','Explorer','Mystic']
 const starters=[
+ ['Explorer',16,['Hike','ship'],['Scouting','car'],['Cartography','car'],['Funding','ship']],
+ ['Mystic',0,['Divine Guidance','car'],['Meditation','ship'],['Worldly Goods','car'],['Blindsight','ship']],
  ['Captain',8,['Piloting','plane'],['Transmission','ship'],['Hidden Fear','boot'],['Funding','car']],
  ['Falconer',12,['Funding','car'],['Tracking','ship'],['Animal Bond','ship'],['Falconry','car']],
  ['Baroness',20,['Resourcefulness','plane'],['Research Notes','car'],['Connections','ship'],['Special Delivery','plane']],
@@ -26,10 +29,11 @@ export function recoverDelivery(g,p){
  }
 }
 export const hiddenFear='el-starter-10'
-export const capacity=p=>p.role==='Captain'?3:2
+export const capacity=p=>p.role==='Captain'?3:p.role==='Explorer'?1:2
 export const placed=p=>capacity(p)-p.archaeologists-Number(!!p.specialist)
 export const roleArt=p=>'el-role-'+p.role.toLowerCase()
 export const blueBenefit=p=>({
+ Explorer:'1 compass, 1 coin and 1 boot',Mystic:'Exile and gain an arrowhead, or exile and perform a ritual',
  Captain:'1 compass and 1 plane',Falconer:'1 compass and advance the eagle',
  Baroness:'1 coin and draw a card',Professor:'1 coin, upgrade a resource and pack 1 compass'
 })[p.role]
@@ -37,7 +41,11 @@ export function fly(p){
  p.eagle=Math.min(4,p.eagle+1)
 }
 export function blue(p,g,api){
- if(p.role==='Professor'){
+ if(p.role==='Mystic'){
+   api.interrupt(g,'exile arrowhead')
+ }else if(p.role==='Explorer'){
+   api.change(g,'coin');api.change(g,'compass');p.travelPool.push('boot')
+ }else if(p.role==='Professor'){
    api.change(g,'coin')
    pack(g,p,'compass')
    api.interrupt(g,'upgrade')
@@ -52,7 +60,9 @@ export function blue(p,g,api){
 }
 export function initialise(p,role){
  p.role=role
- p.slots=Array(4).fill(null)
+ p.slots=Array(slotValues(p).length).fill(null)
+ if(role==='Explorer'){p.archaeologists=1;p.snacks=[null,null,null]}
+ if(role==='Mystic')p.ritual={cards:0,tiles:0}
  if(role==='Captain'){
    p.archaeologists=3
    p.specialist=false
@@ -71,7 +81,7 @@ export function moveFigure(p,from,to=null){
  if(p.grey===from)p.grey=to
 }
 export function exileCard(g,p,c,api){
- if(c.type==='fear'){g.fear++;return}
+ if(c.type==='fear'){if(p.ritual)p.ritual.cards++;else g.fear++;return}
  g.exile.push(c.id)
  if(c.id===hiddenFear){
    api.fear(g,p)
@@ -89,7 +99,38 @@ export function starterActions(g,p,api,add,interrupt,begin){
      apply()
    },c.id,free)
    const gain=k=>play(k,'Gain 1 '+k,()=>api.change(g,k))
+   const main=!g.main&&!g.pending
+   if(main&&p.ritual&&pileSize(p)>=2){
+     add('leader:ritual:'+c.id,'Exile '+d.name+' to perform a ritual · main action',()=>{
+       begin(g)
+       exileCard(g,p,api.take(p.hand,c.id),api)
+       interrupt(g,'ritual')
+     },c.id)
+   }
    switch(d.name){
+   case 'Hike':case 'Cartography':{
+     const hike=d.name==='Hike'
+     gain(hike?'compass':'coin')
+     if(main&&availableSnacks(p,g.round).length)play('snack',hike?'Spend a snack to activate a camp':'Spend a snack for a tablet and a face-up idol effect',
+       ()=>interrupt(g,hike?'snackHike':'snackMap'),false)
+     break
+   }
+   case 'Scouting':case 'Blindsight':{
+     const scout=d.name==='Scouting'
+     play('prepare',scout?'Gain 1 compass and choose from two sites on discovery this turn':'Gain 1 compass and optionally replace an idol effect with exile this turn',()=>{
+       api.change(g,'compass')
+       p[scout?'scouting':'blindsight']=true
+     })
+     break
+   }
+   case 'Divine Guidance':case 'Meditation':
+     gain(d.name==='Meditation'?'coin':'compass')
+     play('exile','Exile a card',()=>interrupt(g,'exile'))
+     break
+   case 'Worldly Goods':
+     gain('coin')
+     if(p.deck.length)play('draw','Draw a card',()=>interrupt(g,'draw'))
+     break
    case 'Funding':gain('coin');break
    case 'Resourcefulness':{
      const n=p.play.filter(x=>x.type==='item').length

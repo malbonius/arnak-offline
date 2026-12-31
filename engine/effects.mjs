@@ -1,3 +1,4 @@
+import {availableSnacks,marked,leave,snackCost,snackArt,snackLabel,ritualChoices,exileTile} from './paths.mjs'
 import {placed,deploy,moveFigure,starterActions,eagleActions,exileCard} from './leaders.mjs'
 import {standardOptions} from './game-options.mjs'
 import {discountedRoutes} from './travel.mjs'
@@ -11,9 +12,11 @@ const shopping={
  rod:{type:'item',discount:3,peek:true},precision:{type:'artefact',discount:3,peek:true},
  whip:{type:'artefact',discount:4},airdrop:{type:'item',gain:true,destination:'hand'},
  monkey:{type:'item',gain:true,destination:'top'},discount:{discount:1},discount2:{discount:2},
- freeArtefact:{type:'artefact',gain:true}
+ ritualBuy:{type:'artefact',discount:3},freeArtefact:{type:'artefact',gain:true}
 }
-const titles={...extraTitles,trackPick:'Tracking · put the other guardian at the bottom',
+const titles={...extraTitles,
+ ritual:'Choose a ritual',scoutPick:'Scouting · choose a site',snackHike:'Hike · choose a snack',
+ snackMap:'Cartography · choose a snack',copyIdol:'Activate a face-up idol',trackPick:'Tracking · put the other guardian at the bottom',
  first:'Use the new artefact?',draw:'Draw a card',bottom:'Draw from the bottom',exile:'Exile a card',upgrade:'Upgrade a resource',
  staff:'Relocate to camp or level I',sandals:'Relocate to camp',return:'Return an archaeologist',crown:'Move a guardian',
  starSecond:'Activate a different camp',stars:'Activate two different camps',tent:'Activate an occupied site',dog:'Choose an empty camp',
@@ -186,7 +189,7 @@ function discountedTravel(g,api,op,option){
    for(const cost of discountedRoutes(t.cost,icons,discount)){
      const reduced={...t,cost}
      for(const pay of api.payments(g,reduced)){
-       const label=[t.label,api.describe(pay.fixed.join(' ')),pay.ids.length?pay.label:''].filter(Boolean).join(' · ')
+       const label=[t.label,api.describe(pay.fixed.join(' ')),pay.ids.length||pay.snack!==undefined?pay.label:''].filter(Boolean).join(' · ')
        if(offered.has(label))continue
        offered.add(label)
        option(label,()=>api.commit(g,reduced,pay),t.image,false,{target:reduced,pay})
@@ -209,7 +212,40 @@ export function effectChoices(g,api,add){
    const opts=offers(g,settings)
    for(const o of opts)if(o.afford)option(o.label,()=>acquire(g,o,settings.destination,api),o.id)
  }
- if(op==='trackOffer'||op==='trackPick'){
+ if(op==='scoutOffer'||op==='scoutPick'){
+   const deck=g.siteDecks[g.sites[q.i].level-1]
+   const reveal=j=>{
+     delete p.scouting
+     if(j>=0)deck.push(deck.splice(1-j,1)[0])
+     api.reward(g,q.i,true)
+   }
+   if(op==='scoutOffer'){
+     option('Reveal two sites and choose one',()=>more({op:'scoutPick',i:q.i}))
+     option('Reveal the top site as usual',()=>reveal(-1))
+   }else deck.slice(0,2).forEach((id,j)=>option('Take site '+(j+1)+' · '+api.describe(api.sites[id]),()=>reveal(j),id))
+   required=true
+ }else if(op==='blindsight'){
+   option('Exile instead of the idol effect',()=>{g.pending={kind:'exile',i:q.i,discover:true}},'el-starter-3')
+   option('Use the idol · '+api.idolNames[q.face],()=>api.resolveIdol(g,q.i,q.face),q.face===6?'el-idol-6':'idol'+q.face)
+   required=true
+ }else if(op==='snackHike'||op==='snackMap'){
+   const hike=op==='snackHike'
+   for(const i of availableSnacks(p,g.round))option(snackLabel[i]+(snackCost[i]?' · pay 1 '+snackCost[i]:' · no cost'),()=>{
+     if(snackCost[i])spend(snackCost[i])
+     p.snacks[i]=hike?'el-starter-16':'el-starter-18'
+     more(hike?'lantern':'tablet copyIdol')
+   },snackArt(i))
+   required=true
+ }else if(op==='copyIdol'){
+   g.sites.forEach((s,i)=>{
+     if(!s.face)return
+     const n=Number(s.face.at(-1))
+     option('Site '+(i+1)+' · '+api.idolNames[n],()=>more(['coin','compass','tablet','exile','upgrade','refresh','fear arrowhead'][n]),s.face)
+   })
+ }else if(op==='ritual'){
+   ritualChoices(g,p,option,more)
+   required=true
+ }else if(op==='trackOffer'||op==='trackPick'){
    const reveal=index=>{
      if(index===1)g.guardians.push(g.guardians.shift())
      delete p.tracking
@@ -242,7 +278,7 @@ export function effectChoices(g,api,add){
      api.take(p[zone],c.id)
      exileCard(g,p,c,api)
    })
-   if(p.fearTiles)option('Exile a Fear tile',()=>p.fearTiles--)
+   if(p.fearTiles)option('Exile a Fear tile',()=>exileTile(p))
  }else if(op==='upgrade'){trade('tablet','arrowhead');trade('arrowhead','jewel')}
  else if(op==='trowel')trade('compass','jewel')
  else if(op==='pickaxe')trade('compass','tablet arrowhead')
@@ -325,15 +361,22 @@ export function effectChoices(g,api,add){
      },tile)
      if(op==='lantern'&&!level||op==='dog'&&!level&&!occupied||op==='binoculars'&&level===1||op==='starSecond'&&!level&&camp!==q.camp)option(label,()=>activate(g,api,loc),tile)
      if(op==='stars'&&!level&&p.coin)option('Pay 1 coin · '+label,()=>{spend('coin');more({op:'starSecond',camp});activate(g,api,loc)})
-     if(op==='shell'&&!level&&p.archaeologists){
+     if(op==='shell'&&!level&&!marked(p,'camp',camp)&&!(p.snacks&&mine)){
+       const costs=p.archaeologists?[null]:availableSnacks(p,g.round)
        g.camps[camp].workers.forEach((w,j)=>{
-         if(w===null&&!(j&&g.camps[camp].blocked))option(label+' · '+(j?'double':'single')+' boot',()=>{
+         if(w!==null||j&&g.camps[camp].blocked)return
+         for(const i of costs)option(label+' · '+(j?'double':'single')+' boot'+(i===null?'':' · '+snackLabel[i]),()=>{
+           if(i!==null){
+             if(snackCost[i])spend(snackCost[i])
+             leave(g,p,i)
+           }
            deploy(p,'camp:'+camp+':'+j);g.camps[camp].workers[j]=g.active
            more({op:'twice',camp});activate(g,api,loc)
-         })
+         },i===null?null:snackArt(i))
        })
      }
      if((op==='staff'&&level<=1||['sandals','hat','hammock'].includes(op)&&!level)&&(!level||!occupied)){
+       if(marked(p,level?'site':'camp',level?loc.i:camp))continue
        // Relocation needs an open space at a different site. A second camp space can be open.
        const positions=level?[0]:[0,1].filter(j=>g.camps[camp].workers[j]===null&&!(j&&g.camps[camp].blocked))
        for(const w of workers(g)){

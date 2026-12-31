@@ -1,4 +1,5 @@
 // Base game pp. 11, 17–18 and 23. Scores are derived, never written back to a save.
+import {slotValues} from './paths.mjs'
 import {hiddenFear} from './leaders.mjs'
 import {allCards as catalogue} from './catalogue.mjs'
 import {researchBreakdown} from './research.mjs'
@@ -10,8 +11,8 @@ export const categories=[
 ]
 const sum=values=>values.reduce((total,x)=>total+x,0)
 export function scoreExpedition(p){
- const empty=[1,2,3,4].filter(i=>!p.slots[i-1])
- const slotted=4-empty.length
+ const empty=slotValues(p).filter((value,i)=>!p.slots[i])
+ const slotted=slotValues(p).length-empty.length
  const cards=[],fearZones={hand:0,play:0,deck:0}
  for(const zone of Object.keys(fearZones))for(const c of p[zone]){
    if(c.type==='fear')fearZones[zone]++
