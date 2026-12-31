@@ -1,5 +1,5 @@
-import {roles,leaderCards,roleArt,blueBenefit,placed,hiddenFear} from './engine/leaders.mjs'
-import {leaderBoard} from './leader-board.mjs'
+import {roles,leaderCards,roleArt,blueBenefit,placed,hiddenFear,delivery,canDeliver,income} from './engine/leaders.mjs'
+import {leaderBoard,roleLabel,caseText} from './leader-board.mjs'
 import {paymentStep} from './payment-picker.mjs'
 import {enablePinch} from './pinch.mjs'
 import {trackFor} from './engine/temples.mjs'
@@ -56,6 +56,16 @@ function inspect(id,label,note=''){
   const description=make('p','',note)
   const picture=hasArt(id)?img(id,label):null
   if(picture)look.append(picture)
+  if(id===delivery&&picture&&art['el-delivery-back']){
+    const flip=button('View card back',()=>{
+      const reverse=flip.getAttribute('aria-pressed')!=='true'
+      picture.src=art[reverse?'el-delivery-back':delivery]
+      picture.alt=reverse?'Special Delivery · back':label
+      flip.textContent=reverse?'View card front':'View card back'
+      flip.setAttribute('aria-pressed',String(reverse))
+    },'flipSide')
+    look.append(flip)
+  }
   const match=/^(?:el-)?(gold-)?assistant\d+$/.exec(id)
   if(match&&picture){
     const base=id.replace('gold-',''),reverse=match[1]?base:base.replace('assistant','gold-assistant')
@@ -249,7 +259,7 @@ function render(replace=false){
   document.title='Arnak Offline · '+name
   $('h1').textContent=name
   const incomplete=game.players.some(p=>p.role&&(!art['el-board-'+p.role.toLowerCase()]||!art[roleArt(p)]||
-    !art['el-day-'+p.colour]||!art['el-night-'+p.colour]||!art['el-eagle']||Object.keys(leaderCards).some(id=>!art[id])))||game.options.pool==='el'&&missingCommon()||game.options.staff==='red'&&!art['el-staff']
+    !art['el-day-'+p.colour]||!art['el-night-'+p.colour]||p.role==='Falconer'&&!art['el-eagle']||p.suitcase&&!art['el-suitcase']||Object.keys(leaderCards).some(id=>leaderCards[id].role===p.role&&!art[id])))||game.options.pool==='el'&&missingCommon()||game.options.staff==='red'&&!art['el-staff']
   $('#modules').textContent=poolName(game)+' · '+staffName(game)+' · Five rounds'
   $('#banner').hidden=!!(art.board&&(!snake||art.snake)&&!incomplete)
   $('#missingArt').textContent=!art.board?'Choose the base artwork pack to see the board and cards.':incomplete?'Add the missing Expedition Leaders artwork. You can play using the lists.':'Add the Snake Temple board from Artwork. List controls are available now.'
@@ -390,11 +400,15 @@ function renderPlayer(){
         b.onclick=()=>{
           const message=c.id===hiddenFear?'Travel only · −2 VP while held. Exile to gain Fear in play and 1 compass.':
             c.id==='el-starter-9'?placed(p)+' archaeologists placed. The specialist does not count.':
-            c.id==='el-starter-14'?p.won.length+' guardians overcome.':'Choose a site to use this card for travel.'
+            c.id==='el-starter-14'?p.won.length+' guardians overcome.':
+            c.id===delivery?'Use for a plane or play when gaining an item to take it into hand. Returns next round, even from exile.':
+            c.id==='el-starter-20'?'Items in play · '+p.play.filter(x=>x.type==='item').length:
+            c.id==='el-starter-5'?'Artefacts in play · '+p.play.filter(x=>x.type==='artefact').length:
+            c.id==='el-starter-21'?'The compass is free. Trading for a jewel uses your main action.':'Choose a site to use this card for travel.'
           inspect(artId(p,c),cardName(c),message)
           const options=actions(game).filter(a=>a.id.startsWith('leader:')&&a.image===c.id||['play:','use:','passCard:','candle:'].some(prefix=>a.id===prefix+c.id))
           for(const a of options)detailAction(a)
-          if(c.type==='artefact'&&!p.tablet)$('#look').append(make('p','sub','Playing this artefact requires 1 tablet.'))
+          if(c.type==='artefact'&&!p.tablet&&!p.suitcase?.tablet)$('#look').append(make('p','sub','Playing this artefact requires 1 tablet.'))
           if(catalogue[c.id]&&!options.length&&game.main)$('#look').append(make('p','sub','Main action already used.'))
         }
       }
@@ -457,6 +471,12 @@ function renderSurface(){
   if(view==='Board'){
     for(const [x,id,name,count] of [[51,'back','Artefacts',game.artefacts.length],[350,'fear','Fear',game.fear],[648,'back','Items',game.items.length]])
       piece(id,name+' · '+count,x,68,85,'Cards remaining in the supply.',count)
+    for(let r=game.round+1;r<=5;r++)for(const p of game.players){
+      const k=income(p,r)
+      if(!k)continue
+      const x=110+(r-1)*120+(p.suitcase?29:-29)
+      piece(k,p.role+' · round '+roman[r],x,150,23,playerLabel(p)+' gains 1 '+k+(p.suitcase?' in the suitcase.':'.'))
+    }
     game.market.forEach((id,i)=>{if(id)piece(id,labels[id],market[i],236,87).onclick=()=>marketCard(id)})
     piece(game.options.staff==='red'&&art['el-staff']?'el-staff':'staff',staffName(game),110+(game.staff-1)*120,223,31,'Round '+roman[game.round]+' · '+staffRule(game.options.staff))
   }
@@ -531,6 +551,19 @@ function renderSurface(){
   zoomButton.className='scaleButton'
   hint.append(zoomButton)
 }
+function archiveGrid(p,container){
+  const grid=make('div','archiveGrid')
+  const legal=p===active(game)?actions(game):[]
+  for(const id of p.archive){
+    const t=tile(id,labels[id],'',true)
+    t.append(make('small','',price(catalogue[id])))
+    if(legal.some(a=>a.id==='buy:'+id))t.classList.add('canBuy')
+    t.onclick=()=>marketCard(id)
+    grid.append(t)
+  }
+  container.append(grid)
+  container.append(make('p','sub',p.refilled?'Refill used · no further refills.':'Empty once to pack 1 compass and draw 3 new artefacts.'))
+}
 function listing(view,surface){
   const pad=make('div',view==='Market'?'pad marketList':'pad')
   const title=t=>pad.append(make('h2','',t))
@@ -553,6 +586,11 @@ function listing(view,surface){
       grid.append(b)
     }
     pad.append(grid)
+    if(p.archive){
+      title('Professor’s archive')
+      line(caseText(p))
+      archiveGrid(p,pad)
+    }
     pad.append(button('View exile · '+game.exile.length,showExile,'wide'))
     line('Remaining · '+game.artefacts.length+' artefacts · '+game.items.length+' items · '+game.fear+' Fear')
   }
@@ -587,7 +625,7 @@ const playingLeaders=()=>$('#poolChoice').value==='leaders'
 function roleFields(){
   $('#roles').hidden=!playingLeaders()
   if(!playingLeaders())return
-  $('#assignments').replaceChildren(...roster.map((role,i)=>{
+  $('#assignments').replaceChildren(...roster.slice(0,+$('#count').value).map((role,i)=>{
     const label=make('label'),select=make('select')
     label.append(make('span','',draftNames[i]?.trim()||draft[i]))
     if(art['el-role-'+role.toLowerCase()])label.prepend(img('el-role-'+role.toLowerCase(),''))
@@ -612,9 +650,7 @@ $('#randomRoles').onclick=()=>{
 }
 function moduleInfo(){
   const expanded=$('#poolChoice').value!=='base',staff=$('#staffChoice').value
-  $('#count').disabled=playingLeaders()
-  if(playingLeaders())$('#count').value='2'
-  $('#poolInfo').textContent=playingLeaders()?'Two expeditions with the expanded supply. Assign the leaders below.':expanded?'Base game and Expedition Leaders components with standard player boards.':'Original cards and tiles.'
+  $('#poolInfo').textContent=playingLeaders()?'Choose 2–4 expeditions with the expanded supply. Each seat needs a different leader.':expanded?'Base game and Expedition Leaders components with standard player boards.':'Original cards and tiles.'
   $('#staffInfo').textContent=staffRule(staff)
   if(expanded&&missingCommon()||staff==='red'&&!art['el-staff'])$('#staffInfo').textContent+=' Add the Expedition Leaders pack in Artwork for all pictures.'
 }
@@ -650,7 +686,7 @@ function orderFields(){
 $('#new').onclick=()=>{
   draftNames=game.players.map(p=>p.name||'')
   draft=[...state.order,...colours.filter(c=>!state.order.includes(c))]
-  roster=game.options.leaders[0]?[...game.options.leaders]:[...roles]
+  roster=game.options.leaders[0]?[...game.options.leaders,...roles.filter(r=>!game.options.leaders.includes(r))]:[...roles]
   $('#poolChoice').value=game.options.leaders[0]?'leaders':game.options.pool
   $('#staffChoice').value=game.options.staff
   moduleInfo()
@@ -666,7 +702,7 @@ $('#random').onclick=()=>$('#seed').value=crypto.getRandomValues(new Uint32Array
 $('#options').onsubmit=e=>{
   e.preventDefault()
   const n=+$('#count').value,s=+$('#seed').value,order=draft.slice(0,n)
-  const config=playingLeaders()?{pool:'el',leaders:[...roster]}:{pool:$('#poolChoice').value}
+  const config=playingLeaders()?{pool:'el',leaders:roster.slice(0,n)}:{pool:$('#poolChoice').value}
   game=start(n,s,order,$('#boardChoice').value,{...config,staff:$('#staffChoice').value})
   game.players.forEach((p,i)=>{
     const name=draftNames[i]?.trim().replace(/\s+/g,' ')
@@ -720,7 +756,10 @@ function panel(title,subtitle=''){
     bar.append(v)
   }
   bar.append(make('span','',p.archaeologists+' in camp'))
-  if(!game.done&&game.pending?.kind!=='returnFear')box.append(bar)
+  if(!game.done&&game.pending?.kind!=='returnFear'){
+    box.append(bar)
+    if(p.suitcase)box.append(make('p','caseText',caseText(p)))
+  }
   if(!move.open)move.showModal()
   $('#moveTitle').focus({preventScroll:true})
   move.scrollTop=0
@@ -917,10 +956,12 @@ function supplyAssistant(id){
 function marketCard(id){
   const d=catalogue[id],p=active(game)
   const opt=actions(game).find(a=>a.id==='buy:'+id)
-  const note=d.type==='item'?(p.net?'Landing Net lets you choose the top or bottom of your deck.':'Goes to the bottom of your deck.'):'Goes into play. You may use it now without spending a tablet.'
-  inspect(id,d.name,price(d)+' · '+d.points+' VP · '+note)
+  const archive=game.players.find(seat=>seat.archive?.includes(id))
+  const note=archive&&archive!==p?'Only the Professor may buy from this archive.':d.type==='item'?(canDeliver(p)?'Play Special Delivery after purchase to take this item into hand.':p.net?'Landing Net lets you choose the top or bottom of your deck.':'Goes to the bottom of your deck.'):'Goes into play. You may use it now without spending a tablet.'
+  inspect(id,d.name,(archive?'Archive · ':'')+price(d)+' · '+d.points+' VP · '+note)
+  if(archive&&archive!==p)return
   if(opt)detailAction(opt)
-  else $('#look').append(make('p','sub',game.done?'Game complete':game.pending?'Resolve the pending choice first.':game.main?'Main action already used.':playerLabel(p)+' needs '+price(d,d.cost-p[d.currency])+' more.'))
+  else $('#look').append(make('p','sub',game.done?'Game complete':game.pending?'Resolve the pending choice first.':game.main?'Main action already used.':playerLabel(p)+' needs '+price(d,d.cost-p[d.currency]-(p.suitcase?.[d.currency]||0))+' more.'))
 }
 function showExile(){
   panel('Exile','Exiled Fear returns to its supply.')
@@ -1032,7 +1073,9 @@ function menu(mode){
       box.append(make('p','sub','Last card in hand · '+cardName(last)))
       showPiece(artId(p,last),cardName(last))
     }
-    if(q.op==='first')showPiece(q.id,labels[q.id])
+    if(q.op==='first'||q.op==='rowSwap')showPiece(q.id,labels[q.id])
+    if(q.op==='netTop'&&canDeliver(p))box.append(make('p','flag',labels[q.id]+' · choose where to put this item.'))
+    if(q.kind==='keep'&&canDeliver(p))box.append(make('p','flag','Special Delivery takes one space. Keep up to four other cards.'))
     if(q.op==='rod'||q.op==='precision'){
       const id=(q.op==='rod'?game.items:game.artefacts)[0]
       if(id){
@@ -1074,15 +1117,16 @@ function menu(mode){
   const opts=actions(game)
   const shortcuts=make('div','shortcuts')
   if(opts.some(a=>a.free))shortcuts.append(button('Free actions',()=>menu('free'),'gold wide'))
-  if(p.role)shortcuts.append(button(p.role==='Captain'?(p.specialist?'Specialist used':'Call on a specialist'):'Eagle · '+p.eagle+'/4',()=>leaderMenu(p),'wide'))
+  if(p.role)shortcuts.append(button(roleLabel(p),()=>leaderMenu(p),'wide'))
   shortcuts.append(button('Pass for this round',confirmPass,'wide'))
   box.append(shortcuts)
   shortcuts.append(button('Research · '+opts.filter(a=>a.id.startsWith('research:')).length+' affordable',()=>researchMenu(),'wide'))
   const buys=opts.filter(a=>a.id.startsWith('buy:'))
-  const plays=opts.filter(a=>!a.free&&/^(use|passCard|assist|candle):/.test(a.id))
+  const plays=opts.filter(a=>!a.free&&/^(leader|use|passCard|assist|candle):/.test(a.id))
   shortcuts.append(button('Buy a card · '+buys.length+' affordable',()=>{
     panel('Buy a card','Tap a picture to inspect. Choose a price to buy.')
-    for(const id of game.market.filter(Boolean)){
+    for(const id of [...game.market.filter(Boolean),...(p.archive||[])]){
+      if(id===p.archive?.[0])box.append(make('h3','','Archive'))
       const opt=buys.find(a=>a.image===id)
       if(opt)option(opt)
       else box.append(button(labels[id]+' · '+price(catalogue[id])+' · Inspect',()=>marketCard(id),'wide'))
@@ -1127,6 +1171,24 @@ function confirmPass(){
   box.append(button('Back',()=>menu(),'wide'))
 }
 function leaderMenu(p){
+  if(p.archive){
+    panel('Professor’s archive','Suitcase tokens are spent first. Compasses buy artefacts. Tablets pay to play them from hand.')
+    if(p!==active(game)||game.done||game.pending?.kind==='returnFear')box.append(make('p','caseText',playerLabel(p)+' · '+caseText(p)))
+    archiveGrid(p,box)
+    if(p===active(game)&&!game.done)box.append(button('Back to actions',()=>menu(),'wide'))
+    return
+  }
+  if(p.role==='Baroness'){
+    panel('Special Delivery',canDeliver(p)?'In hand · choose an item to buy or gain and you can have it delivered immediately.':game.round===5?'Already spent this round.':'Returns at the start of the next round, even from exile.')
+    showPiece(delivery,'Special Delivery')
+    const buys=p===active(game)?actions(game).filter(a=>a.id.startsWith('buy:')&&catalogue[a.image].type==='item'):[]
+    if(canDeliver(p)&&buys.length){
+      box.append(make('h3','','Buy an item'))
+      for(const a of buys)option(a)
+    }
+    if(p===active(game)&&!game.done)box.append(button('Back to actions',()=>menu(),'wide'))
+    return
+  }
   const captain=p.role==='Captain'
   panel(captain?'Call on a specialist':'Eagle · '+p.eagle+'/4',captain?
     'Main action · Commit an archaeologist for the round to copy a silver assistant from the supply.':

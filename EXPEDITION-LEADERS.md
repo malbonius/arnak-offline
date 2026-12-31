@@ -76,6 +76,16 @@ Use the expanded supply with one of each role. A leader deck contains four role 
 
 The leader boards use four slots worth 1, 2, 3 and 4 VP when empty. Slots 3 and 4 are blue. The Captain’s extra effect is a compass and a plane for the turn. The Falconer’s is a compass and one eagle advance. Both sides of the player aids and common reference are available while playing.
 
+### 1.4.0 · Baroness and Professor delivered
+
+Reserve income on the round track during setup. In rounds II–V the Baroness takes a coin and the Professor packs a compass, tablet, compass and tablet respectively. The third and fourth slots allow a coin and a draw for the Baroness, or a coin, resource upgrade and suitcase compass for the Professor.
+
+Deal Special Delivery separately before shuffling the Baroness’s other five cards. It returns before the next deal even when spent for travel or exiled. Resourcefulness counts items in play. Connections offers the leftmost remaining item. Landing Net and Special Delivery share a single placement decision.
+
+Deal the Professor’s archive after the opening market. The base rulebook’s final reference page treats the notebook reward as an artefact purchase with its cost waived. The archive is therefore eligible for that reward as well as paid and discounted purchases. Arnakology swaps cards in place. Unbought archive cards never count towards Linguistics or scoring. Suitcase tokens are spent first on eligible costs.
+
+The test matrix covers 12 ordered pairs, 24 ordered triples and 24 four-seat orders on each temple with each staff. It also checks the inventory during play and reruns final scoring after a save round trip.
+
 ### Leader checks through 1.5.0
 
 Use the leader’s four cards and two ordinary Fear cards instead of the standard starter deck. Apply individual setup rules. Any open slot can be chosen in leader games. Blue slots allow the unique effect as well as the five standard benefits. Score the actual printed values of empty slots. Keep the active player’s remaining resources, worker count and legal choices visible.

@@ -558,3 +558,13 @@ aside{top:64px}
  #assignments select{font-size:15px}
 }
 dialog input,dialog select{font-family:Arial,sans-serif}
+.archiveHit,.deliveryHit{left:33%;top:81%;height:18%;width:38%;border-radius:8px}
+.archiveHit{left:36%;width:35%}
+.caseToken{padding:3px;min-height:0;flex:none}
+.caseToken img{width:34px;display:block}
+.caseText{color:var(--gold);font-size:14px;margin:6px 0 12px}
+.archiveGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:510px;margin:10px auto}
+.archiveGrid .tile{width:100%;min-width:0;font-size:13px;overflow-wrap:anywhere;padding:4px}
+.archiveGrid .tile img{display:block;width:100%;height:auto;margin-bottom:5px}
+.archiveGrid .tile small{display:block;color:var(--gold);font-size:12px;margin:4px 0}
+.archiveGrid .canBuy{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}

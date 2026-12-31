@@ -1,4 +1,4 @@
-import {capacity,leaderCards} from './engine/leaders.mjs'
+import {capacity,leaderCards,delivery} from './engine/leaders.mjs'
 import {validOptions,standardOptions} from './engine/game-options.mjs'
 import {start,actions} from './engine/field.mjs'
 import {migrate} from './engine/effects.mjs'
@@ -72,6 +72,12 @@ export function validate({n,s,i,order,view,game:g}){
    const site=g.sites[action.i]
    check(g.players[g.active].tracking&&site?.tile&&!site.guardian&&site.worker===g.active&&g.guardians.length>=2)
  }
+ for(const q of [g.pending,...g.effects.map(e=>e.value)].filter(Boolean)){
+   const current=g.players[g.active]
+   if(q.op==='archiveSwap'||q.op==='rowSwap')check(current.role==='Professor'&&(q.op==='archiveSwap'||current.archive.includes(q.id)))
+   if(q.op==='connections')check(current.role==='Baroness')
+   if(q.op==='netTop')check(['hand','deck'].includes(q.zone)&&current[q.zone].some(c=>c.id===q.id&&c.type==='item'))
+ }
  const owned=[...(g.pending?.drawn||[])],tiles=[]
  for(const [seat,p] of g.players.entries()){
    if(p.name!==undefined)check(typeof p.name==='string'&&p.name.length<=24&&!/[\u0000-\u001f]/.test(p.name))
@@ -91,6 +97,12 @@ export function validate({n,s,i,order,view,game:g}){
    }else check(!p.specialist&&!p.grey)
    if(p.role==='Falconer')check(int(p.eagle,4)&&(!p.tracking||p.tracking===true&&seat===g.active))
    else check(p.eagle===undefined&&!p.tracking)
+   if(p.role==='Professor'){
+     check(list(p.archive)&&p.archive.length<=3&&p.archive.every(id=>catalogue[id]?.type==='artefact'))
+     check(typeof p.refilled==='boolean'&&(p.refilled||p.archive.length>0))
+     check(p.suitcase&&int(p.suitcase.compass)&&int(p.suitcase.tablet))
+   }else check(p.archive===undefined&&p.refilled===undefined&&p.suitcase===undefined)
+   if(p.role==='Baroness')check(!p.deck.some(c=>c.id===delivery)&&!g.pending?.drawn?.some(c=>c.id===delivery))
    if(p.role){
      check(list(p.slots,4)&&p.slots.every((v,j)=>v===null||['pair','tablet','arrowhead','jewel','draw'].includes(v)||v==='blue'&&j>=2))
      const ownedHere=[...p.hand,...p.deck,...p.play,...(g.active===seat?g.pending?.drawn||[]:[])]
@@ -111,9 +123,9 @@ export function validate({n,s,i,order,view,game:g}){
    const type=catalogue[c.id]?.type||starters.get(c.id)||(/^fear-\d+$/.test(c.id)?'fear':null)
    check(typeof c.id==='string'&&type&&c.type===type)
  }
- const ids=[...g.items,...g.artefacts,...g.market.filter(Boolean),...g.exile,...owned.map(c=>c.id)]
+ const ids=[...g.players.flatMap(p=>p.archive||[]),...g.items,...g.artefacts,...g.market.filter(Boolean),...g.exile,...owned.map(c=>c.id)]
  const unique=new Set(ids)
- check(unique.size===ids.length&&sameBag(ids.filter(id=>catalogue[id]),[...base.items,...base.artefacts,...base.market]))
+ check(unique.size===ids.length&&sameBag(ids.filter(id=>catalogue[id]),[...base.players.flatMap(p=>p.archive||[]),...base.items,...base.artefacts,...base.market]))
  check(g.exile.every(id=>catalogue[id]||starters.has(id)))
  for(const [id,type] of starters)if(type!=='fear')check(unique.has(id))
  check(g.fear+owned.filter(c=>c.type==='fear').length===19)

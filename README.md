@@ -1,24 +1,25 @@
-# Arnak Offline · 1.3.0
+# Arnak Offline · 1.4.0
 
-Play as the Captain and Falconer with two seats, or use standard expeditions with two to four seats. Both temples and both moon staffs are available. One person controls every seat on the same device. The game runs locally after the first online visit.
+Play two to four expeditions with standard boards or choose from the Captain, Falconer, Baroness and Professor. Both temples and both moon staffs are available. One person controls every seat on the same device. The game runs locally after the first online visit.
 
-## Update from 1.2.0
+## Update from 1.3.0
 
-1. Extract **Arnak-Offline-1.3.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add the new files and keep everything else. No build step is required. Suggested tag — v1.3.0.
-2. Publish the merged folder at the same HTTPS address. Open the game online in the same browser profile. Allow the new files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.3.0** and **Offline ready** before disconnecting.
+1. Extract **Arnak-Offline-1.4.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add the new files and keep everything else. No build step is required. Suggested tag — v1.4.0.
+2. Publish the merged folder at the same HTTPS address. Open the game online in the same browser profile. Allow the new files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.4.0** and **Offline ready** before disconnecting.
 3. Check the temple, round and active expedition. If a choice was pending, select **Resolve**. Saves and previously imported artwork are retained.
 4. Existing packs work as they are. If you have not installed the expansion artwork yet, open **Artwork** and choose the Expedition Leaders ZIP. On a phone, use **Menu → Artwork**.
 
-## What changed in 1.3.0
+## What changed in 1.4.0
 
-Choose **New setup → Game content → Captain and Falconer**. This uses the expanded supply and two seats. Assign the roles yourself or choose **Randomise**. Swapping the leaders preserves the seat names and colours. Choose **Expanded supply** to play with the shared expansion components and ordinary player boards.
+Choose **New setup → Game content → Expedition Leaders**. Select two, three or four expeditions. Assign a different leader to each seat or use **Randomise**. Picking a leader already assigned to another seat swaps the roles and preserves names and colours. **Expanded supply** still uses standard player boards.
 
-- **Captain** — The grey figure is your third archaeologist. Tap the specialist space or an available supply assistant to commit a worker for the round and use the assistant’s silver effect. That worker cannot move and does not count towards Transmission or Theodolite. Hidden Fear costs 2 VP if kept. Exiling it gives you a Fear and a compass.
-- **Falconer** — Tap the eagle track to return for the current or any earlier reward. The coin and tablet-plus-plane rewards are free actions. Activating a discovered site takes your main action. The eagle advances at the start of each round, including round I. You can spend a guardian boon to advance it. Tracking lets you choose between two guardians on discovery.
-- **Leader boards** — Tap an open slot or your reserve idol to choose where to place it. Slots 3 and 4 also offer a leader benefit. Empty slots score their printed values. The tent switches to night when you pass. **Player aid** and **Icons** open the reference cards without using an action.
-- **Saves** — Existing deals keep their settings. A leader save includes the assigned roles, figure locations, eagle position and pending decisions. Export a backup before dealing if you want to keep a position.
+- **Baroness** — Special Delivery starts in hand and returns before drawing for each new round, even from exile. It counts towards the five-card opening hand. When you buy or gain an item, choose whether to play Special Delivery to take it into hand. Landing Net appears in the same choice when available. Tap the card to view its distinctive back.
+- **Professor** — Tap **Archive** or the suitcase to inspect your three artefacts. You can also buy them from **Market**, **Buy a card** or a purchase effect. Empty the archive for the first time to gain one suitcase compass and refill from the top of the deck. Only purchased cards count towards your score.
+- **Suitcase** — The app spends restricted tokens first. Suitcase compasses pay for artefact purchases and suitcase tablets pay the cost of playing an artefact from hand. Ordinary resources cover the balance. The suitcase stays separate during travel, research and resource upgrades.
+- **Income** — Tap a token above the card row to check its owner and round. The Baroness receives a coin in rounds II–V. The Professor packs a compass in II and IV and a tablet in III and V. All transfers are automatic.
+- **Starting cards and boards** — Eight new starter cards, both new blue idol benefits and both player aids are available. Research Notes grants a compass as a free action or trades two coins for a jewel as a main action. Arnakology lets you swap one archive card with one row artefact. You can save during a swap or delivery and resume at the same choice.
 
-The [roadmap](ROADMAP.md) places the Baroness and Professor in 1.4.0, followed by the Explorer and Mystic in 1.5.0.
+Next on the [roadmap](ROADMAP.md) are the Explorer and Mystic in 1.5.0.
 
 ## Private artwork packs
 
@@ -50,12 +51,13 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 Run `node --test` in the merged folder with Node 22 or later. The suite includes the [component audit](COMPONENTS.md), the 75 base and 31 expansion market faces on both boards, five-round simulations, save validation during play, damaged files, interrupted choices, storage failures, offline file coverage and final scoring.
 
-Leader tests include 40 five-round simulations across Bird and Snake, with both staffs and both starting orders. Additional checks cover the specialist, grey figure movement, Hidden Fear, Tracking saves, eagle returns, slot scoring and role assignment. Browser checks used Chromium with emulated screen sizes. Physical Android Brave and Windows Firefox checks remain outstanding.
+The five-round checks cover 240 leader games. Every two-, three- and four-seat order runs on Bird and Snake with each staff. The tests check card ownership, resource and figure counts, unfinished saves and scoring. Browser checks used Chromium with emulated screen sizes and both private artwork packs. Physical Android Brave and Windows Firefox checks remain outstanding.
 
 ## Release history
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
+| 1.3.0 | Captain and Falconer, leader boards, starting decks, tents and individual idol slots | Required baseline for 1.4.0 |
 | 1.2.0 | Expanded supply, optional red staff and corrected board crops | Required baseline for 1.3.0 |
 | 1.1.0 | One artwork pack per set, gallery, missing file repairs and saved rules | Required baseline for 1.2.0 |
 | 1.0.4 | Correct market prices, visual payments, direct idol use, token counts and JPEG support | Required baseline for 1.1.0 |
