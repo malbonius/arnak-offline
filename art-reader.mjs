@@ -19,11 +19,12 @@ async function renderPart(bitmap,part){
   canvas.width=w;canvas.height=h
   const ctx=canvas.getContext('2d')
   ctx.imageSmoothingQuality='high'
-  if(part.id.startsWith('el-role-')){
+  if(/^(el|me)-role-/.test(part.id)){
     ctx.beginPath();ctx.arc(w/2,h/2,w/2,0,Math.PI*2);ctx.clip()
   }
   ctx.drawImage(bitmap,...(part.rect||[0,0,bitmap.width,bitmap.height]),0,0,w,h)
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,part.id.startsWith('el-board-')?'image/png':'image/webp',.92))
+  canvas.width=canvas.height=0
   if(!blob)fail('Unable to prepare image. Try the pre-split pack.')
   return blob
 }
@@ -66,14 +67,14 @@ export async function readArtwork(key,files,onProgress=()=>{}){
       for(const id of src.ids){
         const p=set.parts[id]
         const unchanged=!p.rect&&p.output[0]===bitmap.width&&p.output[1]===bitmap.height
-        put(id,unchanged?blob:await renderPart(bitmap,p))
+        put(id,unchanged&&key!=='me'?blob:await renderPart(bitmap,p))
       }
     })
   }
   async function json(data){
     const pack=JSON.parse(await data.text())
-    if(!['arnak-bird-v2','arnak-base-v3','arnak-leaders-v1'].includes(pack.pack)||!Array.isArray(pack.images))return
-    if((pack.pack==='arnak-leaders-v1')!==(key==='el'))return
+    const formats={base:['arnak-bird-v2','arnak-base-v3'],el:['arnak-leaders-v1'],me:['arnak-missing-expedition-v1']}
+    if(!formats[key].includes(pack.pack)||!Array.isArray(pack.images))return
     if(pack.pack==='arnak-bird-v2'&&pack.images.length===Object.keys(sizes).length){
       for(const [id,blob] of Object.entries(await decode(pack)))put(id,blob)
       return
@@ -95,7 +96,7 @@ export async function readArtwork(key,files,onProgress=()=>{}){
       const isJson=/\.json$/i.test(name)
       if(!isJson&&(!/\.(webp|jpe?g|png)$/i.test(name)||(!src&&!part)))continue
       total+=entry.size
-      if(entry.size>50000000||total>210000000)fail('Choose one artwork set at a time.')
+      if(entry.size>50000000||total>(key==='me'?380000000:210000000))fail('Choose one artwork set at a time.')
       const label=src?.name||part?.label||name
       onProgress(label,Object.keys(out).length)
       try{

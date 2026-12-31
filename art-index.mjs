@@ -1,3 +1,4 @@
+import {registerMissing} from './missing-art.mjs'
 import {baseSheets} from './base-sheets.mjs'
 import {sizes} from './sizes.mjs'
 import {cards} from './engine/cards.mjs'
@@ -7,7 +8,8 @@ export const roles=['Captain','Falconer','Baroness','Professor','Explorer','Myst
 export const expansionIdols={tablet:1,exile:1,fearArrowhead:2}
 export const sets={
  base:{name:'Base game',parts:{},sources:{}},
- el:{name:'Expedition Leaders',parts:{},sources:{}}
+ el:{name:'Expedition Leaders',parts:{},sources:{}},
+ me:{name:'The Missing Expedition',parts:{},sources:{}}
 }
 const range=n=>Array.from({length:n},(_,i)=>i)
 function file(set,name,dim){
@@ -96,3 +98,5 @@ for(const [name,dim,id,label,group,out] of [
 const idols=file(el,'idols.png',[1332,542])
 for(const [i,label] of [[2,'Tablet × '+expansionIdols.tablet],[3,'Exile × '+expansionIdols.exile],[6,'Fear + arrowhead × '+expansionIdols.fearArrowhead]])
  idols('el-idol-'+i,label,'Additional idols',[222,271],[i%6*222,Math.floor(i/6)*271,222,271])
+
+registerMissing(sets.me,file)

@@ -1,14 +1,16 @@
 # Arnak Offline · Expansion roadmap
 
-**Current playable version — 1.8.0.** Monkey Temple and Lizard Temple work over either island with either staff. Play with ordinary expeditions or choose two to four of the six leaders. The printed tracks and base-only setup remain available.
+**Current version — 1.9.0.** Monkey Temple and Lizard Temple work over either island with either staff. Play with ordinary expeditions or choose two to four of the six leaders. The printed tracks and base-only setup remain available.
 
 **Expedition Leaders review — delivered.** All 72 expanded configurations completed five rounds. See the [release review](EXPEDITION-LEADERS.md#180--release-review) for test coverage, device limitations and two provisional Lizard Temple interpretations.
 
 ## The Missing Expedition
 
-[Standard game roadmap, inventory and upload instructions](MISSING-EXPEDITION.md)
+[Standard game roadmap, inventory and import instructions](MISSING-EXPEDITION.md)
 
-The preparation update includes an offline ZIP splitter and starter checks. The next proposed playable updates cover common components, encounters, the Journalist and Mechanic, eligible simple leaders, Waterfall Temple and Tree Temple. The running game remains at 1.8.0 until the artwork has been checked.
+**1.9.0 delivered.** The third private pack contains all 160 images for standard play. Browse them offline and repair incomplete imports in Artwork. Gameplay and saved games are unchanged.
+
+**Next up is 1.10.0.** Add the common supply first. Encounters, the Journalist, the Mechanic, eligible simple leaders, Waterfall Temple and Tree Temple follow in separate releases.
 
 ## Expedition Leaders release history
 

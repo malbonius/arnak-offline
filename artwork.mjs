@@ -11,7 +11,7 @@ function button(label,fn,cls=''){
 }
 const core=Object.keys(sizes)
 const golds=Array.from({length:12},(_,i)=>'gold-assistant'+i)
-const loaded={base:{},el:{}}
+const loaded=Object.fromEntries(Object.keys(sets).map(k=>[k,{}]))
 export function missingSheets(key,images){
   return Object.values(sets[key].sources).map(src=>({
     name:src.name,ids:src.ids.filter(id=>!images[id])
@@ -30,7 +30,7 @@ function storage(db,key,changes){
   return new Promise((resolve,reject)=>{
     const tx=db.transaction('packs',changes?'readwrite':'readonly')
     const store=tx.objectStore('packs')
-    const slots=key==='base'?['bird-v2','base-parts','snake','research-back','gold-assistants']:['el-v1']
+    const slots=key==='base'?['bird-v2','base-parts','snake','research-back','gold-assistants']:[key+'-v1']
     const requests=slots.map(slot=>store.get(slot))
     let images
     requests.at(-1).onsuccess=()=>{
@@ -40,7 +40,7 @@ function storage(db,key,changes){
       if(back)images.researchBack=back
       if(!changes)return
       Object.assign(images,changes)
-      if(key==='el'){store.put(images,'el-v1');return}
+      if(key!=='base'){store.put(images,key+'-v1');return}
       const pick=ids=>Object.fromEntries(ids.filter(id=>images[id]).map(id=>[id,images[id]]))
       if(core.some(id=>changes[id])){
         const complete=core.every(id=>images[id])
@@ -63,14 +63,16 @@ async function update(key,images){
     if(urls[id])URL.revokeObjectURL(urls[id])
     urls[id]=URL.createObjectURL(face)
   }
-  if(key==='el')Object.assign(art,urls)
+  if(key!=='base')Object.assign(art,urls)
   if(key==='base'){
     const complete=core.every(id=>urls[id])
     for(const id in urls)if(complete||!Object.hasOwn(sizes,id))art[id]=urls[id]
   }
 }
 
-function reverse(id){
+export function reverse(id){
+  if(id.startsWith('me-widget-')&&id!=='me-widget-back')return 'me-widget-back'
+  if(id.startsWith('me-'))return sets.me.parts[id]?.reverse
   if(/^(el-)?(gold-)?assistant\d+$/.test(id))
     return id.includes('gold-')?id.replace('gold-',''):id.replace('assistant','gold-assistant')
   if(id.startsWith('el-aid-')||id.startsWith('el-reference-'))return id.slice(0,-1)+(id.endsWith('1')?2:1)
@@ -78,15 +80,19 @@ function reverse(id){
   if(id==='el-starter-23')return 'el-delivery-back'
   if(id==='el-delivery-back')return 'el-starter-23'
 }
-export function reference(id){preview('el',id)}
+export function reference(id){preview(id.startsWith('me-')?'me':'el',id)}
 function preview(key,id){
   const dialog=$('#artPreview'),urls=loaded[key],parts=sets[key].parts
+  const origin=id,back=reverse(id)
   function show(id){
-    const part=parts[id],other=reverse(id)
-    $('#artTitle').textContent=part.label
-    const picture=$('#artImage')
-    picture.src=urls[id]
-    picture.alt=part.label
+    const part=parts[id],other=id===origin?back:origin
+    const picture=$('#artImage'),available=!!urls[id]
+    $('#artTitle').textContent=available?part.label:parts[origin].cover
+    picture.parentElement.hidden=!available
+    $('#artZoom').hidden=!available
+    if(available)picture.src=urls[id]
+    else picture.removeAttribute('src')
+    picture.alt=available?part.label:''
     picture.classList.remove('enlarged')
     $('#artZoom').textContent='Enlarge'
     $('#artZoom').onclick=()=>{
@@ -96,11 +102,13 @@ function preview(key,id){
     }
     $('#artFlip').hidden=!urls[other]
     $('#artFlip').onclick=()=>show(other)
-    $('#artFlip').textContent=urls[other]?'View '+parts[other].label:''
+    $('#artFlip').textContent=urls[other]?(parts[other].cover?'Reveal card':'View '+parts[other].label):''
     picture.parentElement.scrollTo(0,0)
   }
-  show(id)
+  // Require a reveal even when the chapter back has yet to be imported.
+  show(parts[id].cover?back:id)
   dialog.showModal()
+  dialog.scrollTop=0
 }
 function gallery(key){
   const parts=Object.values(sets[key].parts).filter(p=>loaded[key][p.id])
@@ -113,13 +121,16 @@ function gallery(key){
     $('#groupName').textContent=filter.selectedOptions[0].textContent
     list.replaceChildren()
     const rows=parts.filter(p=>p.group===filter.value)
+    const covered=rows.some(p=>p.cover)
+    list.classList.toggle('encounters',covered)
+    if(covered)list.append(el('p','sub','Select a card to inspect it. Encounter faces may reveal campaign details.'))
     for(const p of rows){
       const b=button('',()=>preview(key,p.id),'artTile')
       const img=new Image()
       img.loading='lazy'
-      img.src=loaded[key][p.id]
-      img.alt=''
-      b.append(img,el('span','',p.label))
+      const url=loaded[key][p.cover?p.reverse:p.id]
+      if(url){img.src=url;img.alt='';b.append(img)}
+      b.append(el('span','',p.cover||p.label))
       list.append(b)
     }
     $('#artGallery').scrollTop=0
@@ -153,13 +164,13 @@ export function initArt(key,render){
     list.hidden=!groups.length
     if(!groups.length)return
     list.append(el('summary','',have?'Missing artwork · '+(total-have)+' images':'Which files do I need?'))
-    list.append(el('p','sub',k==='base'?'Choose Arnak-Artwork-Base-v3.zip, or add the missing originals below.':'Choose Arnak-Artwork-Expedition-Leaders-v1.zip, or add the missing originals below. The extra idols come from the original base sheet.'))
+    list.append(el('p','sub',k==='me'?'Choose Arnak-Artwork-Missing-Expedition-v1.zip or select all five source ZIPs together. Campaign-only files are skipped.':k==='base'?'Choose Arnak-Artwork-Base-v3.zip, or add the missing originals below.':'Choose Arnak-Artwork-Expedition-Leaders-v1.zip, or add the missing originals below. The extra idols come from the original base sheet.'))
     for(const group of groups){
       const row=el('div','missingRow')
       const text=el('div')
       const name=group.name
       const title=name.startsWith('https')?'…'+name.slice(-17):name.replace(/\.webp$/i,' (JPG or WebP)')
-      const labels=group.ids.map(id=>set.parts[id].label)
+      const labels=group.ids.map(id=>set.parts[id].cover||set.parts[id].label)
       text.append(el('strong','',title),el('span','sub',labels.length<=3?labels.join(', '):labels.length+' images · '+labels[0]+' … '+labels.at(-1)))
       const add=button('Add',()=>{
         const input=document.createElement('input')
@@ -205,7 +216,7 @@ export function initArt(key,render){
     title.append(el('h3','',set.name),count)
     const row=el('div','artActions'),input=el('input')
     input.hidden=true
-    input.id=k==='base'?'basePack':'leaderPack'
+    input.id=k==='base'?'basePack':k==='el'?'leaderPack':'missingPack'
     input.type='file'
     input.multiple=true
     input.accept='.zip,.json,.png,.jpg,.jpeg,.webp,application/zip,application/json,image/jpeg,image/png,image/webp'
@@ -217,12 +228,14 @@ export function initArt(key,render){
     const choose=button('Import pack',()=>input.click(),'gold'),browse=button('Browse',()=>gallery(k))
     const status=el('p','artStatus'),list=el('details','artMissing')
     status.setAttribute('role','status')
-    status.id=k==='base'?'status':'leaderStatus'
+    status.id=k==='base'?'status':k==='el'?'leaderStatus':'missingStatus'
     choose.setAttribute('aria-label','Import '+set.name+' artwork')
     browse.setAttribute('aria-label','Browse '+set.name+' artwork')
     row.append(choose,browse,input)
     inputs.push(input,choose)
-    card.append(title,meter,row,status,list)
+    card.append(title,meter)
+    if(k==='me')card.append(el('p','sub','Browse the standard game artwork. These components are not yet in play.'))
+    card.append(row,status,list)
     $('#artSets').append(card)
     controls[k]={key:k,count,meter,status,list,browse,choose}
   }

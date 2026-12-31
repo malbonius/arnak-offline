@@ -2,44 +2,42 @@
 
 [Release roadmap](ROADMAP.md) · [Installation](README.md)
 
-**Current game — 1.8.0.** This preparation update adds a local file splitter and checks the simple leaders’ starting cards. The setup menu stays as it is. The expansion rulebook is available. The next step is to check the artwork against it before enabling any new content.
+**1.9.0 delivered.** Import the [private artwork pack](README.md#private-artwork-packs) once on each device. Use **Artwork → The Missing Expedition → Browse** to inspect the collection. All five source ZIPs passed integrity checks. Of 114 source files, 82 supply the 160 images needed for standard play. The other 32 belong to the deferred campaign.
 
-## Sending the scans
+## Checked artwork inventory
 
-1. Extract the update ZIP. Open **tools/split-artwork.html** in a browser. It works offline without publishing the update or installing anything.
-2. Select the original scans ZIP. Start with **80 MB** per part and choose **Prepare ZIPs**.
-3. Save each numbered download. Send the parts in this chat in any order. Keep the original until the scans have been checked. The page never uploads anything.
-4. If one file is over the target, it gets a separate ZIP. Send that ZIP individually if it fits. If it is still too large, give the filename and size before reducing resolution.
+Physical counts come from pages 2–3 of the expansion rulebook and the supplied scans. The image total counts a shared face once and both sides of reversible components separately.
 
-Each part is independently readable. The tool copies the original compressed file data, including the folder paths. Empty folders and the original archive comment are omitted. Use a standard stored or deflated ZIP under 4 GB, without a password, ZIP64 or multipart volumes. If the browser cannot open the tool, make normal ZIPs from groups of scans. Cards and tokens, leaders and aids, temples and sites, then encounters by chapter are convenient groups. Keep matching fronts and backs together where possible.
-
-These uploads are source material. Keep them out of GitHub. Once the files are checked, the aim is one private artwork import for The Missing Expedition with a list of any missing faces and an option to add them separately. Keep the existing base and Expedition Leaders packs.
-
-## Inventory to verify
-
-The standard rulebook, pages 2–3, gives the following physical counts. A repeated tile may need only one face image. A reversible tile may need two. Verify the actual fronts, backs and distribution before assigning the supply.
-
-| Group | Printed quantity | What to check in the scans |
+| Group | Images | Included |
 | --- | ---: | --- |
-| Items and artefacts | 21 and 13 | Each card’s price, points, travel, timing and full effect |
-| Assistants | 4 | Corresponding silver and gold faces |
-| Guardians | 3 | Cost and boon |
-| Idols | 8 | Counts of each face, including any repeated faces |
-| Encounter sites | 4 level I and 1 level II | Travel, reward and matching encounter deck |
-| Encounter cards | 56 across the expansion | Group by chapter using the backs. Exclude Chapter Six from standard games. Check eligible counts before dealing. |
-| Research | 1 double-sided board and 2 waterfall tiles | Waterfall and Tree sides, moving costs, paths, rewards and score values |
-| Journalist | 4 newspaper tiles and 15 article tokens | Both newspaper faces, board, cards, aids and role token |
-| Mechanic | 8 gold widgets and Rusty | Wheel, silver effects, gold faces, board, cards, assistant and aids |
-| Random roles | 2 | Match each token to its leader |
+| Market | 34 | 21 items and 13 artefacts |
+| Starting cards | 8 | Four per new leader |
+| Assistants | 8 | Four matched silver and gold pairs |
+| Guardians and sites | 8 | Three guardians, four level I sites and one level II site |
+| Idols | 4 | Two copies of each face in the physical supply, eight idols in total |
+| Encounters | 51 | 46 fronts and five shared chapter backs |
+| Research | 4 | Tree and Waterfall Temple boards, waterfall tile face and back |
+| Leaders | 8 | Two boards, four player aid sides and two role portraits from the fronts of the aids |
+| Journalist | 23 | Four newspapers with both sides and 15 articles |
+| Mechanic | 12 | Machine wheel, eight gold widgets, their common back and both sides of Rusty |
+| **Total** | **160** | **No outstanding standard game images** |
 
-If a sheet shows only one copy of a repeated face, ask for the distribution. Keep the encounter backs or a list matching each card to its chapter. The rulebook and campaign book do not need to be sent again.
+The owner confirmed two each of draw a card, take a 2-point temple tile, refresh a guardian boon, and gain Fear and two tablets. The two physical waterfall tiles share artwork.
 
-## Proposed releases
+The level I sites in scan order use chapters 1, 4, 2 and 3. The level II site uses chapter 5. The five decks contain 8, 10, 10, 8 and 10 cards respectively. Ten further Chapter Six cards bring the printed total to 56 and stay with the campaign. Encounter titles and faces remain covered in the gallery until explicitly revealed.
+
+## Import checks
+
+The prepared ZIP and a combined selection of the five original ZIPs both produced 160 images in the app. A partial import survived an interrupted update. A damaged image left the complete pack intact. After upgrading from 1.8.0 and reopening offline, the library showed 191 base images, 123 Expedition Leaders images and 160 for The Missing Expedition. An unfinished choice could be resumed. These checks used Chromium with simulated screen sizes.
+
+For future large scan sets, open **tools/split-artwork.html** in a browser. Select a standard unencrypted ZIP under 4 GB, choose **Prepare ZIPs** and save each numbered part. The tool works locally and preserves the original compressed entries. Keep the sources and generated artwork outside the public repository.
+
+## Release plan
 
 | Version | Standard game milestone | Ready when |
 | --- | --- | --- |
-| 1.9.0 | Artwork inventory and import | Check crops against the supplied scans. Show incomplete groups, allow individual repairs and verify offline reopening and interrupted imports. Keep 1.8.0 games playable. |
-| 1.10.0 | Common supply | Test every new market card and tile, including on-purchase effects, bottom draws, research-dependent effects, guardian boons and the new idol rewards. Check base plus this expansion, then both expansions together. |
+| 1.9.0 · Delivered | Artwork inventory and import | All 160 images available offline, with repair and upgrade checks complete. |
+| 1.10.0 · Next | Common supply | Verify all 34 prices, scores and travel icons against the scans. Test every new market card and tile, including on-purchase effects, bottom draws, research-dependent effects, guardian boons and the new idol rewards. Check base plus this expansion, then both expansions together. |
 | 1.11.0 | Encounter sites and cards | Shuffle a chapter deck when first needed. Resolve the left choice now or keep the right choice for its printed timing. Discard once. Preserve unplayed encounters, deck order and pending choices on restore. |
 | 1.12.0 | Journalist | Test the notebook’s one-row lead, site travel, feature articles, two random newspapers, publishing order, reporting thresholds and blue slot unlocks. |
 | 1.13.0 | Mechanic and complete leader setups | Check the four widget pairs, round I, III and V choices, Teamwork, wheel rotation and effect order. Rusty joins in round III and cannot be exchanged. Enable eligible three- and four-seat simple leader line-ups. |
@@ -47,7 +45,7 @@ If a sheet shows only one copy of a repeated face, ask for the distribution. Kee
 | 1.15.0 | Tree Temple | Reserve two hidden idol stacks of one per player before dealing sites. Test chamber claims, occupied slots, notebook choices, the artefact gate and early temple tiles. |
 | 1.16.0 | Combined release review | Recheck previous games, every supported module combination, legal leader line-ups, final scores, hidden information, backups, upgrades and touch controls. Record actual physical devices tested separately. |
 
-These are proposed milestones. Keep optional content unavailable until each rule and asset check passes. Preserve names, colours, active games and previous artwork across updates. Use the existing choice of island for travel and the chosen track for research. Keep the two expansions independently selectable wherever the rules allow.
+Future milestones are provisional. Keep optional content unavailable until each rule and asset check passes. Preserve names, colours, active games and previous artwork across updates. Use the existing choice of island for travel and the chosen track for research. Keep the two expansions independently selectable wherever the rules allow.
 
 ## Simple leaders
 

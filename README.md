@@ -1,28 +1,20 @@
-# Arnak Offline · 1.8.0
+# Arnak Offline · 1.9.0
 
-Play two to four expeditions with standard boards or choose from all six Expedition Leaders. Choose Bird or Snake island, its printed research track, Monkey Temple or Lizard Temple, and either moon staff. One person controls every seat on the same device. The game runs locally after the first online visit.
+Play two to four expeditions on the same device, using standard boards or the six Expedition Leaders. Choose Bird or Snake island, the printed research track, Monkey Temple or Lizard Temple, and either moon staff. The game runs locally after the first online visit.
 
-## Preparing The Missing Expedition
+## Update from 1.8.0
 
-The [standard game roadmap](MISSING-EXPEDITION.md) includes an inventory and release plan. Extract **Arnak-Offline-Missing-Expedition-roadmap-update.zip** over 1.8.0 to add these files. The playable version stays at 1.8.0. No new artwork import is required yet.
+1. Extract **Arnak-Offline-1.9.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add the new files and keep everything else. The earlier roadmap update is included. No build step is required.
+2. Publish the merged app at the same HTTPS address. Keep all scans and artwork packs private. Open the game online in the same browser profile. Allow the new files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.9.0** and **Offline ready** before disconnecting.
+3. Open **Artwork** or **Menu → Artwork** on a phone. Under **The Missing Expedition**, choose **Import pack** and select **Arnak-Artwork-Missing-Expedition-v1.zip** without extracting it. Look for **Complete · 160 / 160 images**. Existing saves and both earlier packs carry over.
 
-To send large source scans, open **tools/split-artwork.html** directly in a browser and select the original ZIP. Choose **Prepare ZIPs** and download each numbered part. Keep the scans private.
+## What changed in 1.9.0
 
-## Update from 1.7.0
+- Browse both new leader boards, their aids and components, cards, sites and research tracks. Choose **Enlarge** to read small print. Use the other side button to inspect paired faces. Encounter cards stay hidden until you choose **Reveal card**.
+- A partial import lists outstanding files under **Missing artwork**. You can fill each gap separately. For the original scans, select all five numbered ZIPs together in the same section. The prepared pack uses less memory and is recommended on phones.
+- This release adds artwork only. The new components do not enter a game or change a saved position. The [standard play roadmap](MISSING-EXPEDITION.md) starts gameplay integration with the common supply in 1.10.0. Campaign, solo play and strategy tools remain deferred.
 
-1. Extract **Arnak-Offline-1.8.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add the new files and keep everything else. No build step is required. Suggested tag — v1.8.0.
-2. Publish the merged folder at the same HTTPS address. Open the game online in the same browser profile. Allow the new files to download, close all Arnak tabs and installed app windows, wait a few seconds for the update to activate, then reopen. Check for **1.8.0** and **Offline ready** before disconnecting.
-3. Check the temple, round and active expedition. If a choice was pending, select **Resolve**. Saves and previously imported artwork are retained.
-4. Existing packs work as they are. If you have not installed the expansion artwork yet, open **Artwork** and choose the Expedition Leaders ZIP. On a phone, use **Menu → Artwork**.
-
-## What changed in 1.8.0
-
-- **New setup** shows the island, research track, staff and clockwise seating order just above **Deal**. Check the names, colours and leader assignments there. **Cancel** leaves the current game untouched.
-- **Saves** shows who is playing each leader and which decision is outstanding. Backup filenames include the overlay when you use Monkey or Lizard Temple. The file format is unchanged.
-- Opening another view or inspecting another player in a second tab no longer stops autosave. If another window actually changes the game, the older window warns you and protects the newer position. Play in one window at a time.
-- The restore checks now catch duplicate or misplaced temple arrival scores, inconsistent research tiles and invalid shared bonus choices. The safety copy remains available if the main save is damaged.
-
-See the [compatibility report](EXPEDITION-LEADERS.md#180--release-review) for coverage and the [roadmap](ROADMAP.md) for what follows. Strategy tools remain deferred until after the expansions.
+See the [Expedition Leaders review](EXPEDITION-LEADERS.md#180--release-review) for coverage of the playable options and the [roadmap](ROADMAP.md) for what follows.
 
 ### Lizard Temple reference
 
@@ -41,20 +33,21 @@ Bow and Arrows counts the temple guardian only after you defeat it. A spent Expl
 
 ## Private artwork packs
 
-Only publish the app update on GitHub. Keep the following two files private. Select each ZIP directly in the app, without extracting it. Import once per browser profile and device. Closing and reopening the app offline should show the same counts.
+Only publish the app update on GitHub. Keep the following three files private. Select each ZIP directly in the app, without extracting it. Import once per browser profile and device. Closing and reopening the app offline should show the same counts.
 
 | Artwork section | File | Complete |
 | --- | --- | ---: |
 | Base game | Arnak-Artwork-Base-v3.zip | 191 images |
 | Expedition Leaders | Arnak-Artwork-Expedition-Leaders-v1.zip | 123 images |
+| The Missing Expedition | Arnak-Artwork-Missing-Expedition-v1.zip | 160 images |
 
-These are image counts. A two-sided tile has two images. Identical repeated components can use the same picture. A complete expansion pack includes the new day tents, the extra idol faces and the six portraits. No extra import is needed.
+These are image counts. A two-sided tile has two images. Identical repeated components can use the same picture. The Expedition Leaders pack includes the new day tents, the extra idol faces and the six portraits. No extra import is needed.
 
 ### Filling gaps
 
 - Choose **Add files** to merge a pack, an artwork JSON or several named images. Open **Missing artwork** to see the outstanding source files. The **Add** button beside a source accepts it even if it has been renamed. Use the complete sheet when the entry covers multiple tiles. A recognised damaged file cancels that import before artwork is written.
 - The original **Arnak-Artwork-Base-v2.json** still supplies the 177 shared images. The remaining files are **snake temple.jpg**, **researchTokenBack.jpg** and **assistantsGold.webp**. The token back and gold sheet accept JPEG and WebP. The original **base.zip** includes the Snake board and the shared sheets. Existing artwork can also be completed by selecting the full v3 ZIP.
-- For manual reconstruction of the expansion, select **Expedition Leaders.zip**, **missing EL art.zip** and the original **idols.png** from the base scans together in the Expedition Leaders section. The prepared expansion pack avoids decoding the very large leader sheet on a phone.
+- For manual reconstruction of Expedition Leaders, select **Expedition Leaders.zip**, **missing EL art.zip** and the original **idols.png** from the base scans together in the Expedition Leaders section. The prepared expansion pack avoids decoding the very large leader sheet on a phone.
 - The app reads standard unencrypted ZIPs with stored or deflated entries, recognised artwork JSON files and named component images. Add the source files directly or in folders within a ZIP. A game backup belongs under **Saves**. Clearing site data removes local artwork.
 
 ## Back up and restore
@@ -69,16 +62,15 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 Run `node --test` in the merged folder with Node 22 or later. The suite includes the [component audit](COMPONENTS.md), the 75 base and 31 expansion market faces on both boards, five-round simulations, save validation during play, damaged files, interrupted choices, storage failures, offline file coverage and final scoring.
 
-The 311 tests in the 1.8.0 release include 1,006 complete games. All 72 expanded configurations are represented, including every leader pairing in both seat orders. The six base setups also match the original 1.0.4 deals for seed 42.
+The 1.9.0 suite includes 320 tests covering the previous game, the ZIP splitter, the simple leaders’ setup rules and the new inventory. The [1.8.0 review](EXPEDITION-LEADERS.md#180--release-review) records the full-game checks.
 
-Chromium checks covered the offline upgrade from 1.7.0, unfinished choices, backup restoration, duplicate tabs, an interrupted artwork import and touch controls. Physical Android Brave and Windows Firefox checks remain outstanding.
-
-The preparation update adds four checks covering the ZIP tool and the simple leaders’ setup rules.
+Chromium checks covered an offline restart after upgrading from 1.8.0, an unfinished choice, all three packs, partial and interrupted imports, invalid files, paired images and encounter reveals at simulated phone, tablet and desktop sizes. Physical Android Brave and Windows Firefox checks remain outstanding.
 
 ## Release history
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
+| 1.8.0 | Setup review, save checks, multiple windows and Expedition Leaders compatibility | Required baseline for 1.9.0 |
 | 1.7.0 | Lizard Temple, the guardian on row 4, eruptions and rediscovery | Required baseline for 1.8.0 |
 | 1.6.0 | Monkey Temple, hidden bonuses, the fixed artefact and early temple tiles | Required baseline for 1.7.0 |
 | 1.5.0 | Explorer and Mystic, snacks, rituals and all six leaders | Required baseline for 1.6.0 |
