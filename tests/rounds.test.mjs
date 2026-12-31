@@ -40,22 +40,25 @@ function checkRankings(rows){
 import {allCards as catalogue} from '../engine/catalogue.mjs'
 function verify(g){
  validate({n:g.players.length,s:g.seed,i:g.active,order:g.players.map(p=>p.colour),view:"Board",game:g})
+ const me=!!g.options.me
  const el=g.options.pool==='el'
  for(const [key,total] of Object.entries({coin:27,compass:27,tablet:16,arrowhead:12,jewel:9})){
    const held=g.players.reduce((sum,p)=>sum+p[key]+(p.suitcase?.[key]||0)+
      [2,3,4,5].filter(r=>r>g.round&&income(p,r)===key).length,0)
-   assert.equal(g.supply[key]+held,total)
+      const reserved=g.players.reduce((sum,p)=>sum+(key==='jewel'?p.glassJewels||0:key==='tablet'?p.bookTablets||0:0),0)+
+     g.effects.filter(q=>q.op==='collectMarker'&&q.key===key).reduce((sum,q)=>sum+q.amount,0)
+   assert.equal(g.supply[key]+held+reserved,total)
  }
  const owners=g.players.flatMap(p=>p.hand.concat(p.play,p.deck))
  const all=[g.monkeyArtefact,...g.players.flatMap(p=>p.archive||[]),...g.items,...g.artefacts,...g.market,...g.exile,...owners.map(c=>c.id),...(g.pending?.drawn||[]).map(c=>c.id)]
  const ids=all.filter(x=>catalogue[x])
- assert.equal(ids.length,el?105:75)
- assert.equal(new Set(ids).size,el?105:75)
+ assert.equal(ids.length,(el?105:75)+(me?34:0))
+ assert.equal(new Set(ids).size,(el?105:75)+(me?34:0))
  assert.equal(g.fear+g.players.reduce((s,p)=>s+(p.ritual?.cards||0),0)+owners.concat(g.pending?.drawn||[]).filter(c=>c.type==='fear').length,19)
- assert.equal(Number(!!g.lizard?.guardian)+(g.lizard?.eruptions.filter(e=>e.guardian).length||0)+g.guardians.length+g.players.flatMap(p=>p.won).length+[...g.camps,...g.sites].filter(s=>s.guardian).length,el?20:15)
+ assert.equal(Number(!!g.lizard?.guardian)+(g.lizard?.eruptions.filter(e=>e.guardian).length||0)+g.guardians.length+g.players.flatMap(p=>p.won).length+[...g.camps,...g.sites].filter(s=>s.guardian).length,(el?20:15)+(me?3:0))
  const people=[...g.rescue,...g.assistants.flat(),...g.players.flatMap(p=>p.assistants.map(a=>a.id))]
- assert.equal(people.length,el?15:12)
- assert.equal(new Set(people).size,el?15:12)
+ assert.equal(people.length,(el?15:12)+(me?4:0))
+ assert.equal(new Set(people).size,(el?15:12)+(me?4:0))
  assert.ok(g.players.every(p=>p.book<=bookLimit(p)&&p.idols>=0))
  assert.equal(g.sites.reduce((n,s)=>n+(s.face?s.level:0),0)+g.players.reduce((n,p)=>n+p.idols+p.slots.filter(Boolean).length+(p.sacrificed||0),0),16+(g.lizard?.eruptions.length||0))
  assert.equal(g.players.flatMap(p=>p.templeTiles).length+g.temple.reduce((n,t)=>n+t.count,0),6*g.players.length)
@@ -68,8 +71,9 @@ const roster=['Captain','Falconer','Baroness','Professor','Explorer','Mystic']
 function orders(n,available=roster){
  return n?available.flatMap(r=>orders(n-1,available.filter(x=>x!==r)).map(rest=>[r,...rest])):[[]]
 }
+for(const me of [false,true])
 for(const [pool,staff,seeds,roles,track] of [['base','standard',12],['base','red',2],['el','standard',5],['el','red',5],['el','standard',null,true],['el','red',null,true],...['monkey','lizard'].flatMap(track=>['red','standard'].flatMap(staff=>[false,true].map(roles=>['el',staff,3,roles,track])))])
-for(const board of ['bird','snake'])for(const n of [2,3,4])test((track||'Printed')+' · '+(roles?'Leaders · ':'')+pool+' · '+staff+' · '+board+' · Market and field actions over five rounds · '+n+' players',async()=>{
+for(const board of ['bird','snake'])for(const n of [2,3,4])test((me?'ME · ':'')+(track||'Printed')+' · '+(roles?'Leaders · ':'')+pool+' · '+staff+' · '+board+' · Market and field actions over five rounds · '+n+' players',async()=>{
  // Every ordered pair plus every 3- and 4-leader group, rotating first seat.
  const selections=orders(n).filter(row=>n===2||row.every(r=>roster.indexOf(r)<4)||row.every((r,i)=>!i||roster.indexOf(row[i-1])<roster.indexOf(r)))
  if(n>2)selections.forEach((row,i)=>{
@@ -80,12 +84,14 @@ for(const board of ['bird','snake'])for(const n of [2,3,4])test((track||'Printed
  // Spread all larger groups across the four combinations, retaining the original seeds.
  const variant=Number(board==='snake')+2*Number(staff==='red')
  const extra=roles&&track&&n>2?orders(n).filter(row=>row.every((r,i)=>!i||roster.indexOf(row[i-1])<roster.indexOf(r))).filter((_,i)=>i%4===variant):[]
- const count=roles&&track&&n===2?30:(seeds??selections.length)+extra.length
+ const count=me?2:roles&&track&&n===2?30:(seeds??selections.length)+extra.length
  for(let seed=0;seed<count;seed++){
    const options={pool,staff}
+   if(me)options.me=true
    if(track)options.track=track
    if(roles){
-     if(!track||n===2)options.leaders=selections[seed]
+     if(me)options.leaders=Array.from({length:n},(_,i)=>roster[(3*seed+i+variant)%6])
+     else if(!track||n===2)options.leaders=selections[seed]
      else if(seed<3)options.leaders=Array.from({length:n},(_,i)=>roster[(seed*2+i)%6])
      else {
        const team=extra[seed-3],rotate=(variant+seed)%n
@@ -121,7 +127,7 @@ for(const board of ['bird','snake'])for(const n of [2,3,4])test((track||'Printed
      g=step(g,command)
      orderAfter(before,command,g)
      if(g.pending){
-       const key=g.options.track+'/'+(g.pending.op||g.pending.kind)
+       const key=String(me)+g.options.track+'/'+(g.pending.op||g.pending.kind)
        if(!restored.has(key)){
          const record={n,s:seed,order,i:g.active,view:'Research',game:g}
          const reloaded=await readSave(new Blob([await exportSave(record)]))
