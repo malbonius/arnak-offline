@@ -1,6 +1,6 @@
 # Arnak Offline · Expansion roadmap
 
-**Current version — 1.10.0.** Monkey Temple and Lizard Temple work over either island with either staff. Play with ordinary expeditions or choose two to four of the six leaders. The printed tracks and base-only setup remain available.
+**Current version — 1.11.0.** Monkey Temple and Lizard Temple work over either island with either staff. Play with ordinary expeditions or choose two to four of the six leaders. The printed tracks and base-only setup remain available.
 
 **Expedition Leaders review — delivered.** All 72 expanded configurations completed five rounds. See the [release review](EXPEDITION-LEADERS.md#180--release-review) for test coverage, device limitations and two provisional Lizard Temple interpretations.
 
@@ -8,11 +8,13 @@
 
 [Standard game roadmap, inventory and import instructions](MISSING-EXPEDITION.md)
 
-**1.9.0 delivered.** The third private pack contains all 160 images for standard play. Browse them offline and repair incomplete imports in Artwork.
+**1.9.0 delivered.** The third private pack introduced The Missing Expedition artwork. Use v2 for the corrected encounter sheets. Browse them offline and repair incomplete imports in Artwork.
 
 **1.10.0 delivered.** The Missing Expedition switch adds 34 market cards, four assistants, three guardians and eight idols to a new game. Existing games retain their original components and rules.
 
-**Next up is 1.11.0.** Add the five encounter sites and their 46 standard encounter cards. The Journalist, Mechanic, eligible simple leaders, Waterfall Temple and Tree Temple follow in separate releases.
+**1.11.0 delivered.** Five optional sites use 48 standard encounters. The app saves the order of every open deck, held cards and unresolved effects. The corrected private pack contains 162 images.
+
+**Next up is 1.12.0.** Add the Journalist, including notebook movement, reporting, articles and newspapers. The Mechanic, eligible simple leaders, Waterfall Temple and Tree Temple follow in separate releases.
 
 ## Expedition Leaders release history
 

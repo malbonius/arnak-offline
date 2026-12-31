@@ -1,3 +1,4 @@
+import {events,chapterOf} from './engine/encounters.mjs'
 import {snacks,snackArt,snackLabel,snackCost,availableSnacks,slotValues,fearSlot,pileSize,fearCount} from './engine/paths.mjs'
 import {roles,leaderCards,roleArt,blueBenefit,placed,hiddenFear,delivery,canDeliver,income} from './engine/leaders.mjs'
 import {leaderBoard,roleLabel,caseText} from './leader-board.mjs'
@@ -23,10 +24,11 @@ const hues={Blue:'#599cde',Green:'#7aba79',Yellow:'#efd05b',Red:'#e46f65'}
 const commonArt=Object.keys(sets.el.parts).filter(id=>/^el-(item-|artefact-|site[12]-|guardian-|idol-|assistant|gold-assistant)/.test(id))
 const missingCommon=()=>commonArt.some(id=>!art[id])
 const missingME=()=>Object.keys(sets.me.parts).some(id=>/^me-(item-|artefact-|guardian-|idol-|assistant|gold-assistant)/.test(id)&&!art[id])
-const poolName=g=>(g.options.leaders[0]?g.options.leaders.join(' / '):g.options.pool==='el'?'Expedition Leaders · shared components':'Base game')+(g.options.me?' + The Missing Expedition':'')
+const missingEvents=()=>Object.keys(sets.me.parts).some(id=>/^me-(site|encounter-|back-)/.test(id)&&!art[id])
+const poolName=g=>(g.options.leaders[0]?g.options.leaders.join(' / '):g.options.pool==='el'?'Expedition Leaders · shared components':'Base game')+(g.options.me?' + The Missing Expedition':'')+(g.options.encounters?' + Encounters':'')
 const exiledArtefacts=(g,p)=>p.spectacles?g.exile.filter(id=>catalogue[id]?.type==='artefact'):[]
 const staffName=g=>g.options.staff==='red'?'Red moon staff':'Standard moon staff'
-const labels={...Object.fromEntries(snacks.map(i=>[snackArt(i),snackLabel[i]])),...Object.fromEntries(Object.values(catalogue).map(c=>[c.id,c.name])),...Object.fromEntries(Object.entries(leaderCards).map(([id,c])=>[id,c.name])),coin:'Coins',compass:'Compasses',jewel:'Jewels',arrowhead:'Arrowheads',tablet:'Tablets'}
+const labels={...Object.fromEntries(Object.values(events).map(c=>[c.id,c.name])),...Object.fromEntries(snacks.map(i=>[snackArt(i),snackLabel[i]])),...Object.fromEntries(Object.values(catalogue).map(c=>[c.id,c.name])),...Object.fromEntries(Object.entries(leaderCards).map(([id,c])=>[id,c.name])),coin:'Coins',compass:'Compasses',jewel:'Jewels',arrowhead:'Arrowheads',tablet:'Tablets'}
 const make=(tag,cls='',txt='')=>Object.assign(document.createElement(tag),{className:cls,textContent:txt})
 function button(label,fn,cls=''){
   const b=make('button',cls,label)
@@ -132,7 +134,7 @@ function seats(players){
 function summary(g){
   const turn=g.done?'Final scores':g.pending?.kind==='returnFear'?'Allocate Fear':playerLabel(g.players[g.active])+
     (g.pending?' · '+(g.pending.title||choiceTitle[g.pending.kind]||'Resolve choice'):g.main?' · Finish turn':' · Main action')
-  return [templeName(g),g.options.leaders[0]?'Expedition Leaders'+(g.options.me?' + The Missing Expedition':''):poolName(g),staffName(g),g.players.length+' expeditions','Seed '+g.seed].join(' · ')+
+  return [templeName(g),g.options.leaders[0]?'Expedition Leaders'+(g.options.me?' + The Missing Expedition':'')+(g.options.encounters?' + Encounters':''):poolName(g),staffName(g),g.players.length+' expeditions','Seed '+g.seed].join(' · ')+
     '\n'+seats(g.players)+'\nRound '+roman[g.round]+' · '+turn
 }
 let candidate,selection=0
@@ -268,7 +270,7 @@ function render(replace=false){
   const snake=game.board==='snake',name=trackFor(game).name
   document.title='Arnak Offline · '+name
   $('h1').textContent=name
-  const incompleteME=game.options.me&&missingME()
+  const incompleteME=game.options.me&&missingME()||game.options.encounters&&missingEvents()
   const incomplete=incompleteME||overlayArt(game)&&!art[overlayArt(game)]||game.players.some(p=>p.role&&(!art['el-board-'+p.role.toLowerCase()]||!art[roleArt(p)]||
     !art['el-day-'+p.colour]||!art['el-night-'+p.colour]||p.role==='Falconer'&&!art['el-eagle']||p.suitcase&&!art['el-suitcase']||p.snacks&&snacks.some(i=>!art[snackArt(i)])||Object.keys(leaderCards).some(id=>leaderCards[id].role===p.role&&!art[id])))||game.options.pool==='el'&&missingCommon()||game.options.staff==='red'&&!art['el-staff']
   $('#modules').textContent=(overlayArt(game)?islandName(game)+' · ':'')+poolName(game)+' · '+staffName(game)+' · Five rounds'
@@ -400,6 +402,33 @@ function renderPlayer(){
     }
     e.append(assistants)
   }
+  if(p.held?.length){
+    const held=make('div','heldEvents')
+    const legal=mine?actions(game):[]
+    for(const id of p.held){
+      const card=events[id],a=legal.find(a=>a.id==='encounter:'+id)
+      const timing=card.free?'Free':'Main'
+      const item=button('',()=>{
+        inspect(id,card.name,'Right side · '+timing+' action · '+card.later)
+        if(a)detailAction(a)
+        else if(mine)$('#look').append(make('p','sub',!card.free&&(game.pending||game.main)?'Available on a later main action.':'Unavailable during this choice or the cost cannot be paid.'))
+      },'heldEvent')
+      if(art[id])item.append(img(id,card.name))
+      item.append(make('strong','',timing+' · '+card.name),make('span','',card.later))
+      if(a)item.classList.add('ready')
+      held.append(item)
+    }
+    e.append(make('p','sub','Kept encounters · '+p.held.length),held)
+  }
+  if(p.rubbing){
+    const text='Rushing Water · '+p.rubbing+' '+(p.rubbing===1?'tablet':'tablets')+' left for playing artefacts'
+    const id=Object.values(events).find(c=>c.right==='rubbing').id
+    e.append(button(text,()=>inspect(id,'Rushing Water','Reserved tablets are used automatically before other tablets.'),'wide'))
+  }
+  if(p.mine?.length)e.append(make('p','caseText','Abandoned Mine · '+p.mine.map(where=>{
+    const [type,i]=where.split(':')
+    return type==='camp'?game.camps[i].name:'Site '+(+i+1)
+  }).join(' · ')))
   const headingText=p.hand.length+' in hand · '+p.deck.length+' in deck · '+p.play.length+' in play'
   const counts=make('p','sub handCount',headingText)
   e.append(counts)
@@ -426,7 +455,7 @@ function renderPlayer(){
           inspect(artId(p,c),cardName(c),message)
           const options=actions(game).filter(a=>a.id.startsWith('leader:')&&a.image===c.id||['play:','use:','passCard:','candle:','variant:'].some(prefix=>a.id===prefix+c.id))
           for(const a of options)detailAction(a)
-          if(c.type==='artefact'&&!p.tablet&&!p.suitcase?.tablet)$('#look').append(make('p','sub','Playing this artefact requires 1 tablet.'))
+          if(c.type==='artefact'&&!p.tablet&&!p.rubbing&&!p.suitcase?.tablet)$('#look').append(make('p','sub','Playing this artefact requires 1 tablet.'))
           if(catalogue[c.id]&&!options.length&&game.main)$('#look').append(make('p','sub','Main action already used.'))
         }
       }
@@ -465,7 +494,7 @@ function renderSurface(){
     return
   }
   surface.hidden=false
-  if(['Board','Research'].includes(view)&&overlayArt(game)&&!art[overlayArt(game)]||view==='Market'||!art.board||game.options.me&&missingME()||game.options.pool==='el'&&missingCommon()||(view!=='Supply'&&game.board==='snake'&&!art.snake)){listing(view,surface);return}
+  if(['Board','Research'].includes(view)&&overlayArt(game)&&!art[overlayArt(game)]||view==='Market'||!art.board||game.options.me&&missingME()||game.options.encounters&&missingEvents()||game.options.pool==='el'&&missingCommon()||(view!=='Supply'&&game.board==='snake'&&!art.snake)){listing(view,surface);return}
   const [left,top,w,h]=regions[view]
   const scene=make('div','scene')
   scene.style.aspectRatio=w+'/'+h
@@ -527,12 +556,21 @@ function renderSurface(){
       token.classList.add('snackMark')
       token.onclick=open
     }
-    game.sites.forEach(({face,hidden,level,worker,tile,guardian:guard},i)=>{
+    function markCoin(where,x,y,open){
+      const owner=game.players.find(p=>p.mine?.includes(where))
+      if(!owner)return
+      const token=piece('coin','Abandoned Mine · '+playerLabel(owner),x,y,22)
+      token.style.outline='2px solid '+hues[owner.colour]
+      token.style.borderRadius='50%'
+      token.onclick=open
+    }
+    game.sites.forEach(({face,hidden,level,worker,others,tile,guardian:guard},i)=>{
       const [x,y]=sites[i],open=()=>locationMenu('site',i)
       const zone=piece('','Site '+(i+1),x,y-22,84,'',null,120)
       zone.onclick=open
       if(tile){
-        piece(tile,'Dig at site '+(i+1),x,y-31,76).onclick=open
+        const chapter=chapterOf(tile),remaining=game.encounters?.decks[chapter]?.length
+        piece(tile,'Dig at site '+(i+1),x,y-31,76,'',remaining??'').onclick=open
         if(guard)piece(guard,'Guardian at site '+(i+1),x,y-43,62).onclick=open
       }else if(face){
         if(hidden.length)piece('idolTokenBack','Face-down idol',x-17,y,31,'Take both idols. Resolve only the face-up one.').onclick=open
@@ -544,7 +582,9 @@ function renderSurface(){
         zone.onclick=()=>menu()
       }
       markSnack('site:'+i,x+31,y+20,open)
-      mark(worker,x,y+26,!face&&!tile?()=>menu():open,'site:'+i)
+      markCoin('site:'+i,x-30,y-4,open)
+      mark(worker,x-(others?16:0),y+26,!face&&!tile?()=>menu():open,'site:'+i)
+      if(others)mark(others[0],x+16,y+26,open,worker===others[0]?'second':'site:'+i)
     })
     game.camps.forEach(({name,blocked,workers},i)=>{
       const [x,y,bx,by]=camps[i],open=()=>locationMenu('camp',i)
@@ -552,6 +592,7 @@ function renderSurface(){
       if(game.camps[i].guardian)piece(game.camps[i].guardian,'Guardian · '+name,x,y-24,57).onclick=open
       if(blocked)piece('block','Blocked · '+name,bx,by,39,'The double-boot space is unavailable for this game.')
       markSnack('camp:'+i,x+24,by-32,open)
+      markCoin('camp:'+i,x-27,y,open)
       mark(workers[0],x-18,by,open,'camp:'+i+':0')
       mark(workers[1],bx,by,open,'camp:'+i+':1')
     })
@@ -690,7 +731,7 @@ function dealPreview(){
   const temple=track==='printed'?island+' Temple':(track==='monkey'?'Monkey':'Lizard')+' Temple · '+island+' island'
   const content=$('#poolChoice').selectedOptions[0].text+($('#meChoice').checked?' + The Missing Expedition':'')
   const staff=$('#staffChoice').selectedOptions[0].text+' moon staff'
-  $('#dealPreview').textContent=[content,temple,staff].join(' · ')+'\n'+seats(players)
+  $('#dealPreview').textContent=[content+($('#encounterChoice').checked?' + Encounters':''),temple,staff].join(' · ')+'\n'+seats(players)
 }
 function roleFields(){
   dealPreview()
@@ -725,6 +766,10 @@ function moduleInfo(){
   const me=$('#meChoice').checked
   $('#meInfo').hidden=!me
   $('#meInfo').textContent=(expanded?'Both expansions':'Base game and The Missing Expedition')+' · '+(expanded?'79 items and 60 artefacts':'61 items and 48 artefacts')+'.'+(me&&missingME()?' Add The Missing Expedition pack in Artwork for all pictures.':'')
+  if($('#encounterChoice').checked){
+    $('#meInfo').hidden=false
+    $('#meInfo').textContent=(me?$('#meInfo').textContent+' ':'')+'Four level I sites and one level II site.'+(missingEvents()?' Add the v2 artwork or repair v1 with encounters6.png.':'')
+  }
   $('#staffInfo').textContent=staffRule(staff)
   if(expanded&&missingCommon()||staff==='red'&&!art['el-staff'])$('#staffInfo').textContent+=' Add the Expedition Leaders pack in Artwork for all pictures.'
 }
@@ -736,7 +781,7 @@ $('#trackChoice').onchange=()=>{
   if($('#trackChoice').value!=='printed'&&$('#poolChoice').value==='base')$('#poolChoice').value='el'
   boardInfo();moduleInfo();orderFields()
 }
-$('#meChoice').onchange=()=>{moduleInfo();dealPreview()}
+$('#encounterChoice').onchange=$('#meChoice').onchange=()=>{moduleInfo();dealPreview()}
 $('#staffChoice').onchange=()=>{moduleInfo();dealPreview()}
 let draft=[],draftNames=[]
 function boardInfo(){
@@ -776,6 +821,7 @@ $('#new').onclick=()=>{
   roster=game.options.leaders[0]?[...game.options.leaders,...roles.filter(r=>!game.options.leaders.includes(r))]:[...roles]
   $('#poolChoice').value=game.options.leaders[0]?'leaders':game.options.pool
   $('#meChoice').checked=!!game.options.me
+  $('#encounterChoice').checked=!!game.options.encounters
   $('#staffChoice').value=game.options.staff
   moduleInfo()
   $('#trackChoice').value=overlayArt(game)?game.options.track:'printed'
@@ -794,6 +840,7 @@ $('#options').onsubmit=e=>{
   const n=+$('#count').value,s=+$('#seed').value,order=draft.slice(0,n)
   const config=playingLeaders()?{pool:'el',leaders:roster.slice(0,n)}:{pool:$('#poolChoice').value}
   if($('#meChoice').checked)config.me=true
+  if($('#encounterChoice').checked)config.encounters=true
   if($('#trackChoice').value!=='printed')config.track=$('#trackChoice').value
   game=start(n,s,order,$('#boardChoice').value,{...config,staff:$('#staffChoice').value})
   game.players.forEach((p,i)=>{
@@ -850,6 +897,7 @@ function panel(title,subtitle=''){
   bar.append(make('span','',p.archaeologists+' in camp'))
   if(!game.done&&game.pending?.kind!=='returnFear'){
     box.append(bar)
+    if(p.rubbing)box.append(make('p','caseText','Rushing Water · '+p.rubbing+' tablets for playing artefacts'))
     if(p.suitcase)box.append(make('p','caseText',caseText(p)))
     if(p.ritual)box.append(make('p','caseText','Ritual pile · '+fearCount(p.ritual.cards,p.ritual.tiles)))
   }
@@ -872,7 +920,7 @@ function detailAction(a){
 // Research previews use the same paths and discounts as the command validator.
 function previewRoutes(){
   const op=game.pending?.op
-  const card=['journal','blade','idolResearch'].includes(op)
+  const card=['mineResearch','journal','blade','idolResearch'].includes(op)
   if(game.done||(!card&&(game.pending||game.main)))return []
   const routes=researchRoutes(game,card?op:'standard')
   let i=0
@@ -1183,6 +1231,7 @@ function result(){
   const s=game.sites[game.lastSite]
   if(s?.tile)showPiece(s.tile,'Site '+(game.lastSite+1))
   if(s?.guardian)showPiece(s.guardian,'Guardian · '+describe(guardian(s.guardian).cost))
+  for(const a of actions(game))if(a.free&&a.id.startsWith('encounter:'))option(a)
   box.append(endButton())
   if(free)box.append(button('Free actions',()=>menu('free'),'wide'))
 }
@@ -1201,7 +1250,7 @@ function freeOptions(back){
   if(active(game).role&&opts.some(a=>a.id.startsWith('slot:')))box.append(button('Use an idol · choose slot',()=>idolMenu(),'wide'))
   for(const a of opts){
     if(active(game).role&&a.id.startsWith('slot:'))continue
-    const type=a.id.startsWith('eagle:')?'Return the eagle':a.id.startsWith('slot')?'Idols · Fill the leftmost slot':/^((el|me)-)?guardian/.test(a.id)?'Guardian · '+guardian(a.id.split(':')[0]).boon:a.id.startsWith('assist:')?'Assistants':'Play a free card'
+    const type=a.id.startsWith('encounter:')?'Kept encounters':a.id.startsWith('eagle:')?'Return the eagle':a.id.startsWith('slot')?'Idols · Fill the leftmost slot':/^((el|me)-)?guardian/.test(a.id)?'Guardian · '+guardian(a.id.split(':')[0]).boon:a.id.startsWith('assist:')?'Assistants':'Play a free card'
     if(group!==type){group=type;box.append(make('h3','',type))}
     option(a,back)
   }
@@ -1220,8 +1269,18 @@ function menu(mode){
     return
   }
   if(q){
-    panel(q.title||choiceTitle[q.kind],q.kind==='keep'?'Discard individual cards, then keep the rest. You will draw back up to '+(p.calendar?'six.':'five.'):'Finish this choice before continuing. You can reopen it with Resolve.')
-    if(['journal','blade','idolResearch'].includes(q.op))box.append(button('View research routes',()=>researchMenu(),'wide'))
+    panel(q.title||choiceTitle[q.kind],q.op==='encounter'?'':q.kind==='keep'?'Discard individual cards, then keep the rest. You will draw back up to '+(p.calendar?'six.':'five.'):'Finish this choice before continuing. You can reopen it with Resolve.')
+    if(['mineResearch','journal','blade','idolResearch'].includes(q.op))box.append(button('View research routes',()=>researchMenu(),'wide'))
+    if(q.op==='encounter'){
+      const card=events[q.id]
+      if(art[q.id]){
+        const face=tile(q.id,card.name,'Resolve the left side now or keep the right side for its printed timing.')
+        face.classList.add('encFace')
+        box.append(face)
+      }
+      box.append(make('p','sub encHint','Deck '+card.chapter+' · '+game.encounters.decks[card.chapter].length+' remaining · '+(card.free?'The right side can be used immediately.':'The right side takes a main action.')))
+    }
+    if(q.op==='peekGuard'&&game.guardians.length)showPiece(game.guardians[0],'Next guardian')
     if(q.op==='rescue')box.append(make('p','flag','Choose one silver assistant. It arrives exhausted. The remaining stack keeps its order.'))
     if(q.op==='volcano'){
       const eligible=game.sites.some(s=>s.level===1&&s.tile&&s.worker===null)
@@ -1266,6 +1325,15 @@ function menu(mode){
       for(const a of choices.filter(a=>a.id==='keep'||a.id==='dropAll'))quick.append(button(a.label,()=>dispatch(a.id),'wide'))
       box.append(quick)
       for(const a of choices.filter(a=>a.id.startsWith('drop:')))option(a)
+    }else if(q.op==='encounter'){
+      const sides=make('div','encSides')
+      for(const a of choices){
+        const [side,timing,...text]=a.label.split(' · ')
+        const b=button('',()=>dispatch(a.id),'')
+        b.append(make('strong','',side+' · '+timing),make('span','',text.join(' · ')))
+        sides.append(b)
+      }
+      box.append(sides)
     }else if(choices.some(a=>a.trip))tripDestinations(choices)
     else for(const a of choices)option(a)
     if(q.kind!=='keep'&&actions(game).some(a=>a.free)){
@@ -1297,7 +1365,7 @@ function menu(mode){
   box.append(shortcuts)
   shortcuts.append(button('Research · '+previewRoutes().filter(r=>!r.missing.length).length+' affordable',()=>researchMenu(),'wide'))
   const buys=opts.filter(a=>a.id.startsWith('buy:'))
-  const plays=opts.filter(a=>!a.free&&/^(leader|use|passCard|assist|candle|variant):/.test(a.id))
+  const plays=opts.filter(a=>!a.free&&/^(encounter|leader|use|passCard|assist|candle|variant):/.test(a.id))
   shortcuts.append(button('Buy a card · '+buys.length+' affordable',()=>{
     panel('Buy a card','Tap a picture to inspect. Choose a price to buy.')
     const exiled=exiledArtefacts(game,p)
@@ -1558,6 +1626,12 @@ function locationMenu(type,i){
   if(camp&&game.camps[i].guardian)list.unshift(target(game,'campGuard',i))
   if(!camp&&!temple&&s.guardian)list.unshift(target(game,'guard',i))
   panel(temple?'Temple guardian':camp?game.camps[i].name:'Island site '+(i+1),camp?'Choose an open worker space.':'Choose a payment to review it before committing.')
+  if(!temple){
+    const owner=game.players.find(p=>p.mine?.includes((camp?'camp:':'site:')+i))
+    if(owner)box.append(make('p','flag','Abandoned Mine · '+playerLabel(owner)+' collects a coin on activation.'))
+    const n=!camp&&chapterOf(s.tile)
+    if(n)box.append(make('p','flag','Encounter '+n+' · '+game.encounters.decks[n].length+' remaining'))
+  }
   for(const t of list){
     box.append(make('h3','',t.label))
     if(t.image)showPiece(t.image,t.note)

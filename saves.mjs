@@ -1,3 +1,5 @@
+import {events,chapterDeck,chapterOf,validEncounterPayment} from './engine/encounters.mjs'
+import {occupants} from './engine/paths.mjs'
 import {arrivalsFor} from './engine/research.mjs'
 import {bookLimit,tokenRow,trackFor} from './engine/temples.mjs'
 import {slotValues} from './engine/paths.mjs'
@@ -27,6 +29,46 @@ function pending(q,n){
  }else if(!['keep','discard'].includes(q.kind))check(int(q.i,11))
 }
 
+// Each open deck is the untouched suffix of its deterministic shuffle.
+// A card in the effect queue still belongs to the current choice until discarded.
+function validateEncounters(g){
+ const queue=[g.pending,...g.effects.map(e=>e.op==='resume'?e.value:e)].filter(Boolean)
+ const pending=queue.filter(q=>['encounter','encDiscard'].includes(q.op))
+ if(!g.options.encounters){
+   check(!queue.some(q=>['encPay','underTile','encPick'].includes(q.op)))
+   check(g.encounters===undefined&&!pending.length&&g.players.every(p=>p.held===undefined&&p.mine===undefined&&p.rubbing===undefined))
+   return
+ }
+ const {decks,discard}=g.encounters
+ check(decks&&typeof decks==='object'&&!Array.isArray(decks)&&list(discard))
+ const used=[...discard,...pending.map(q=>q.id)],expected=[]
+ for(const [key,deck] of Object.entries(decks)){
+   check(/^[1-5]$/.test(key)&&list(deck))
+   const order=chapterDeck(g.seed,Number(key))
+   check(deck.length<=order.length&&deck.every((x,j)=>x===order[order.length-deck.length+j]))
+   expected.push(...order.slice(0,order.length-deck.length))
+ }
+ for(const s of g.sites)if(chapterOf(s.tile))check(list(decks[chapterOf(s.tile)]))
+ for(const p of g.players){
+   check(list(p.held??[])&&list(p.mine??[])&&(p.mine||[]).length<=2)
+   check(new Set(p.mine).size===(p.mine||[]).length)
+   check((p.mine||[]).every(x=>/^(camp:[0-4]|site:([0-9]|1[01]))$/.test(x)))
+   check(int(p.rubbing??0,2))
+   used.push(...(p.held||[]))
+ }
+ check(sameBag(used,expected))
+ for(const q of queue){
+   if(q.op==='encPick')check(typeof q.bridge==='boolean'&&list(q.drawn)&&q.drawn.length>0&&q.drawn.length<=(q.bridge?3:4)&&[1,2].includes(q.left))
+   if(q.op==='vehiclePick')check(list(q.ids)&&q.ids.length<=3&&q.ids.every(id=>g.exile.includes(id)&&catalogue[id]?.type==='item'))
+   if(q.op==='underTile')check([1,2].includes(q.level))
+   if(q.op==='encPay')check(validEncounterPayment(q,pending.find(x=>x.op==='encDiscard')?.id))
+ }
+ const played=[...discard,...pending.filter(q=>q.op==='encDiscard').map(q=>q.id)]
+ for(const [key,name] of [['mine','Abandoned Mine'],['rubbing','Rushing Water']]){
+   const owners=g.players.filter(p=>p[key]!==undefined)
+   check(!owners.length||owners.length===1&&played.some(id=>events[id].name===name))
+ }
+}
 // Read into a detached object. The seed supplies the expected physical inventory.
 export function validate({n,s,i,order,view,game:g}){
  check(list(order,n)&&int(i,n-1)&&views.includes(view)&&g.version===8&&g.seed===s)
@@ -52,6 +94,7 @@ export function validate({n,s,i,order,view,game:g}){
  else check(!g.passed.includes(g.active))
  if(g.pending?.kind==='returnFear')check(g.pending.needs.every((v,i)=>v<=capacity(base.players[i])+(g.lizard?.guardian?Number(g.players[i].glass===4)+Number(g.players[i].book===4):0)))
  check(list(g.sites,12)&&list(g.camps,5)&&list(g.siteDecks,2)&&list(g.guardians))
+ validateEncounters(g)
  const locations=[...g.sites,...g.camps],workers=[]
  const removed=[],expectedFaces=base.sites.map(s=>s.face)
  if(base.lizard){
@@ -88,10 +131,12 @@ export function validate({n,s,i,order,view,game:g}){
      check(sameBag(t.hidden,base.sites[j].hidden))
      idols+=t.level
    }
-   workers.push(t.worker)
+   if(t.others!==undefined)check(g.options.encounters&&t.tile&&t.level===1&&t.worker!==null&&list(t.others,1)&&int(t.others[0],n-1))
+   check(t.worker===null||int(t.worker,n-1))
+   workers.push(...occupants(t))
  }
  check(workers.every(w=>w===null||int(w,n-1)))
- g.siteDecks.forEach((deck,k)=>check(list(deck)&&sameBag([...deck,...(k===0?removed:[]),...g.sites.filter(t=>t.level===k+1&&t.tile).map(t=>t.tile)],base.siteDecks[k])))
+ g.siteDecks.forEach((deck,k)=>check(list(deck)&&sameBag([...deck,...g.effects.filter(q=>q.op==='underTile'&&q.level===k+1).map(q=>q.tile),...(k===0?removed:[]),...g.sites.filter(t=>t.level===k+1&&t.tile).map(t=>t.tile)],base.siteDecks[k])))
  check(list(g.assistants,3)&&g.assistants.every(a=>list(a))&&list(g.rescue))
  check(list(g.research,base.research.length)&&g.research.every(x=>x===null||bonus(x.face)))
  check(list(g.templeBonuses)&&g.templeBonuses.every(bonus))
@@ -175,7 +220,7 @@ export function validate({n,s,i,order,view,game:g}){
        else{
          check(/^site:([0-9]|1[01])$/.test(x))
          const site=g.sites[x.slice(5)]
-         check((site.tile||g.lizard?.eruptions.some(e=>e.i===Number(x.slice(5))))&&site.worker!==seat)
+         check((site.tile||g.lizard?.eruptions.some(e=>e.i===Number(x.slice(5))))&&!occupants(site).includes(seat))
        }
      }
      check(p.scouting===undefined||p.scouting===true&&seat===g.active)
@@ -186,7 +231,7 @@ export function validate({n,s,i,order,view,game:g}){
    }else check(p.ritual===undefined&&p.blindsight===undefined)
    if(p.role==='Captain'){
      check(typeof p.specialist==='boolean')
-     const occupied=[...g.sites.flatMap((s,i)=>s.worker===seat?['site:'+i]:[]),
+     const occupied=[...g.sites.flatMap((s,i)=>occupants(s).includes(seat)?['site:'+i]:[]),
        ...g.camps.flatMap((c,i)=>c.workers.flatMap((w,j)=>w===seat?['camp:'+i+':'+j]:[]))]
      if(p.specialist)occupied.push('specialist')
      check(p.grey===null?p.archaeologists>0:occupied.includes(p.grey))

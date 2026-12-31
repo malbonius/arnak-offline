@@ -1,21 +1,23 @@
-# Arnak Offline · 1.10.0
+# Arnak Offline · 1.11.0
 
-Play two to four expeditions on the same device. Add the shared components from The Missing Expedition to a base game or combine them with Expedition Leaders. The game runs locally after the first online visit.
+Play two to four expeditions on the same device. The app runs locally after the first online visit.
 
-## Update from 1.9.0
+## Update from 1.10.0
 
-1. Extract **Arnak-Offline-1.10.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish the merged app at the same HTTPS address. Keep all private artwork and backups outside the repository.
-2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.10.0** and **Offline ready**. The update preserves your current game and artwork.
-3. If you already imported the 160-image pack in 1.9.0, you are ready. Otherwise open **Artwork → The Missing Expedition → Import pack** and select **Arnak-Artwork-Missing-Expedition-v1.zip** without extracting it.
+1. Extract **Arnak-Offline-1.11.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
+2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.11.0** and **Offline ready**. Existing games retain their original settings and components.
+3. Go to **Artwork → The Missing Expedition**. Select **Add files** or **Import pack** and choose **Arnak-Artwork-Missing-Expedition-v2.zip** without extracting it. The complete set has **162 / 162 images**.
 
-## Play The Missing Expedition
+**Already imported v1?** The app retains 152 matching images. To bring the count to 162, you can add just **encounters6.png** or **missing-expedition-04-of-05.zip** instead of downloading v2. The filename refers to the source sheet. Its ten cards have four printed dots and belong to Chapter Four. Eight Chapter Six cards from the old pack are excluded. The other artwork packs need no changes.
 
-Open **New setup** from the toolbar or the phone menu. Select the base game, the Expedition Leaders supply or Expedition Leaders with roles. Tick **The Missing Expedition**, check the seating and press **Deal**. Dealing replaces the current game. Use **Saves → Export save** first if you want to return to it later.
+## Play with encounters
 
-- This adds 21 items, 13 artefacts, four assistants with both sides, three guardians and eight idols. The switch works on either island with either moon staff. Monkey and Lizard Temple still require the Expedition Leaders supply.
-- **Spectacles** adds exiled artefacts to the Market and Buy a card views for the rest of the round. The player panel shows ongoing effects and resources waiting on the glass or notebook.
-- Tap an artefact in hand to see its available alternatives. Scepter of Kar-Kal, Gong of Awakening and Peculiar Egg each have a special option available only from hand. **Dark Statuette** pauses free actions while you select cards.
-- The [standard play roadmap](MISSING-EXPEDITION.md) covers the remaining releases. The five encounter sites are reserved for 1.11.0. The Journalist, Mechanic and new temples are still available only in the artwork viewer. Campaign, solo play and strategy tools remain deferred.
+Open **New setup**, tick **Encounter sites** and select **Deal**. The switch works independently of **The Missing Expedition**, which adds the common supply. Choose either island, either staff and any supported line-up. Export a save first if you want to keep your current game.
+
+- Four level I sites and one level II site join the shuffled stacks. Their appearance depends on the deal. Each has a separate deck. The number on a revealed site shows how many cards remain.
+- Tap the encounter picture to inspect it. Choose **Left · Now** to take the immediate effect or **Right · Keep** to save only the right-hand effect. A lightning symbol means a free action, available immediately if its cost can be paid. Other kept encounters take a later main action.
+- Tap a kept card on the player board or open **Actions** or **Free actions**. Kept encounters stay outside the hand, survive round changes and score no points. The game discards each resolved card once. Empty decks stay empty.
+- See the [standard play roadmap](MISSING-EXPEDITION.md) for the corrected inventory, card rulings and future releases. The Journalist, Mechanic and new temples are still in the artwork viewer. Campaign, solo play and strategy tools remain deferred.
 
 ### Lizard Temple reference
 
@@ -40,7 +42,7 @@ Only publish the app update on GitHub. Keep the following three files private. S
 | --- | --- | ---: |
 | Base game | Arnak-Artwork-Base-v3.zip | 191 images |
 | Expedition Leaders | Arnak-Artwork-Expedition-Leaders-v1.zip | 123 images |
-| The Missing Expedition | Arnak-Artwork-Missing-Expedition-v1.zip | 160 images |
+| The Missing Expedition | Arnak-Artwork-Missing-Expedition-v2.zip | 162 images |
 
 These are image counts. A two-sided tile has two images. Identical repeated components can use the same picture. The Expedition Leaders pack includes the new day tents, the extra idol faces and the six portraits. No extra import is needed.
 
@@ -61,14 +63,15 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 ## Release checks
 
-Run `node --test` in the merged folder with Node 22 or later. The 421 tests cover the existing game, the new supply and cards, five-round simulations, save recovery, offline file coverage and final scoring. The new simulations cover 84 combinations with two seeds each, including both printed tracks, Monkey Temple and Lizard Temple.
+Run `node --test` in the merged folder with Node 22 or later. The 477 tests cover both choices on all 48 encounters, the existing game, the shared supply and cards, five-round simulations, save recovery, offline file coverage and final scoring. The encounter simulations cover 84 combinations with two seeds each, including both printed tracks, Monkey Temple and Lizard Temple.
 
-Chromium checks covered a 1.9.0 upgrade with an unfinished choice, all three packs, offline setup, new market purchases, Confused Compass and buying from exile. Phone, tablet and desktop screen sizes were simulated. Physical Android Brave and Windows Firefox checks remain outstanding.
+Chromium checks covered a 1.10.0 upgrade with an unfinished choice, a v1 repair, a fresh v2 import, an offline reload during a draw and another after keeping a card. The encounter screen was checked at 320 × 620, 360 × 800, 800 × 360, 768 × 1024 and 1366 × 800. Physical Android Brave and Windows Firefox checks remain outstanding.
 
 ## Release history
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
+| 1.10.0 | The Missing Expedition shared supply, including 34 cards, four assistants, three guardians and eight idols | Required baseline for 1.11.0 |
 | 1.9.0 | The Missing Expedition artwork import, repairs and offline gallery | Required baseline for 1.10.0 |
 | 1.8.0 | Setup review, save checks, multiple windows and Expedition Leaders compatibility | Required baseline for 1.9.0 |
 | 1.7.0 | Lizard Temple, the guardian on row 4, eruptions and rediscovery | Required baseline for 1.8.0 |

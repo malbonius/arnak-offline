@@ -19,11 +19,15 @@ export const sheets=[
    '*Stone Calendar','Cursed Coin','*Peculiar Egg','Thoughtful Gift'
  ]]
 ]
-const encounters=[
- [1045,743,4,'A Change of Heart|Dark Intentions|Antoinette’s Aid|Family Reunion|Pacified Guardian|A Green Basin|A Stone Heart|A Corrupted Soul'],
+// The file suffix identifies the source scan, not the printed chapter.
+// Keep previous image IDs so only the missing sheet needs importing.
+const fronts=[2,3,4,6,5]
+export const encounterId=(chapter,i)=>'me-encounter-'+fronts[chapter-1]+'-'+i
+export const encounters=[
  [1043,746,5,'Map Argument|Unstable Bridge|Mysterious Shrine|Abandoned Mine|Monkey Cave|Ransacked Campsite|Divided Loyalties|Gold!|Dark Cairn|Best Friend'],
  [1042,742,5,'Watching the Watchers|The Feathered Friend|Burial Sands|Nest|Careless Campers|Weathering the Storm|Administrative Duties|Frog Monument|Leather Map|Pictograms'],
  [1044,745,2,'Guardian of the Pool|Erstwhile Lair|Passage of Skulls|Curious Inscriptions|Entombed|Guardian Conclave|Antoinette’s Cache|Mapping the Tunnels'],
+ [1052,750,5,'Abandoned Vehicle|Supply Convoy|Frequent Digs|Tranquilised Guardian|Little Thieves|Forbidden Throne|Suspicious Pit|Shadowing the Rival|Guardian’s Treasure|A Flash Flood'],
  [1044,747,5,'Markings Above|Peaceful Pool|Lucky Stumble|Alluring Waters|Silent Guardians|A Little Swim|Choose Your Path|Rushing Water|A Way Up|Nice Surprise']
 ]
 const backs=[[1046,742],[1047,745],[1047,743],[1046,746],[1046,746]]
@@ -89,12 +93,12 @@ export function registerMissing(set,file){
  single('waterfallTileBack.png',[444,166],'cataract-back','Waterfall tile · back','Research tracks')
  pair('cataract','cataract-back')
  encounters.forEach(([w,h,cols,titles],index)=>{
-   const n=index+1,rows=titles.split('|'),group='Encounters · '+n
+   const n=index+1,scan=fronts[index],rows=titles.split('|'),group='Encounters · '+n
    // Sheet 2 has one extra column of pixels along its right edge.
-   const add=source((n===4?'encounter':'encounters')+n+'.png',[w*cols+Number(n===2),h*rows.length/cols])
+   const add=source((scan===4?'encounter':'encounters')+scan+'.png',[w*cols+Number(scan===2),h*rows.length/cols])
    single('encounterCard'+n+'.png',backs[index],'back-'+n,'Encounter '+n+' · back','Encounter backs')
    rows.forEach((label,i)=>{
-     const id='me-encounter-'+n+'-'+i
+     const id=encounterId(n,i)
      add(id,label,group,[w,h],[i%cols*w,Math.floor(i/cols)*h,w,h])
      set.parts[id].reverse='me-back-'+n
      set.parts[id].cover='Encounter '+n+' · Card '+(i+1)

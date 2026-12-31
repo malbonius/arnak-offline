@@ -2,7 +2,29 @@
 
 [Release roadmap](ROADMAP.md) · [Installation](README.md)
 
-**1.10.0 delivered.** Enable **The Missing Expedition** in **New setup** for the shared supply. Import the [private artwork pack](README.md#private-artwork-packs) once on each device. Use **Artwork → The Missing Expedition → Browse** to inspect the collection. All five source ZIPs passed integrity checks. Of 114 source files, 82 supply the 160 images needed for standard play. The other 32 belong to the deferred campaign.
+**1.11.0 delivered.** Select **Encounter sites** in **New setup** to use the five new sites. The shared supply still has its own switch. See the [installation guide](README.md) for the v2 artwork and the single-sheet repair. The five original ZIPs contain 114 source files. The app uses 82 for standard play.
+
+## Encounter sites
+
+| Chapter | Site | Site reward before the card | Cards | Free right sides | Front sheet |
+| --- | --- | --- | ---: | ---: | --- |
+| 1 | Level I | Compass | 10 | 0 | encounters2.png |
+| 2 | Level I | Coin and compass | 10 | 4 | encounters3.png |
+| 3 | Level I | Tablet | 8 | 4 | encounter4.png |
+| 4 | Level I | Arrowhead | 10 | 3 | encounters6.png |
+| 5 | Level II | Fear and jewel | 10 | 6 | encounters5.png |
+
+Chapter marks beside the titles determine the decks. Each chapter uses a separate shuffle derived from the game seed. The site resolves before a newly discovered guardian appears. Chapter Six and all campaign symbols are excluded from standard play. See the expansion rulebook, pages 10, 14 and 16.
+
+**Card rulings**
+
+- **Burial Sands** uses the owner’s ruling. Pay a boon’s cost once and receive twice the reward.
+- **Abandoned Mine** uses the owner’s ruling. Mark two different sites, including camps and undiscovered spaces. Only the owner collects the marked coins on subsequent activations.
+- **Frequent Digs** can put two archaeologists on the same level I site. Each returning figure faces its guardian. Both occupants can overcome it while it remains there.
+- **Rushing Water** reserves two tablets for playing artefacts. The app uses these first, then the Professor’s suitcase and then ordinary tablets.
+- **Guardian’s Treasure** places a guardian at the jewel camp if the space is free and the stack has a guardian. **Passage of Skulls** takes an artefact from the row into hand without triggering it.
+
+The encounter tests exercise both sides of each card, including a save before choosing, after keeping and during resolution. Further checks cover ownership, overlapping archaeologists, an interrupted choice, payment, round changes, empty decks and rejection of altered deck orders.
 
 ## Checked artwork inventory
 
@@ -15,16 +37,16 @@ Physical counts come from pages 2–3 of the expansion rulebook and the supplied
 | Assistants | 8 | Four matched silver and gold pairs |
 | Guardians and sites | 8 | Three guardians, four level I sites and one level II site |
 | Idols | 4 | Two copies of each face in the physical supply, eight idols in total |
-| Encounters | 51 | 46 fronts and five shared chapter backs |
+| Encounters | 53 | 48 fronts and five shared chapter backs |
 | Research | 4 | Tree and Waterfall Temple boards, waterfall tile face and back |
 | Leaders | 8 | Two boards, four player aid sides and two role portraits from the fronts of the aids |
 | Journalist | 23 | Four newspapers with both sides and 15 articles |
 | Mechanic | 12 | Machine wheel, eight gold widgets, their common back and both sides of Rusty |
-| **Total** | **160** | **No outstanding standard game images** |
+| **Total** | **162** | **No outstanding standard game images** |
 
 The owner confirmed two each of draw a card, take a 2-point temple tile, refresh a guardian boon, and gain Fear and two tablets. The two physical waterfall tiles share artwork.
 
-The level I sites in scan order use chapters 1, 4, 2 and 3. The level II site uses chapter 5. The five decks contain 8, 10, 10, 8 and 10 cards respectively. Ten further Chapter Six cards bring the printed total to 56 and stay with the campaign. Encounter titles and faces remain covered in the gallery until explicitly revealed.
+The level I sites in scan order use chapters 1, 4, 2 and 3. The level II site uses chapter 5. The five decks contain 10, 10, 8, 10 and 10 cards respectively. Eight further Chapter Six cards bring the printed total to 56 and stay with the campaign. Encounter titles and faces remain covered in the gallery until explicitly revealed.
 
 ## Shared supply in 1.10.0
 
@@ -45,7 +67,7 @@ All new market cards were checked for price, score and travel, then bought and p
 
 ## Import checks
 
-The prepared ZIP and a combined selection of the five original ZIPs both produced 160 images in the app. A partial import survived an interrupted update. A damaged image left the complete pack intact. After upgrading from 1.8.0 and reopening offline, the library showed 191 base images, 123 Expedition Leaders images and 160 for The Missing Expedition. An unfinished choice could be resumed. These checks used Chromium with simulated screen sizes.
+The v2 pack and the original five ZIPs both produced 162 standard images. The app uses the original image identifiers where possible. After installing 1.11.0 over 1.10.0, a v1 library showed 152 matching images. Adding source ZIP 04 of 05 completed the library. A separate check imported the ten missing faces from encounters6.png alone. Neither route requires a new base or Expedition Leaders import.
 
 For future large scan sets, open **tools/split-artwork.html** in a browser. Select a standard unencrypted ZIP under 4 GB, choose **Prepare ZIPs** and save each numbered part. The tool works locally and preserves the original compressed entries. Keep the sources and generated artwork outside the public repository.
 
@@ -53,10 +75,10 @@ For future large scan sets, open **tools/split-artwork.html** in a browser. Sele
 
 | Version | Standard game milestone | Ready when |
 | --- | --- | --- |
-| 1.9.0 · Delivered | Artwork inventory and import | All 160 images available offline, with repair and upgrade checks complete. |
+| 1.9.0 · Delivered | Artwork inventory and import | Initial pack and gallery. The v2 pack corrects the chapter inventory. |
 | 1.10.0 · Delivered | Common supply | All 34 market cards, both sides of four assistants, three guardians and four idol effects. |
-| 1.11.0 · Next | Encounter sites and cards | Shuffle a chapter deck when first needed. Resolve the left choice now or keep the right choice for its printed timing. Discard once. Preserve unplayed encounters, deck order and pending choices on restore. |
-| 1.12.0 | Journalist | Test the notebook’s one-row lead, site travel, feature articles, two random newspapers, publishing order, reporting thresholds and blue slot unlocks. |
+| 1.11.0 · Delivered | Encounter sites and cards | Shuffle a chapter deck when first needed. Resolve the left choice now or keep the right choice for its printed timing. Discard once. Preserve unplayed encounters, deck order and pending choices on restore. |
+| 1.12.0 · Next | Journalist | Test the notebook’s one-row lead, site travel, feature articles, two random newspapers, publishing order, reporting thresholds and blue slot unlocks. |
 | 1.13.0 | Mechanic and complete leader setups | Check the four widget pairs, round I, III and V choices, Teamwork, wheel rotation and effect order. Rusty joins in round III and cannot be exchanged. Enable eligible three- and four-seat simple leader line-ups. |
 | 1.14.0 | Waterfall Temple | Test both island sides, moving cataract costs, the hidden level I sites, notebook detour, unused idol shortcut and bottom draws. Save during the hidden selection. |
 | 1.15.0 | Tree Temple | Reserve two hidden idol stacks of one per player before dealing sites. Test chamber claims, occupied slots, notebook choices, the artefact gate and early temple tiles. |

@@ -39,6 +39,7 @@ function storage(db,key,changes){
       if(snake)images.snake=snake
       if(back)images.researchBack=back
       if(!changes)return
+      if(key==='me')for(const id in images)if(id.startsWith('me-encounter-1-'))delete images[id]
       Object.assign(images,changes)
       if(key!=='base'){store.put(images,key+'-v1');return}
       const pick=ids=>Object.fromEntries(ids.filter(id=>images[id]).map(id=>[id,images[id]]))
@@ -164,7 +165,7 @@ export function initArt(key,render){
     list.hidden=!groups.length
     if(!groups.length)return
     list.append(el('summary','',have?'Missing artwork · '+(total-have)+' images':'Which files do I need?'))
-    list.append(el('p','sub',k==='me'?'Choose Arnak-Artwork-Missing-Expedition-v1.zip or select all five source ZIPs together. Campaign-only files are skipped.':k==='base'?'Choose Arnak-Artwork-Base-v3.zip, or add the missing originals below.':'Choose Arnak-Artwork-Expedition-Leaders-v1.zip, or add the missing originals below. The extra idols come from the original base sheet.'))
+    list.append(el('p','sub',k==='me'?'Choose Arnak-Artwork-Missing-Expedition-v2.zip or select all five source ZIPs together. To repair v1, add encounters6.png or source ZIP 04 of 05.':k==='base'?'Choose Arnak-Artwork-Base-v3.zip, or add the missing originals below.':'Choose Arnak-Artwork-Expedition-Leaders-v1.zip, or add the missing originals below. The extra idols come from the original base sheet.'))
     for(const group of groups){
       const row=el('div','missingRow')
       const text=el('div')
@@ -234,7 +235,7 @@ export function initArt(key,render){
     row.append(choose,browse,input)
     inputs.push(input,choose)
     card.append(title,meter)
-    if(k==='me')card.append(el('p','sub','Enable the shared components in New setup. Encounter sites, new leaders and temples are available to browse only.'))
+    if(k==='me')card.append(el('p','sub','Enable the shared components and encounter sites separately in New setup. The new leaders and temples are available to browse only.'))
     card.append(row,status,list)
     $('#artSets').append(card)
     controls[k]={key:k,count,meter,status,list,browse,choose}
