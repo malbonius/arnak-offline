@@ -122,7 +122,7 @@ export function extraChoice(g,api,{option,cardOption,more,trade,activate}){
        p.hand.push(api.take(p[q.zone],q.id))
      },delivery)
      if(p.net&&!q.top)option('Put '+label+' on top of your deck',()=>p.deck.unshift(api.take(p[q.zone],q.id)),q.id)
-     option(q.zone==='hand'?'Keep in hand':q.top?'Leave on top of your deck':'Leave at the bottom of your deck',()=>{},canDeliver(p)?q.id:null)
+     option(q.zone==='hand'?'Keep in hand':q.top?'Leave on top of your deck':'Leave at the bottom of your deck',()=>{},q.id)
    }
    return true
  }
@@ -216,7 +216,7 @@ export function extraChoice(g,api,{option,cardOption,more,trade,activate}){
  case 'scholar':
    for(const pay of api.payments(g,{cost:'boot'}))option(pay.label+' → coin and tablet',()=>{
      api.pay(g,pay);more('coin tablet')
-   })
+   },api.paymentArt(p,pay))
    break
  case 'trek':
    option('Gain 1 coin',()=>more('coin'),'coin')

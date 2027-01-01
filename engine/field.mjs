@@ -56,21 +56,48 @@ function fear(g,p){
  else p.fearTiles++
 }
 function draw(p){if(p.deck.length)p.hand.push(p.deck.shift())}
+// The interactive client pauses at the two hidden draws. Headless callers
+// can still request a whole action. Only real checkpoints enter the save.
+const interactive=new WeakSet()
+function inventory(p){
+ const {coin,compass,tablet,arrowhead,jewel,idols,fearTiles}=p
+ return {coin,compass,tablet,arrowhead,jewel,idols,fearTiles,
+   fear:p.hand.concat(p.play).filter(c=>c.type==='fear').length,hand:p.hand.length,
+   tiles:p.templeTiles.length,ready:p.assistants.filter(a=>!a.used).length}
+}
+function pause(g,i,stage){
+ if(g.discovery?.i!==i||g.discovery.stage!==stage)return false
+ g.pending={kind:'discovery',stage,i}
+ return true
+}
 function complete(g,i,discover){
+ if(discover&&pause(g,i,'site'))return
+ revealGuardian(g,i,discover)
+}
+function revealGuardian(g,i,discover){
  if(discover){
    const s=g.sites[i]
    if(active(g).tracking&&g.guardians.length>=2){
      g.pending={kind:'effect',op:'trackOffer',i,title:'Tracking · draw two guardians?'}
      return
    }
+   delete g.discovery
    if(!g.guardians.length){g.pending=null;return}
    s.guardian=g.guardians.shift()
    const {cost,boon}=guardian(s.guardian)
    log(g,'Guardian at site '+(i+1)+' · '+describe(cost)+' · Boon — '+boon)
+   if(interactive.has(g)&&g.effects.length){
+     g.pending={kind:'discovery',i,stage:'guardian'}
+     return
+   }
  }
  g.pending=null
 }
 function reward(g,i,discover){
+ if(discover&&pause(g,i,'idol'))return
+ revealSite(g,i,discover)
+}
+function revealSite(g,i,discover){
  const s=g.sites[i]
  if(discover){
    const deck=g.siteDecks[s.level-1]
@@ -99,6 +126,7 @@ function reward(g,i,discover){
 }
 function uncover(g,i){
  const s=g.sites[i],p=active(g)
+ if(interactive.has(g))g.discovery={i,stage:'idol',face:s.face,before:inventory(p)}
  p.idols+=s.level
  const face=idolIndex(s.face)
  s.face=null
@@ -343,8 +371,22 @@ export function targets(g){
 // The same choices drive the interface and validate replayed commands.
 function choices(g){
  const p=active(g),q=g.pending,list=[]
- const add=(id,label,run,image=null,free=false,goldFace=false,trip)=>list.push({id,label,run,image,free,goldFace,...(trip?{trip}:{})})
+ const add=(id,label,run,image=null,free=false,goldFace=false,trip,meta)=>list.push({id,label,run,image,free,goldFace,...(trip?{trip}:{}),...meta})
  if(g.done)return list
+ if(q?.kind==='discovery'){
+   const {i,stage}=q
+   add('reveal:'+stage,stage==='idol'?'Reveal site':stage==='site'?'Reveal guardian':'Continue',()=>{
+     g.pending=null
+     if(stage==='idol'){
+       Object.assign(g.discovery,{stage:'site',before:inventory(p)})
+       revealSite(g,i,true)
+     }else if(stage==='site'){
+       g.discovery.stage='guardian'
+       revealGuardian(g,i,true)
+     }
+   })
+   return list
+ }
  if(q?.kind==='widget'){workshopActions(g,p,add);return list}
  if(q?.kind==='returnFear'){
    q.needs.forEach((n,i)=>{
@@ -376,7 +418,7 @@ function choices(g){
        take(p[zone],c.id)
        exileCard(g,p,c,api)
        after()
-     },artId(p,c),free)
+     },artId(p,c),free,false,null,{zone})
    }
    if(p.fearTiles)add(prefix+'reserve','Exile a Fear tile',()=>{exileTile(p);after()},null,free)
  }
@@ -449,7 +491,7 @@ function choices(g){
    if(boon==='boot for an arrowhead')payments(g,{cost:'boot'}).filter(pay=>!pay.ids.includes(w.id)).forEach((pay,j)=>
      add(prefix+j,'Pay 1 boot for an arrowhead · '+pay.label,()=>{
        use();payCost(g,pay);change(g,'arrowhead')
-     },w.id,true))
+     },paymentArt(p,pay)||w.id,true))
    if(boon==='exile')exile(prefix,use,true)
    if(boon==='upgrade'||p.riders)trades(prefix,use,true)
    if(boon==='coin and boot')add(prefix+'gain','Boon · Gain 1 coin and 1 boot',()=>{
@@ -476,13 +518,20 @@ function choices(g){
  return list
 }
 export const actions=g=>choices(g).map(({run,...a})=>a)
-export function step(previous,command){
+export function discoveryChanges(g){
+ const d=g.discovery
+ if(!d)return []
+ const current=inventory(active(g))
+ return Object.entries(current).map(([k,v])=>[k,v-d.before[k]]).filter(([,n])=>n)
+}
+export function step(previous,command,{staged=false}={}){
  const g=migrate(structuredClone(previous))
+ if(staged||g.discovery)interactive.add(g)
  check(!g.done)
  if(typeof command==='string'){
    const a=choices(g).find(a=>a.id===command)
    check(a)
-   if(!command.startsWith('returnFear:'))log(g,(/^((el|me)-)?guardian/.test(command)&&!a.label.startsWith('Boon')?'Guardian boon · ':'')+a.label)
+   if(!command.startsWith('returnFear:')&&!command.startsWith('reveal:'))log(g,(/^((el|me)-)?guardian/.test(command)&&!a.label.startsWith('Boon')?'Guardian boon · ':'')+a.label)
    a.run()
  }else{
    const {type,i,slot,payment}=command
@@ -496,4 +545,8 @@ export function step(previous,command){
  return g
 }
 
-const api={idolNames,resolveIdol,reward,interrupt,active,guardian,complete,log,change,take,fear,draw,cardName,artId,sites,describe,targets,payments,commit,travel,pay:payCost}
+function paymentArt(p,pay){
+ const id=pay.ids[0],card=p.hand.find(c=>c.id===id)
+ return card?artId(p,card):p.won.find(w=>w.id===id)?.id||(/^pilot/.test(id)?'coin':null)
+}
+const api={idolNames,paymentArt,revealSite,resolveIdol,reward,interrupt,active,guardian,complete,log,change,take,fear,draw,cardName,artId,sites,describe,targets,payments,commit,travel,pay:payCost}

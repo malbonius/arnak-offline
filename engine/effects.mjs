@@ -244,16 +244,18 @@ export function effectChoices(g,api,add){
  const p=api.active(g),q=g.pending,op=q.op
  let index=0,required=false
  const more=(...ops)=>push(g,...ops)
- const option=(label,fn,image,goldFace=false,trip)=>add('resolve:'+op+':'+index++,label,()=>{
+ const option=(label,fn,image,goldFace=false,trip,meta)=>add('resolve:'+op+':'+index++,label,()=>{
    g.pending=null
    if(q.rotate){
      const stack=g.assistants.find(s=>s[0]===q.rotate)
      if(stack)stack.push(stack.shift())
    }
    fn()
- },image,false,goldFace,trip)
+ },image,false,goldFace,trip,meta)
+ option.at=where=>(label,fn,image,gold=false)=>option(label,fn,image,gold,null,{where})
  const spend=(key,amount=1)=>api.change(g,key,-amount)
- const cardOption=(c,label,fn)=>option(label+api.cardName(c),fn,api.artId(p,c))
+ const cardOption=(c,label,fn)=>option(label+api.cardName(c),fn,api.artId(p,c),false,null,
+   p.hand.includes(c)?{zone:'hand'}:p.play.includes(c)?{zone:'play'}:undefined)
  const trade=(a,b)=>{if(p[a])option('Pay 1 '+a+' · gain '+api.describe(b),()=>{spend(a);put(g,b)})}
  const buy=settings=>{
    const opts=offers(g,settings)
@@ -269,7 +271,7 @@ export function effectChoices(g,api,add){
    const reveal=j=>{
      delete p.scouting
      if(j>=0)deck.push(deck.splice(1-j,1)[0])
-     api.reward(g,q.i,true)
+     api.revealSite(g,q.i,true)
    }
    if(op==='scoutOffer'){
      option('Reveal two sites and choose one',()=>more({op:'scoutPick',i:q.i}))
@@ -292,7 +294,7 @@ export function effectChoices(g,api,add){
    g.sites.forEach((s,i)=>{
      if(!s.face)return
      const n=idolIndex(s.face)
-     option('Site '+(i+1)+' · '+api.idolNames[n],()=>more(idolEffects[n]),s.face)
+     option.at('site:'+i)('Site '+(i+1)+' · '+api.idolNames[n],()=>more(idolEffects[n]),s.face)
    })
  }else if(op==='ritual'){
    ritualChoices(g,p,option,more)
@@ -329,7 +331,7 @@ export function effectChoices(g,api,add){
    if(g.lizard.spares.length)g.sites.forEach((s,i)=>{
      if(s.level!==1||!s.tile||s.worker!==null)return
      const loss=s.guardian?' · Remove this guardian too':''
-     option('Site '+(i+1)+' · '+api.describe(api.sites[s.tile])+loss,()=>{
+     option.at('site:'+i)('Site '+(i+1)+' · '+api.describe(api.sites[s.tile])+loss,()=>{
        more({op:'eruption',i,tile:s.tile})
        activate(g,api,s)
      },s.tile)
@@ -388,12 +390,12 @@ export function effectChoices(g,api,add){
    option('Gain 2 tablets',()=>api.change(g,'tablet',2))
    option('Pass for this round · gain 1 jewel',()=>{api.change(g,'jewel');g.forcePass=true})
  }else if(op==='return'){
-   for(const w of workers(g))option('Return from '+w.label,()=>{moveFigure(p,w.where);w.remove();p.archaeologists++})
+   for(const w of workers(g))option.at(w.where.split(':').slice(0,2).join(':'))('Return from '+w.label,()=>{moveFigure(p,w.where);w.remove();p.archaeologists++})
    required=true
  }else if(['club','trap','revolver'].includes(op)){
    guarded(g,true).forEach(({s,name,mine,other})=>{
      if((op==='trap'?other:!mine)||op==='revolver'&&!p.compass)return
-     option('Overcome at '+name,()=>{
+     option.at(s===g.lizard?'templeGuard:4':s.workers?'camp:'+g.camps.indexOf(s):'site:'+g.sites.indexOf(s))('Overcome at '+name,()=>{
        if(op==='revolver')spend('compass')
        p.won.push({id:s.guardian,used:false});s.guardian=null
      },s.guardian)
@@ -410,7 +412,7 @@ export function effectChoices(g,api,add){
    option('Activate · '+api.describe(api.sites[q.tile]),()=>activate(g,api,q),q.tile)
    required=true
  }else if(op==='twice'){
-   option('Activate '+g.camps[q.camp].name+' again',()=>activate(g,api,q))
+   option.at('camp:'+q.camp)('Activate '+g.camps[q.camp].name+' again',()=>activate(g,api,q))
  }else if(['frequent','cat','camera','hat','hammock','tent','lantern','dog','binoculars','shell','stars','starSecond','staff','sandals','crown'].includes(op)){
    const places=[
      ...g.camps.map((c,camp)=>({camp,guardian:c.guardian,label:c.name,level:0,occupied:c.workers.some(w=>w!==null),mine:c.workers.includes(g.active),space:c.workers.findIndex((w,j)=>w===null&&!(j&&c.blocked))})),
@@ -418,20 +420,21 @@ export function effectChoices(g,api,add){
    ]
    for(const loc of places){
      const {camp,level,occupied,label,mine,tile}=loc
-     if(op==='cat'&&!level&&occupied)option(label,()=>activate(g,api,loc))
+     const at=option.at(level?'site:'+loc.i:'camp:'+camp)
+     if(op==='cat'&&!level&&occupied)at(label,()=>activate(g,api,loc))
      if(op==='camera'&&level===1&&g.sites.some((s,j)=>occupants(s).includes(g.active)&&Math.floor(j/4)===Math.floor(loc.i/4)))
-       option(label,()=>activate(g,api,loc),tile)
-     if(op==='tent'&&mine&&(level!==2||p.compass>=2))option(label+(level===2?' · 2 compasses':''),()=>{
+       at(label,()=>activate(g,api,loc),tile)
+     if(op==='tent'&&mine&&(level!==2||p.compass>=2))at(label+(level===2?' · 2 compasses':''),()=>{
        if(level===2)spend('compass',2)
        activate(g,api,loc)
      },tile)
-     if(op==='lantern'&&!level||op==='dog'&&!level&&!occupied||op==='binoculars'&&level===1||op==='starSecond'&&!level&&camp!==q.camp)option(label,()=>activate(g,api,loc),tile)
-     if(op==='stars'&&!level&&p.coin)option('Pay 1 coin · '+label,()=>{spend('coin');more({op:'starSecond',camp});activate(g,api,loc)})
+     if(op==='lantern'&&!level||op==='dog'&&!level&&!occupied||op==='binoculars'&&level===1||op==='starSecond'&&!level&&camp!==q.camp)at(label,()=>activate(g,api,loc),tile)
+     if(op==='stars'&&!level&&p.coin)at('Pay 1 coin · '+label,()=>{spend('coin');more({op:'starSecond',camp});activate(g,api,loc)})
      if(op==='shell'&&!level&&!marked(p,'camp',camp)&&!(p.snacks&&mine)){
        const costs=p.archaeologists?[null]:availableSnacks(p,g.round)
        g.camps[camp].workers.forEach((w,j)=>{
          if(w!==null||j&&g.camps[camp].blocked)return
-         for(const i of costs)option(label+' · '+(j?'double':'single')+' boot'+(i===null?'':' · '+snackLabel[i]),()=>{
+         for(const i of costs)at(label+' · '+(j?'double':'single')+' boot'+(i===null?'':' · '+snackLabel[i]),()=>{
            if(i!==null){
              if(snackCost[i])spend(snackCost[i])
              leave(g,p,i)
@@ -448,7 +451,7 @@ export function effectChoices(g,api,add){
        for(const w of workers(g)){
          if(op==='hat'&&w.camp===undefined||op==='hammock'&&w.level!==1)continue
          if(!level&&camp===w.camp||level&&w.where==='site:'+loc.i)continue
-         for(const j of positions)option(w.label+' → '+label+(level?'':j?' · double boot':' · single boot'),()=>{
+         for(const j of positions)at(w.label+' → '+label+(level?'':j?' · double boot':' · single boot'),()=>{
            moveFigure(p,w.where,level?'site:'+loc.i:'camp:'+camp+':'+j)
            w.remove()
            if(level&&occupied)(g.sites[loc.i].others??=[]).push(g.active)
@@ -460,7 +463,7 @@ export function effectChoices(g,api,add){
      }
      if(op==='crown'&&level<=1&&!occupied&&!loc.guardian){
        guarded(g).forEach(({s,name,mine})=>{
-         if(mine)option(name+' → '+label,()=>{
+         if(mine)at(name+' → '+label,()=>{
            if(level)g.sites[loc.i].guardian=s.guardian
            else g.camps[camp].guardian=s.guardian
            s.guardian=null;activate(g,api,loc)
@@ -589,7 +592,7 @@ export function effectChoices(g,api,add){
      option(pay.label+' → arrowhead',()=>{
        api.pay(g,pay)
        api.change(g,'arrowhead')
-     })
+     },api.paymentArt(p,pay))
    }
  }else if(op==='coinTrade'||op==='coinChoice'){
    trade('coin','arrowhead')

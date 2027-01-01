@@ -73,7 +73,7 @@ export function missingChoice(g,api,{option,cardOption,more,activate}){
  switch(op){
  case 'idolTile':
    g.temple.forEach((s,i)=>{
-     if(s.points===2&&s.count)option('Stack '+(i+1)+' · '+s.count+' left · take 2 VP',()=>{
+     if(s.points===2&&s.count)option.at('stack:'+i)('Stack '+(i+1)+' · '+s.count+' left · take 2 VP',()=>{
        s.count--;p.templeTiles.push(2)
      },'me-idol-1')
    })
@@ -112,7 +112,7 @@ export function missingChoice(g,api,{option,cardOption,more,activate}){
    exileSource('me-item-14','club','overcome a guardian')
    return true
  case 'neighbour':
-   for(const camp of [q.camp-1,q.camp+1])if(g.camps[camp])option(g.camps[camp].name,()=>activate(g,api,{camp}))
+   for(const camp of [q.camp-1,q.camp+1])if(g.camps[camp])option.at('camp:'+camp)(g.camps[camp].name,()=>activate(g,api,{camp}))
    break
  case 'cursed':
    for(const c of p.play)if(isFear(c))cardOption(c,'Return to hand · ',()=>p.hand.push(api.take(p.play,c.id)))
@@ -150,7 +150,7 @@ export function missingChoice(g,api,{option,cardOption,more,activate}){
  case 'hatchling':
    option('Gain 2 compasses',()=>api.change(g,'compass',2),'compass')
    g.sites.forEach((s,i)=>{
-     if(s.level===1&&s.guardian&&s.tile)option('Site '+(i+1)+' · '+api.describe(api.sites[s.tile]),()=>activate(g,api,s),s.tile)
+     if(s.level===1&&s.guardian&&s.tile)option.at('site:'+i)('Site '+(i+1)+' · '+api.describe(api.sites[s.tile]),()=>activate(g,api,s),s.tile)
    })
    return true
  case 'darkPick':

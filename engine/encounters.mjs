@@ -206,7 +206,7 @@ export function encounterChoice(g,api,{more,option,cardOption,activate}){
  case 'mine':{
    function place(where,label,image){
      if(where===q.first)return
-     option(label,()=>{
+     option.at(where)(label,()=>{
        (p.mine??=[]).push(where)
        g.supply.coin--
        if(!q.first)more({op:'mine',first:where,title:'Abandoned Mine · choose a different site'})
@@ -222,18 +222,18 @@ export function encounterChoice(g,api,{more,option,cardOption,activate}){
      if(s.guardian||!(s.workers||occupants(s)).includes(g.active))continue
      // A just-discovered site still has its own guardian to reveal.
      if(!s.workers&&g.effects.some(e=>e.op==='siteEnd'&&e.discover&&e.i===i-5))continue
-     option('Place guardian · '+(s.name||'Site '+(i-4)),()=>{s.guardian=g.guardians.shift()},id)
+     option.at(i<5?'camp:'+i:'site:'+(i-5))('Place guardian · '+(s.name||'Site '+(i-4)),()=>{s.guardian=g.guardians.shift()},id)
    }
    return false
  }
  case 'opponentSite':case 'guardedSite':
    g.sites.forEach((s,i)=>{
      if(!s.tile||s.level!==1||!(q.op==='guardedSite'?s.guardian:occupants(s).some(seat=>seat!==g.active)))return
-     option('Site '+(i+1)+' · '+api.describe(api.sites[s.tile]),()=>activate(g,api,s),s.tile)
+     option.at('site:'+i)('Site '+(i+1)+' · '+api.describe(api.sites[s.tile]),()=>activate(g,api,s),s.tile)
    })
    return false
  case 'doubleCamp':
-   g.camps.forEach((c,camp)=>option(c.name,()=>{
+   g.camps.forEach((c,camp)=>option.at('camp:'+camp)(c.name,()=>{
      activate(g,api,{camp});activate(g,api,{camp})
    }))
    return false
