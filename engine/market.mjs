@@ -52,20 +52,22 @@ export function payArtefact(g,p,key,cost,api){
  }
  if(cost>packed)api.change(g,key,packed-cost)
 }
+export function removeArchive(g,p,id,api){
+ p.archive.splice(p.archive.indexOf(id),1)
+ if(!p.archive.length&&!p.refilled){
+   p.refilled=true
+   p.archive=g.artefacts.splice(0,3)
+   pack(g,p,'compass')
+   api.log(g,'Archive refill · '+p.archive.length+' artefacts · 1 compass in suitcase')
+ }
+}
 export function acquire(g,offer,destination,api){
  const {id,cost,top}=offer,d=catalogue[id],p=api.active(g)
  if(d.type==='artefact')payArtefact(g,p,'compass',cost,api)
  else api.change(g,d.currency,-cost)
  if(offer.exiled)g.exile.splice(g.exile.indexOf(id),1)
- else if(offer.archive){
-   p.archive.splice(p.archive.indexOf(id),1)
-   if(!p.archive.length&&!p.refilled){
-     p.refilled=true
-     p.archive=g.artefacts.splice(0,3)
-     pack(g,p,'compass')
-     api.log(g,'Archive refill · '+p.archive.length+' artefacts · 1 compass in suitcase')
-   }
- }else if(top)(d.type==='item'?g.items:g.artefacts).shift()
+ else if(offer.archive)removeArchive(g,p,id,api)
+ else if(top)(d.type==='item'?g.items:g.artefacts).shift()
  else g.market[g.market.indexOf(id)]=null
  const c={id,type:d.type}
  if(d.type==='artefact'){

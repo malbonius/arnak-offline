@@ -1,4 +1,5 @@
 // Base game pp. 11, 17–18 and 23. Scores are derived, never written back to a save.
+import {darkScore} from './spider.mjs'
 import {slotValues} from './paths.mjs'
 import {hiddenFear} from './leaders.mjs'
 import {allCards as catalogue} from './catalogue.mjs'
@@ -40,7 +41,17 @@ function compare(a,b){
 }
 export function finalResults(g){
  if(!g.done||g.pending||g.round!==5)throw new Error('Finish round V before scoring.')
- const ranked=g.players.map(scoreExpedition).sort(compare)
+ const ranked=g.players.map((p,i)=>{
+   const row=scoreExpedition(p)
+   if(g.spider){
+     const score=darkScore(g,i)
+     row.spider=score
+     row.points.dark=score.penalty
+     row.points.altars=score.altars
+     row.total+=score.altars+score.penalty
+   }
+   return row
+ }).sort(compare)
  ranked.forEach((s,i)=>s.rank=i&&compare(s,ranked[i-1])===0?ranked[i-1].rank:i+1)
  const best=ranked[0],contenders=ranked.filter(s=>s.total===best.total)
  const winners=ranked.filter(s=>s.rank===1)

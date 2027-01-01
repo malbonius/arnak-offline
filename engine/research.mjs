@@ -1,3 +1,4 @@
+import {atColumn,spiderTrack} from './spider.mjs'
 import {tpAssistants,tpLabels,tpBonusEffects} from './twisted.mjs'
 import {waterfallMoves,waterfallSpace} from './waterfall.mjs'
 import {rusty} from './mechanic.mjs'
@@ -19,13 +20,14 @@ export const arrivalsFor=x=>trackFor(x).arrivals??arrivals
 export function researchBreakdown(p){
  const {scores}=trackFor(p)
  return {
-   glass:p.templeScore||scores.glass[p.glass],
-   book:scores.book[p.book],
+   glass:p.templeScore||atColumn(scores.glass[p.glass],p.glassCol),
+   book:atColumn(scores.book[p.book],p.bookCol),
    temple:p.templeTiles.reduce((a,b)=>a+b,0)
  }
 }
 export const researchPoints=p=>Object.values(researchBreakdown(p)).reduce((a,b)=>a+b,0)
 export const rewardName=op=>({
+ dark:'Gain a dark tablet','exile dark':'Exile a card and gain a dark tablet','upgrade upgrade':'Upgrade twice','compass compass':'2 compasses',
  coconut:'Copy a silver supply assistant',wine:'Copy a gold supply assistant',
  treeOffer:'Offer an unused idol for a pedestal reward',treeIdol:'Choose an idol and gain its effect',
  treeCopy:'Use a face-up idol on an undiscovered site',restoreBoon:'Refresh a guardian boon',
@@ -65,7 +67,7 @@ export function spaceInfo(g,row,col){
  const face=shared?null:g.research[index]?.face
  const points=arrivalsFor(g)[g.players.filter(x=>x.templeScore).length]
  return {row,col,index,face,choices:shared?pool:[],bonus:face?bonusEffect(face):null,cost:bridges[row-1][col],
-   glass:rows.glass[row-1],book:rows.book[row-1],glassVP:row===8?points:scores.glass[row],bookVP:scores.book[row]}
+   glass:atColumn(rows.glass[row-1],col),book:atColumn(rows.book[row-1],col),glassVP:row===8?points:atColumn(scores.glass[row],col),bookVP:atColumn(scores.book[row],col)}
 }
 export function stackInfo(g,col){
  return {col,stack:true,cost:trackFor(g).stacks[col],...g.temple[col]}
@@ -95,7 +97,10 @@ export function researchRoutes(g,op='standard'){
    const level=p[token]+1,column=p[token+'Col']||0
    const row=level-Number(monkey&&token==='book'&&level>=5)
    if(g.lizard?.guardian&&row>4)continue
-   if(g.waterfall)waterfallMoves(g,p,token,level,offer)
+   if(g.spider&&row<=8)spiderTrack.paths[row-1].forEach(([from,to],bridge)=>{
+     if(from===column)offer(spaceInfo(g,row,to),token,level,bridges[row-1][bridge],bridge)
+   })
+   else if(g.waterfall)waterfallMoves(g,p,token,level,offer)
    else if(row<=8)bridges[row-1].forEach((cost,i)=>{
      if(links[row]&&!links[row][column].includes(i))return
      if(monkey&&row===4&&i!==(token==='glass'?0:level-3))return
@@ -104,8 +109,8 @@ export function researchRoutes(g,op='standard'){
    })
    // Waterfall p. 13 allows either research token to unlock the lower stacks.
    // Buying a tile counts as glass research even when the notebook leads.
-   const reached=g.tree?Math.max(p.glass,p.book):g.waterfall?Math.max(p.glass,p.book-Number(p.book>=5)):p.glass
-   if(token==='glass'&&(reached===8||p.track&&reached>=6)){
+   const reached=g.tree||g.spider?Math.max(p.glass,p.book):g.waterfall?Math.max(p.glass,p.book-Number(p.book>=5)):p.glass
+   if(token==='glass'&&(reached===8||(p.track||g.spider)&&reached>=6)){
      const max=reached===8?11:reached===7?6:2
      stacks.forEach((cost,col)=>{
        const info=stackInfo(g,col)

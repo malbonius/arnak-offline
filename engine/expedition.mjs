@@ -27,12 +27,12 @@ export function immediate(g,p,q,api,more){
  switch(q.op){
  case 'eruption':{
    const s=g.sites[q.i]
-   if(s.level!==1||s.worker!==null||s.tile!==q.tile||!g.lizard.spares.length)throw Error('Invalid eruption')
-   g.lizard.eruptions.push({i:q.i,tile:s.tile,guardian:s.guardian})
+   if(s.level!==1||s.worker!==null||s.tile!==q.tile||!(g.lizard||g.spider).spares.length)throw Error('Invalid eruption')
+   ;(g.lizard||g.spider).eruptions.push({i:q.i,tile:s.tile,guardian:s.guardian})
    const removed=s.guardian?' and its guardian':''
    s.tile=null
    s.guardian=null
-   s.face=g.lizard.spares.shift()
+   s.face=(g.lizard||g.spider).spares.shift()
    api.log(g,'Eruption · removed site '+(q.i+1)+removed+' · '+api.idolNames[idolIndex(s.face)]+' idol')
    break
  }

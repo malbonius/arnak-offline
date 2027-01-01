@@ -1,10 +1,11 @@
+import {spiderTrack} from './spider.mjs'
 import {treeTrack} from './tree.mjs'
 import {waterfallTrack} from './waterfall.mjs'
 // The columns in each row run left to right. Source: both supplied board scans.
 // Links list the destination columns for each source column one row below.
 // No entry means all columns are connected.
 export const tracks={
- tree:treeTrack,waterfall:waterfallTrack,
+ spider:spiderTrack,tree:treeTrack,waterfall:waterfallTrack,
  lizard:{
    name:'Lizard Temple',arrivals:[28,26,25,24],
    bridges:[

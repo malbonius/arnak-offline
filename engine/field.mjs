@@ -1,3 +1,5 @@
+import {beginPayment,payTablets,campTravel,darkArrival,altarActions} from './spider.mjs'
+import {removeArchive} from './market.mjs'
 import {tpSites} from './twisted.mjs'
 import {openWorkshop,workshopActions} from './mechanic.mjs'
 import {simple} from './simple-leaders.mjs'
@@ -44,6 +46,7 @@ const log=(g,t)=>g.log.push(roman[g.round]+' · '+playerLabel(active(g))+' · '+
 const change=(g,key,n=1)=>{
  const p=active(g)
  check(p[key]+n>=0)
+ if(key==='tablet'&&n<0&&g.spider)return payTablets(g,p,-n)
  p[key]+=n
  g.supply[key]-=n
 }
@@ -62,7 +65,7 @@ function draw(p){if(p.deck.length)p.hand.push(p.deck.shift())}
 const interactive=new WeakSet()
 function inventory(p){
  const {coin,compass,tablet,arrowhead,jewel,idols,fearTiles}=p
- return {coin,compass,tablet,arrowhead,jewel,idols,fearTiles,
+ return {coin,compass,tablet:tablet-(p.dark||0),...(p.dark===undefined?{}:{dark:p.dark}),arrowhead,jewel,idols,fearTiles,
    fear:p.hand.concat(p.play).filter(c=>c.type==='fear').length,hand:p.hand.length,
    tiles:p.templeTiles.length,ready:p.assistants.filter(a=>!a.used).length}
 }
@@ -71,7 +74,12 @@ function pause(g,i,stage){
  g.pending={kind:'discovery',stage,i}
  return true
 }
-function complete(g,i,discover){
+function complete(g,i,discover,afterDark=false){
+ const extra=afterDark?[]:darkArrival(g,'site',i)
+ if(extra.length){
+   g.effects.unshift(...extra,{op:'afterDark',i,discover})
+   return
+ }
  if(discover&&pause(g,i,'site'))return
  revealGuardian(g,i,discover)
 }
@@ -254,7 +262,10 @@ function settleReturns(g,needs){
    p.flight=false
    if(g.round<5)p.assistants.forEach(a=>a.used=false)
  }
- if(g.round===5){g.done=true;return}
+ if(g.round===5){
+   if(g.spider)for(const p of g.players){p.tablet-=p.dark;p.dark=0}
+   g.done=true;return
+ }
  for(const p of g.players)if(p.role==='Baroness')recoverDelivery(g,p)
  g.active=0
  cleanup(g)
@@ -264,9 +275,9 @@ export function target(g,type,i,slot=0){
  let cost,label,reason='',note='',image
  if(type==='camp'){
    check(c&&(slot===0||slot===1))
-   label=c.name+' · '+(slot?'Double boot':'Single boot')
-   cost=slot?'boot boot':'boot'
-   note=describe(campRewards[i])
+   cost=slot?(g.spider?campTravel[i]:'boot boot'):'boot'
+   label=c.name+' · '+(slot?(g.spider?cost:'Double boot'):'Single boot')
+   note=g.spider&&i===4?'Pay a coin for a jewel':describe(campRewards[i])
    if(slot&&c.blocked)reason='Blocked for this game'
    else if(c.workers[slot]!==null)reason='Occupied by '+playerLabel(g.players[c.workers[slot]])
  }else if(type==='templeGuard'){
@@ -316,6 +327,10 @@ export function target(g,type,i,slot=0){
      else note+=' · Spend a snack to move here'
    }
  }
+ if(g.spider&&['camp','site'].includes(type)){
+   const extra=darkArrival(g,type,i)[0]
+   if(extra)note+=' · Optional dark tablet · '+({discard:'discard a card',coin:'pay a coin',fear:'take Fear',free:'free'})[extra.cost]
+ }
  if(g.done||g.main||g.pending)reason='No main action available'
  return {type,i,slot,cost,label,note,reason,image}
 }
@@ -349,6 +364,7 @@ function commit(g,t,pay){
  deploy(p,t.type==='camp'?'camp:'+t.i+':'+t.slot:'site:'+t.i)
  if(t.type==='camp'){
    g.camps[t.i].workers[t.slot]=g.active
+   g.effects.unshift(...darkArrival(g,'camp',t.i))
    if(t.effect==='confused'){
      const tile=g.siteDecks[0].at(-1)
      if(tile)g.effects.unshift({op:'fromStack',tile})
@@ -356,7 +372,8 @@ function commit(g,t,pay){
    }
    collectMine(g,'camp:'+t.i,api)
    if(t.effect==='walking')g.effects.unshift({op:'neighbour',camp:t.i})
-   if(t.i===4)g.pending={kind:'discard'}
+   if(t.i===4&&g.spider)g.effects.unshift({op:'campCoin'})
+   else if(t.i===4)g.pending={kind:'discard'}
    else for(const k of campRewards[t.i].split(' '))change(g,k)
  }else{
    s.worker=g.active
@@ -453,6 +470,7 @@ function choices(g){
    advance(g,false)
  })
  else add('pass','Pass for this round',()=>advance(g,true))
+ if(g.spider)altarActions(g,p,add,api,removeArchive)
  cardActions(g,api,add)
  for(const c of p.hand)if(['funding','exploration'].includes(c.type)){
    const key=c.type==='funding'?'coin':'compass'
@@ -526,8 +544,9 @@ export function discoveryChanges(g){
  const current=inventory(active(g))
  return Object.entries(current).map(([k,v])=>[k,v-d.before[k]]).filter(([,n])=>n)
 }
-export function step(previous,command,{staged=false}={}){
+export function step(previous,command,{staged=false,dark=0}={}){
  const g=migrate(structuredClone(previous))
+ if(g.spider)beginPayment(g,dark)
  if(staged||g.discovery)interactive.add(g)
  check(!g.done)
  if(typeof command==='string'){
@@ -551,4 +570,4 @@ function paymentArt(p,pay){
  const id=pay.ids[0],card=p.hand.find(c=>c.id===id)
  return card?artId(p,card):p.won.find(w=>w.id===id)?.id||(/^pilot/.test(id)?'coin':null)
 }
-const api={idolNames,paymentArt,revealSite,resolveIdol,reward,interrupt,active,guardian,complete,log,change,take,fear,draw,cardName,artId,sites,describe,targets,payments,commit,travel,pay:payCost}
+const api={name:id=>catalogue[id].name,idolNames,paymentArt,revealSite,resolveIdol,reward,interrupt,active,guardian,complete,log,change,take,fear,draw,cardName,artId,sites,describe,targets,payments,commit,travel,pay:payCost}

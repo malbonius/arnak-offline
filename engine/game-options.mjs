@@ -5,6 +5,7 @@ export function standardOptions(island,seats){
   return {pool:'base',island,track:island,staff:'standard',leaders:Array(seats).fill(null)}
 }
 export function validOptions(settings,island,seats){
+  if(island==='spider'&&(!settings?.tp||settings.track!=='spider'))return false
   return !!settings&&(settings.tp===undefined||typeof settings.tp==='boolean')&&(settings.encounters===undefined||typeof settings.encounters==='boolean')&&(settings.me===undefined||typeof settings.me==='boolean')&&['base','el'].includes(settings.pool)&&settings.island===island&&(settings.track===island||settings.me&&['waterfall','tree'].includes(settings.track)||settings.pool==='el'&&['monkey','lizard'].includes(settings.track))&&
     ['standard','red'].includes(settings.staff)&&Array.isArray(settings.leaders)&&settings.leaders.length===seats&&
     (settings.leaders.every(role=>role===null)||

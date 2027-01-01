@@ -24,6 +24,20 @@ export function travelOptions(sources,route,fixed,description){
  }
  if(!route.length)emit([],[[]])
  else{
+   // The top-right Spider site needs three different printed icons.
+   if(route.length===3){
+     function combine(start,used,icons){
+       const spare=leftovers(icons,route)
+       if(spare.length){
+         if(!used.some((_,i)=>leftovers(remove(used,i).flatMap(s=>s.icons),route).length))emit(used,spare)
+         return
+       }
+       if(used.length===3)return
+       for(let i=start;i<sources.length;i++)combine(i+1,[...used,sources[i]],[...icons,...sources[i].icons])
+     }
+     combine(0,[],[])
+     return options
+   }
    const single=sources.map(s=>leftovers(s.icons,route))
    for(const [i,s] of sources.entries()){
      if(single[i].length)emit([s],single[i])
