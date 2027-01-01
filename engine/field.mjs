@@ -1,3 +1,5 @@
+import {openWorkshop,workshopActions} from './mechanic.mjs'
+import {simple} from './simple-leaders.mjs'
 import {unlocked} from './journalist.mjs'
 import {encounterSites,collectMine,revealDeck} from './encounters.mjs'
 import {occupants} from './paths.mjs'
@@ -31,7 +33,9 @@ export function start(n,seed,order,board='bird',options={}){
  for(const p of g.players)whispers(g,p)
  for(const c of g.camps)c.workers=[null,null]
  for(const s of g.sites)Object.assign(s,{worker:null,tile:null,guardian:null})
- return migrate(g)
+ migrate(g)
+ openWorkshop(g)
+ return g
 }
 const check=(v,msg='That action is unavailable')=>{if(!v)throw Error(msg)}
 export const active=g=>g.players[g.active]
@@ -159,6 +163,7 @@ function cleanup(g){
  g.active=g.first
  g.passed=[]
  log(g,'Starts the new round')
+ openWorkshop(g)
 }
 function advance(g,pass){
  const n=g.players.length
@@ -334,6 +339,7 @@ function choices(g){
  const p=active(g),q=g.pending,list=[]
  const add=(id,label,run,image=null,free=false,goldFace=false,trip)=>list.push({id,label,run,image,free,goldFace,...(trip?{trip}:{})})
  if(g.done)return list
+ if(q?.kind==='widget'){workshopActions(g,p,add);return list}
  if(q?.kind==='returnFear'){
    q.needs.forEach((n,i)=>{
      if(n)add('returnFear:'+i,playerLabel(g.players[i])+' · '+n+' Fear still due',()=>{
@@ -374,7 +380,7 @@ function choices(g){
  }
  if(q?.kind==='effect'){
    effectChoices(g,api,add)
-   if(['encPick','encPay','doubleBoon','exhaustAssistant','treasureBoon','darkPick','keepOne','putBack','aidPick','aidReturn','netTop'].includes(q.op))return list
+   if(['goldGear','silverGear','encPick','encPay','doubleBoon','exhaustAssistant','treasureBoon','darkPick','keepOne','putBack','aidPick','aidReturn','netTop'].includes(q.op))return list
  }else if(q){
    if(q.kind==='idolRefresh')for(const a of p.assistants)if(a.used)add('refresh:'+a.id,'Refresh assistant',()=>{a.used=false;finish()},a.id,false,a.gold)
    if(q.kind==='exile')exile('exile:',finish,false)
@@ -417,7 +423,7 @@ function choices(g){
    slot('pair','Gain 1 coin and 1 compass',()=>{change(g,'coin');change(g,'compass')},'pair-'+p.colour)
    if(p.deck.length)slot('draw','Draw one card',()=>draw(p),'back')
    if(!p.role)break
-   if(next>=2){
+   if(next>=2&&!simple(p.role)){
      slot('blue',p.ritual?'Exile a card and gain 1 arrowhead':blueBenefit(p),()=>blue(p,g,api),roleArt(p))
      if(p.ritual&&!g.main&&!q&&canInvoke(p,risk))slot('ritual','Exile a card and perform a ritual · main action',()=>{
        g.main=true;g.lastMain=g.log.length-1;g.lastSite=null

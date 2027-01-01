@@ -1,3 +1,4 @@
+import {rusty} from './mechanic.mjs'
 import {payments} from './payments.mjs'
 import {trackFor,bookLimit} from './temples.mjs'
 const bonus=['exile','compass','draw','upgrade','coin','tablet']
@@ -150,6 +151,7 @@ export function researchChoices(g,op,api,option,enqueue){
  }
 }
 export function assistantPower(id,gold){
+ if(id===rusty)return gold?'goldGear':'silverGear'
  if(id.startsWith('me-'))return [
    ['upgradeShip','compass ship'],['tabletCar','compass car'],['exile','draw'],['compass','coin restoreBoon']
  ][Number(id.at(-1))][Number(gold)]
@@ -168,6 +170,7 @@ export function assistantPower(id,gold){
 export function assistantText(id,gold){
  const power=assistantPower(id,gold)
  return ({
+   silverGear:'Rotate and choose one silver effect',goldGear:'Rotate and check the gold space',
    upgradeShip:'Upgrade a resource or travel by ship',tabletCar:'1 tablet or 1 car',
    'compass ship':'1 compass and 1 ship','compass car':'1 compass and 1 car','coin restoreBoon':'1 coin and refresh a guardian boon',
    scholar:'Pay 1 boot for a coin and a tablet',trek:'1 coin or 2 boots','fear jewel':'1 Fear and 1 jewel',

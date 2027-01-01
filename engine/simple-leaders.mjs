@@ -1,5 +1,7 @@
 // The Missing Expedition, pp. 3–5 and 10. Standard games only.
-// Deliberately separate from the live roster until both new leaders are playable.
+export const simple=role=>role==='Prospector'||role==='Traveller'
+export const missingRoles=['Journalist','Mechanic','Prospector','Traveller']
+export const missingLineup=roles=>roles.includes('Journalist')&&roles.includes('Mechanic')&&roles.every(r=>missingRoles.includes(r))
 const decks={
  Prospector:{exploration:3,funding:0,items:['item-3-15','item-3-2']},
  Traveller:{exploration:2,funding:1,items:['item-1-11','item-0-22']}

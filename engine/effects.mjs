@@ -1,3 +1,4 @@
+import {gearChoices,turnWheel,rusty,ordinaryTeam} from './mechanic.mjs'
 import {pressActions,pressChoice} from './journalist.mjs'
 import {encounterTitles,encounterNow,encounterChoice,heldActions,collectMine,revealDeck} from './encounters.mjs'
 import {occupants,removeWorker} from './paths.mjs'
@@ -24,7 +25,7 @@ const shopping={
  throneBuy:{type:'artefact',discount:3},ritualBuy:{type:'artefact',discount:3},freeArtefact:{type:'artefact',gain:true}
 }
 const titles={...encounterTitles,
- interview:'Interview · move a supply assistant to the bottom?',feature:'Investigation · write a feature article?',pressIdol:'Use a face-up idol',...extraTitles,...missingTitles,
+ machineIdol:'Use a face-up idol',interview:'Interview · move a supply assistant to the bottom?',feature:'Investigation · write a feature article?',pressIdol:'Use a face-up idol',...extraTitles,...missingTitles,
  ritual:'Choose a ritual',scoutPick:'Scouting · choose a site',snackHike:'Hike · choose a snack',
  snackMap:'Cartography · choose a snack',copyIdol:'Activate a face-up idol',trackPick:'Tracking · put the other guardian at the bottom',
  coinOrCompass:'Choose a coin or compass',volcano:'Activate a site before the eruption',
@@ -74,7 +75,8 @@ export function runEffects(g,api){
  while(!g.pending&&g.effects.length){
    const q=g.effects.shift(),op=q.op
    if(g.encounters&&encounterNow(g,p,q,api,(...ops)=>push(g,...ops))||missingNow(g,p,q,api,(...ops)=>push(g,...ops))||immediate(g,p,q,api,(...ops)=>push(g,...ops)))continue
-   if(op in g.supply)api.change(g,op)
+   if(op==='goldGear'||op==='silverGear')turnWheel(g,p,op)
+   else if(op in g.supply)api.change(g,op)
    else if(op==='fear')api.fear(g,p)
    else if(op==='resume')g.pending=q.value
    else if(op==='flight')p.flight=true
@@ -169,7 +171,7 @@ export function cardActions(g,api,add){
      if(['bootTrade','scholar'].includes(power)&&!api.payments(g,{cost:'boot'}).length)return
      if(power==='upgrade'&&!p.tablet&&!p.arrowhead)return
      if(power==='exile'&&!p.hand.length&&!p.play.length&&!p.fearTiles)return
-     add('assist:'+a.id,(a.gold?'Gold':'Silver')+' assistant · '+assistantText(a.id,a.gold),()=>{
+     add('assist:'+a.id,(a.id===rusty?'Rusty · ':'')+(a.gold?'Gold':'Silver')+' assistant · '+assistantText(a.id,a.gold),()=>{
        if(!free)begin(g)
        a.used=true
        interrupt(g,power)
@@ -254,7 +256,10 @@ export function effectChoices(g,api,add){
    const opts=offers(g,settings)
    for(const o of opts)if(o.afford)option(o.label,()=>acquire(g,o,settings.destination,api),o.id)
  }
- if(op==='feature'||op==='interview'){
+ if(op==='silverGear'||op==='goldGear'){
+   gearChoices(p,op,option,more)
+   required=true
+ }else if(op==='feature'||op==='interview'){
    pressChoice(g,p,api,option,assistantText)
  }else if(op==='scoutOffer'||op==='scoutPick'){
    const deck=g.siteDecks[g.sites[q.i].level-1]
@@ -280,7 +285,7 @@ export function effectChoices(g,api,add){
      more(hike?'lantern':'tablet copyIdol')
    },snackArt(i))
    required=true
- }else if(op==='copyIdol'||op==='swimIdol'||op==='pressIdol'){
+ }else if(op==='machineIdol'||op==='copyIdol'||op==='swimIdol'||op==='pressIdol'){
    g.sites.forEach((s,i)=>{
      if(!s.face)return
      const n=idolIndex(s.face)
@@ -517,10 +522,10 @@ export function effectChoices(g,api,add){
          put(g,power)
        },id)
        else option('Use · '+assistantText(id,false),()=>more({op:power,rotate:id}),id)
-     }else if(op==='train'&&p.assistants.length>=2)continue
+     }else if((op==='train'||op==='recruit')&&ordinaryTeam(p).length>=2)continue
      else if(op==='recruit'||op==='train')option('Recruit · '+assistantText(id,false)+' · Gold · '+assistantText(id,true),()=>p.assistants.push({id:stack.shift(),gold:false,used:false}),id)
      else if(op==='horn'){
-       for(const a of p.assistants)option('Replace '+assistantText(a.id,a.gold)+' with '+assistantText(id,a.gold),()=>{
+       for(const a of ordinaryTeam(p))option('Replace '+assistantText(a.id,a.gold)+' with '+assistantText(id,a.gold),()=>{
          stack[0]=a.id;a.id=id;a.used=false
        },id,a.gold)
      }else{

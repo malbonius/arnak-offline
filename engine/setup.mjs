@@ -1,3 +1,5 @@
+import {prepareMachine} from './mechanic.mjs'
+import {simple,simpleLeaderPlan} from './simple-leaders.mjs'
 import {preparePress} from './journalist.mjs'
 import {missingIdols} from '../missing-art.mjs'
 import {tracks} from './temples.mjs'
@@ -45,7 +47,9 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   const more=(n,key)=>options.me?range(n).map(i=>'me-'+key+i):[]
   const monkey=options.track==='monkey'
   if(!['bird','snake'].includes(board))throw RangeError('Invalid temple')
-  const players=deal(n,seed,options.leaders)
+  const baseItems=Object.keys(cards.item)
+  const plan=options.leaders.some(simple)?simpleLeaderPlan(options.leaders,baseItems):null
+  const players=deal(n,seed,options.leaders,plan?.starters)
   if(order.length!==n||new Set(order).size!==n||order.some(c=>!colours.includes(c)))throw RangeError('Invalid colours')
   const supply={coin:27,compass:27,tablet:16,arrowhead:12,jewel:9}
   players.forEach((p,i)=>{
@@ -62,12 +66,14 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
     }
   })
   const mix=(arr,id)=>shuffled(arr,seed,id)
+  const mechanic=players.find(p=>p.role==='Mechanic')
+  if(mechanic)mechanic.machine=prepareMachine(mix)
   const journalist=players.find(p=>p.role==='Journalist')
   if(journalist)journalist.press=preparePress(n,mix)
   const extra=(n,key)=>el?range(n).map(i=>'el-'+key+i):[]
   const stack=(n,key,id,added)=>mix([...range(n).map(i=>key+i),...extra(added,key==='guardian'?'guardian-':key),
     ...(options.encounters?range(key==='site1-'?4:1).map(i=>'me-'+key+i):[])],id)
-  const items=mix([...Object.keys(cards.item),...extra(18,'item-'),...more(21,'item-')],10)
+  const items=mix([...(plan?.items??baseItems),...extra(18,'item-'),...more(21,'item-')],10)
   let artefacts=mix([...Object.keys(cards.artefact).filter(id=>!el||id!=='artefact-1-4'),...extra(13,'artefact-'),...more(13,'artefact-')],11)
   const overlay=options.encounters?{encounters:{decks:{},discard:[]}}:{}
   if(monkey){

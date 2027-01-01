@@ -1,9 +1,11 @@
+import {mechanicCard} from './mechanic.mjs'
 import {journalistCard} from './journalist.mjs'
 import {slotValues,pileSize,availableSnacks} from './paths.mjs'
 // Expedition Leaders, pp. 4–17. Each group starts at its printed sheet index.
 export const roles=['Captain','Falconer','Baroness','Professor','Explorer','Mystic']
-export const availableRoles=me=>me?[...roles,'Journalist']:roles
+export const availableRoles=me=>me?[...roles,'Journalist','Mechanic']:roles
 const starters=[
+ ['Mechanic',4,['Marine Mechanics','ship'],['Auto Mechanics','car'],['Tinkering','boot'],['Teamwork','boot']],
  ['Journalist',0,['Interview','ship'],['Exploration','car'],['Reporting','car'],['Investigation','ship']],
  ['Explorer',16,['Hike','ship'],['Scouting','car'],['Cartography','car'],['Funding','ship']],
  ['Mystic',0,['Divine Guidance','car'],['Meditation','ship'],['Worldly Goods','car'],['Blindsight','ship']],
@@ -13,7 +15,7 @@ const starters=[
  ['Professor',4,['Funding','ship'],['Linguistics','car'],['Preservation','ship'],['Arnakology','car']]
 ]
 export const leaderCards=Object.fromEntries(starters.flatMap(([role,start,...cards])=>
- cards.map(([name,travel],i)=>[(role==='Journalist'?'me-':'el-')+'starter-'+(start+i),{name,travel,role}])))
+ cards.map(([name,travel],i)=>[(['Journalist','Mechanic'].includes(role)?'me-':'el-')+'starter-'+(start+i),{name,travel,role}])))
 export const delivery='el-starter-23'
 export const canDeliver=p=>p.role==='Baroness'&&p.hand.some(c=>c.id===delivery)
 export const income=(p,r)=>r<2||r>5?null:p.role==='Baroness'?'coin':p.suitcase?(r%2?'tablet':'compass'):null
@@ -34,11 +36,11 @@ export function recoverDelivery(g,p){
 export const hiddenFear='el-starter-10'
 export const capacity=p=>p.role==='Captain'?3:p.role==='Explorer'?1:2
 export const placed=p=>capacity(p)-p.archaeologists-Number(!!p.specialist)
-export const roleKey=p=>(p.role==='Journalist'?'me':'el')
+export const roleKey=p=>(['Journalist','Mechanic'].includes(p.role)?'me':'el')
 export const roleArt=p=>roleKey(p)+'-role-'+p.role.toLowerCase()
 export const boardArt=p=>roleKey(p)+'-board-'+p.role.toLowerCase()
 export const blueBenefit=p=>({
- Journalist:'1 tablet and 1 plane',Explorer:'1 compass, 1 coin and 1 boot',Mystic:'Exile and gain an arrowhead, or exile and perform a ritual',
+ Mechanic:'1 coin, 1 compass and a silver rotation',Journalist:'1 tablet and 1 plane',Explorer:'1 compass, 1 coin and 1 boot',Mystic:'Exile and gain an arrowhead, or exile and perform a ritual',
  Captain:'1 compass and 1 plane',Falconer:'1 compass and advance the eagle',
  Baroness:'1 coin and draw a card',Professor:'1 coin, upgrade a resource and pack 1 compass'
 })[p.role]
@@ -46,7 +48,9 @@ export function fly(p){
  p.eagle=Math.min(4,p.eagle+1)
 }
 export function blue(p,g,api){
- if(p.role==='Journalist'){
+ if(p.machine){
+   api.change(g,'coin');api.change(g,'compass');api.interrupt(g,'silverGear')
+ }else if(p.role==='Journalist'){
    api.change(g,'tablet');p.travelPool.push('plane')
  }else if(p.role==='Mystic'){
    api.interrupt(g,'exile arrowhead')
@@ -114,6 +118,7 @@ export function starterActions(g,p,api,add,interrupt,begin){
        interrupt(g,'ritual')
      },c.id)
    }
+   if(p.machine){mechanicCard(g,p,api,d,c,play,gain,interrupt,begin,add);continue}
    if(p.press){journalistCard(g,p,api,d,play,gain,interrupt);continue}
    switch(d.name){
    case 'Hike':case 'Cartography':{

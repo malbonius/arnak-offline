@@ -1,3 +1,4 @@
+import {simple} from './simple-leaders.mjs'
 import {missingChoice} from './missing-effects.mjs'
 import {idolIndex} from './setup.mjs'
 import {canInvoke} from './paths.mjs'
@@ -182,7 +183,7 @@ export function extraChoice(g,api,{option,cardOption,more,trade,activate}){
    if(p.ritual){
      option('Exile a card and gain 1 arrowhead',()=>more('exile arrowhead'),roleArt(p))
      if(canInvoke(p))option('Exile a card and perform a ritual',()=>more('exile ritual'),roleArt(p))
-   }else if(p.role)option(blueBenefit(p),()=>blue(p,g,api),roleArt(p))
+   }else if(p.role&&!simple(p.role))option(blueBenefit(p),()=>blue(p,g,api),roleArt(p))
    trade('coin','jewel')
    option('Gain 1 arrowhead',()=>more('arrowhead'),'arrowhead')
    option('Gain 2 tablets',()=>more('tablet tablet'),'tablet')
