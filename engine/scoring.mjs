@@ -32,7 +32,7 @@ export function scoreExpedition(p){
  if(p.role==='Captain')points.hidden=[...p.deck,...p.hand,...p.play].some(c=>c.id===hiddenFear)?-2:0
  const total=sum(Object.values(points))
  return {...(p.role?{role:p.role}:{}),...(p.name?{name:p.name}:{}),colour:p.colour,seat:p.seat,points,total,empty,slotted,cards,fearZones,
-   arrival:p.templeScore||0,research:points.glass+points.book}
+   arrival:p.templeScore||0,research:points.glass+points.book+(p.board==='owl'?points.lantern+points.temple:0)}
 }
 // A higher footprint is an earlier arrival. Only compare the tied expeditions.
 // Never use seat order to break a tie or add temple tiles a second time.

@@ -1,3 +1,4 @@
+import {owlSpace,owlStack,owlRoutes,takeOwlPrize} from './owl.mjs'
 import {atColumn,spiderTrack} from './spider.mjs'
 import {tpAssistants,tpLabels,tpBonusEffects} from './twisted.mjs'
 import {waterfallMoves,waterfallSpace} from './waterfall.mjs'
@@ -21,12 +22,15 @@ export function researchBreakdown(p){
  const {scores}=trackFor(p)
  return {
    glass:p.templeScore||atColumn(scores.glass[p.glass],p.glassCol),
+   ...(p.board==='owl'?{lantern:scores.lantern[p.lantern||0]}:{}),
    book:atColumn(scores.book[p.book],p.bookCol),
    temple:p.templeTiles.reduce((a,b)=>a+b,0)
  }
 }
 export const researchPoints=p=>Object.values(researchBreakdown(p)).reduce((a,b)=>a+b,0)
 export const rewardName=op=>({
+ 'draw coin':'Draw a card and gain a coin','exile compass':'Exile a card and gain a compass','compass upgrade':'Gain a compass and upgrade a resource',
+ 'restoreBoon restoreBoon':'Refresh two guardian boons',throneBuy:'Buy an artefact for 3 compasses less',
  dark:'Gain a dark tablet','exile dark':'Exile a card and gain a dark tablet','upgrade upgrade':'Upgrade twice','compass compass':'2 compasses',
  coconut:'Copy a silver supply assistant',wine:'Copy a gold supply assistant',
  treeOffer:'Offer an unused idol for a pedestal reward',treeIdol:'Choose an idol and gain its effect',
@@ -47,6 +51,11 @@ export const rewardName=op=>({
 export const bonusEffect=face=>(face.startsWith('tp-')?tpBonusEffects:bonus)[Number(face.at(-1))]
 export function spaceInfo(g,row,col){
  const {rows,bridges,scores,indices}=trackFor(g)
+ if(g.owl){
+   const info=owlSpace(g,row,col)
+   if(info.face)info.bonus=bonusEffect(info.face)
+   return info
+ }
  if(g.waterfall){
    const info=waterfallSpace(g,row,col)
    if(info.face)info.bonus=bonusEffect(info.face)
@@ -70,6 +79,7 @@ export function spaceInfo(g,row,col){
    glass:atColumn(rows.glass[row-1],col),book:atColumn(rows.book[row-1],col),glassVP:row===8?points:atColumn(scores.glass[row],col),bookVP:atColumn(scores.book[row],col)}
 }
 export function stackInfo(g,col){
+ if(g.owl)return owlStack(g,col)
  return {col,stack:true,cost:trackFor(g).stacks[col],...g.temple[col]}
 }
 // One preview per bridge and discount. Expand only legal payments into commands.
@@ -80,7 +90,7 @@ export function researchRoutes(g,op='standard'){
  function offer(info,token,level,cost,bridge){
    if(info.face&&!info.bonus)info.bonus=bonusEffect(info.face)
    const base='research:'+(info.stack?'temple':token+':'+info.row)+':'+info.col
-   const id=info.shortcut?base+':shortcut':bridge===undefined?base:base+':bridge'+bridge
+   const id=info.passage!==undefined?'research:passage:'+info.passage:info.shortcut?base+':shortcut':bridge===undefined?base:base+':bridge'+bridge
    for(const due of discounted(cost,op)){
      if(op==='journal'&&routes.some(r=>r.token===token&&r.row===info.row&&r.col===info.col))continue
      const missing=due.filter((key,i)=>due.slice(0,i).filter(k=>k===key).length>=p[key==='idol'?'idols':key])
@@ -92,6 +102,7 @@ export function researchRoutes(g,op='standard'){
      routes.push({...info,token,level,cost,due,missing,id,fares})
    }
  }
+ if(g.owl){owlRoutes(g,p,op,offer);return routes}
  for(const token of ['glass','book']){
    if(token==='book'?p.book>=bookLimit(p):op==='journal')continue
    const level=p[token]+1,column=p[token+'Col']||0
@@ -124,23 +135,30 @@ export function researchChoices(g,op,api,option,enqueue){
  const p=api.active(g)
  for(const r of researchRoutes(g,op)){
    if(r.missing.length)continue
-   const target=r.stack?r.points+' points · stack '+(r.col+1):r.shortcut?'Glass · Shortcut to the Lost Temple':(r.token==='glass'?'Glass':'Notebook')+' · row '+r.row+' · space '+(r.col+1)
+   const target=r.label|| (r.stack?r.points+' points · stack '+(r.col+1):r.shortcut?'Glass · Shortcut to the Lost Temple':(r.token==='glass'?'Glass':r.token==='lantern'?'Lantern':'Notebook')+' · row '+r.row+' · space '+(r.col+1))
    const payment=r.due.length?api.describe(r.due.join(' ')):'free'
-   const rewards=r.stack?'':' → '+rewardName(r[r.token])+(r.bonus?' + '+rewardName(r.bonus):r.choices.length||r.secret?' + choose a bonus':'')
+   const rewards=r.passage!==undefined?' → Start the lantern at camp':r.stack?'':' → '+rewardName(r[r.token])+(r.bonus?' + '+rewardName(r.bonus):r.choices.length||r.secret?' + choose a bonus':'')
    for(const [j,pay] of (r.fares||[null]).entries()){
      const trip=pay?{target:{type:'research',i:r.id,slot:r.due.join('-'),label:target,note:rewards,cost:r.due.join(' ')},pay}:null
      const id=pay?r.id+':pay'+j:r.id
      option(target+' · '+payment+(pay?' · '+pay.label:'')+rewards,()=>{
-       if(pay)api.pay(g,pay)
+       if(pay){
+         api.pay(g,pay)
+         if(r.due.includes('idol')){p.idols--;p.sacrificed=(p.sacrificed||0)+1}
+       }
        else for(const k of r.due){
          if(k==='idol'){p.idols--;p.sacrificed=(p.sacrificed||0)+1}
          else api.change(g,k,-1)
        }
        // Reserve the tokens already on this piece. A later placement waits for its next move.
        const marker=r.token==='glass'?'glassJewels':'bookTablets'
-       if(p[marker]){
+       if(p[marker]&&(!g.owl||r.token==='glass'||r.token==='book')){
          enqueue({op:'collectMarker',key:r.token==='glass'?'jewel':'tablet',amount:p[marker]})
          delete p[marker]
+       }
+       if(g.owl&&(r.stack||r.passage!==undefined)){
+         takeOwlPrize(g,p,r,api)
+         return
        }
        if(r.stack){
          g.temple[r.col].count--
@@ -154,7 +172,7 @@ export function researchChoices(g,op,api,option,enqueue){
          const guard=api.guardian(g.lizard.guardian)
          api.log(g,'Temple guardian revealed · '+api.describe(guard.cost)+' · Boon · '+guard.boon)
        }
-       if(r.row===8){
+       if(!g.owl&&r.row===8){
          p.templeScore=r.glassVP
          api.log(g,'Discovered the Lost Temple · '+p.templeScore+' points')
        }

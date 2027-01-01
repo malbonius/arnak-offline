@@ -38,7 +38,9 @@ export function leave(g,p,i){
  p.snacks[i]=where
  p.archaeologists++
 }
-export const slotValues=p=>p.role==='Journalist'?[2,3,4,0,0]:p.role==='Mystic'?[1,2,2,3,4]:[1,2,3,4]
+export const printedSlots=p=>p.role==='Journalist'?[2,3,4,0,0]:p.role==='Mystic'?[1,2,2,3,4]:[1,2,3,4]
+export const owlSlot=(p,i)=>p.board==='owl'&&i>=printedSlots(p).length
+export const slotValues=p=>p.board==='owl'?[...printedSlots(p),...Array(Math.floor((p.templeTiles?.length||0)/2)).fill(0)]:printedSlots(p)
 export const fearSlot=(p,i)=>p.role==='Mystic'&&(i===0||i===2)
 export const pileSize=p=>p.ritual?p.ritual.cards+p.ritual.tiles:0
 export function whispers(g,p){

@@ -1,14 +1,36 @@
-# Arnak Offline · 1.21.0
+# Arnak Offline · 1.22.0
 
 Play two to four expeditions on the same device. The app runs locally after the first online visit.
 
-## Update from 1.20.0
+## Update from 1.21.0
 
-1. Extract **Arnak-Offline-1.21.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
-2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.21.0** and **Offline ready**. Existing games retain their original settings and components.
+1. Extract **Arnak-Offline-1.22.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
+2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.22.0** and **Offline ready**. Existing games retain their original settings and components.
 3. If **Artwork → Twisted Paths** already shows **40 / 40 images**, your artwork is ready. Otherwise add **Arnak-Artwork-Twisted-Paths-v1.zip** or the original **Twisted Paths.zip** once on this device. The other packs are unchanged.
 
-## Changes in 1.21.0
+## Changes in 1.22.0
+
+Choose **New setup → Board and expeditions → Island → Owl Temple**. This selects the printed track and the shared Twisted Paths supply. You can use standard player boards or eligible leaders, either moon staff and optional encounters. Existing games keep their settings. Export your current game before dealing if you want to keep it.
+
+### Owl Temple
+
+- **Discover the middle sites.** Sites 5–8 are level I. Pay three compasses and two coins plus travel. Collect both idols and use only the face-up effect. Later digs cost just the printed travel. The first camp gives a coin and lets you use a face-up idol. The fourth gives Fear, a coin and an arrowhead.
+- **Plan a move.** Tap a ledge or open **Research → View routes**. The glass, notebook and lantern have different rewards. Each bridge connects the ledges it touches. For example, either row 2 ledge can use the tablet and arrowhead bridge to the left of row 3.
+- **Enter a passage.** Pay the side cost as a research action with your glass. Take the tile or face-down idol. The glass stays in the passage and scores its row. No other player may enter that passage. You can take only one passage. The second summit passage becomes available with three or four expeditions.
+- **Start the lantern.** It starts at camp and follows the usual bridges. The notebook can reach the higher of the glass and lantern, with the Journalist allowed one row further up to row 9. Journal advances only the notebook. Cards naming the glass, including Hand Lens, use the actual glass row. This follows the distinction in the publisher’s [draft rules](https://czechgames.com/files/rules/lost-ruins-of-arnak-twisted-paths-en.pdf), page 7.
+- **Buy tiles.** A separate research action buys a tile on your token’s current ledge. A glass inside a passage no longer occupies the ledge. Tap a tile to see the price. Summit purchases use the highest row reached by any token.
+
+| Highest row | Summit purchases |
+| --- | --- |
+| 5–6 | Either 1-point pile or a face-down idol |
+| 7–8 | Also either 5-point tile |
+| 9 | Also the 10-point tile |
+
+Every pair of tiles creates another standard idol slot next to the player board. Tap a pair to place an idol as a free action. Both tiles keep their points. Filling an Owl slot costs no points and never grants a blue leader benefit.
+
+At final scoring, the glass and lantern each score their own row. The notebook scores separately. If totals tie, compare the sum of all three research scores and temple tiles. A further tie gives a shared win.
+
+## Spider Temple
 
 Choose **New setup → Board and expeditions → Island → Spider Temple**. This turns on the Twisted Paths supply and selects the printed track. You can still choose either staff, encounter sites and eligible player boards. The expansion recommends leaders. Standard expeditions are also available. Dealing replaces the current game, so export it first if you want to keep it.
 
@@ -44,7 +66,7 @@ Choose **New setup → Game content → Twisted Paths → On · Shared component
 - **Four guardians.** Two grant double travel. Select the guardian when paying and use any spare icon before ending your turn. The other two give a coin or a draw. A spent guardian still scores five points.
 - **Ten idols and six research bonuses.** The new choices include taking a coin or compass, refreshing a spent guardian boon and copying a silver assistant. See the [component counts](ROADMAP.md#twisted-paths).
 
-The switch is optional on Bird and Snake with any compatible track. Spider Temple includes these components automatically. Owl Temple is still a preview.
+The switch is optional on Bird and Snake with any compatible track. Spider Temple and Owl Temple include these components automatically.
 
 ## Twisted Paths previews
 
@@ -77,7 +99,7 @@ Confirm the travel payment and collect the idol. If you choose a card to exile, 
 
 ## Tree Temple
 
-Choose **New setup → Research track → Tree Temple**. This switches on The Missing Expedition supply. Either island and either moon staff work. The rules recommend Snake for its varied travel costs. Encounter sites and Expedition Leaders remain optional. Export a save before dealing if you want to keep your current game.
+Choose **New setup → Research track → Tree Temple**. This switches on The Missing Expedition supply. Bird and Snake islands both work with either moon staff. The rules recommend Snake for its varied travel costs. Encounter sites and Expedition Leaders remain optional. Export a save before dealing if you want to keep your current game.
 
 - **Visit the chambers on rows 3 and 5.** Tap the chamber to see which pedestals are free and how to get there. The glass can give up one unslotted idol on arrival. Choose a reward or keep your idol. An offered idol stays on the pedestal for the rest of the game and no longer scores. You cannot offer one later.
 - **Collect hidden idols.** Each chamber starts with one face-down idol per seat. Tap the stack to inspect the notebook routes. The faces appear only when your notebook arrives. Choose one, resolve its effect and keep the idol. Use **Resolve** to resume an interrupted choice.
@@ -184,7 +206,7 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 ## Release checks
 
-Run `node --test` in the merged folder with Node 22 or later. The 2,000 tests include 552 combinations of content and settings with Twisted Paths off, the same 552 with it on and 84 Spider Temple games. The combined review covers 1,280 five-round games including additional scenarios. It checks staged discoveries, undo limits and final saves. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
+Run `node --test` in the merged folder with Node 22 or later. The 2,102 tests include 552 combinations of content and settings with Twisted Paths off, the same 552 with it on and 84 games on each of Spider Temple and Owl Temple. The combined review covers 1,364 five-round games including additional scenarios. It checks staged discoveries, undo limits and final saves. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
 
 The Twisted Paths tests cover component quantities, assistant faces, payments, discoveries, saves, hidden information, setup previews and offline files. The browser checks use Chromium with emulated touch and screen sizes. They do not cover physical devices.
 
@@ -192,6 +214,7 @@ The Twisted Paths tests cover component quantities, assistant faces, payments, d
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
+| 1.21.0 | Spider Temple, dark tablet payments, five altars and bridge guide | Required baseline for 1.22.0 |
 | 1.20.0 | Shared Twisted Paths sites, guardians, assistants, idols and research bonuses | Required baseline for 1.21.0 |
 | 1.19.0 | Twisted Paths private artwork pack and setup previews | Required baseline for 1.20.0 |
 | 1.18.0 | Action cancellation, step-by-step undo and confirmation before revealing information | Required baseline for 1.19.0 |

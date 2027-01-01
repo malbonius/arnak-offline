@@ -1,3 +1,4 @@
+import {owlCamps,owlTravel} from './owl.mjs'
 import {gainDark,darkArrival,darkLeft,campTravel} from './spider.mjs'
 import {reservedCards} from './payments.mjs'
 import {tpChoice} from './twisted.mjs'
@@ -209,7 +210,7 @@ function workers(g){
 function activate(g,api,loc){
  if(loc.camp!==undefined){
    collectMine(g,'camp:'+loc.camp,api)
-   put(g,['coin coin','compass compass','tablet tablet','arrowhead',g.spider?'campCoin':'campTrade'][loc.camp])
+   put(g,g.owl?owlCamps[loc.camp]:['coin coin','compass compass','tablet tablet','arrowhead',g.spider?'campCoin':'campTrade'][loc.camp])
  }else{
    if(g.encounters){
      revealDeck(g,loc.tile)
@@ -455,7 +456,7 @@ export function effectChoices(g,api,add){
        const costs=p.archaeologists?[null]:availableSnacks(p,g.round)
        g.camps[camp].workers.forEach((w,j)=>{
          if(w!==null||j&&g.camps[camp].blocked)return
-         for(const i of costs)at(label+' · '+(j?(g.spider?campTravel[camp]:'double boot'):'single boot')+(i===null?'':' · '+snackLabel[i]),()=>{
+         for(const i of costs)at(label+' · '+(j?(g.owl?owlTravel[camp]:g.spider?campTravel[camp]:'double boot'):'single boot')+(i===null?'':' · '+snackLabel[i]),()=>{
            if(i!==null){
              if(snackCost[i])spend(snackCost[i])
              leave(g,p,i)
@@ -472,7 +473,7 @@ export function effectChoices(g,api,add){
        for(const w of workers(g)){
          if(op==='hat'&&w.camp===undefined||op==='hammock'&&w.level!==1)continue
          if(!level&&camp===w.camp||level&&w.where==='site:'+loc.i)continue
-         for(const j of positions)at(w.label+' → '+label+(level?'':j?' · '+(g.spider?campTravel[camp]:'double boot'):' · single boot'),()=>{
+         for(const j of positions)at(w.label+' → '+label+(level?'':j?' · '+(g.owl?owlTravel[camp]:g.spider?campTravel[camp]:'double boot'):' · single boot'),()=>{
            moveFigure(p,w.where,level?'site:'+loc.i:'camp:'+camp+':'+j)
            w.remove()
            if(level&&occupied)(g.sites[loc.i].others??=[]).push(g.active)

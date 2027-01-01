@@ -103,10 +103,11 @@ test('Previews respect the market, blockers and seat order without exposing hidd
    assert.deepEqual(shared,setup(n,17,order,undefined,'bird',config))
  }
 })
-test('Invalid previews are rejected and live games cannot deal an unfinished temple',()=>{
+test('Invalid previews are rejected and Owl requires its own track',()=>{
  for(const args of [['tree',2,1],['owl',1,1],['spider',5,1],['owl',3,-1],['owl',4,2**32]])
    assert.throws(()=>twistedLayout(...args),RangeError)
- for(const side of sides)assert.throws(()=>setup(2,42,undefined,undefined,side),RangeError)
+ assert.throws(()=>setup(2,42,undefined,undefined,'owl',{track:'tree',me:true}),RangeError)
+ assert.ok(setup(2,42,undefined,undefined,'owl').owl)
 })
 test('The service worker caches the setup, preview and artwork modules',()=>{
  const worker=readFileSync(new URL('../sw.js',import.meta.url),'utf8')

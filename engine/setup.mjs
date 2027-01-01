@@ -1,3 +1,4 @@
+import {owlCampNames,owlTemple} from './owl.mjs'
 import {spiderSetup} from './spider.mjs'
 import {twistedIdols} from '../twisted-art.mjs'
 import {tpBonusBag,tpIdolEffects} from './twisted.mjs'
@@ -45,12 +46,13 @@ function bag(counts,types,total,prefix){
   return counts.flatMap((n,i)=>Array(n).fill(prefix+i))
 }
 export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board='bird',config={}){
-  const options={...standardOptions(board,n),...(board==='spider'?{tp:true}:{}),...config}
+  const owl=board==='owl'
+  const options={...standardOptions(board,n),...(owl||board==='spider'?{tp:true}:{}),...config}
   if(!validOptions(options,board,n))throw RangeError('Invalid game settings')
   const el=options.pool==='el'
   const more=(n,key)=>options.me?range(n).map(i=>'me-'+key+i):[]
   const monkey=options.track==='monkey'
-  if(!['bird','snake','spider'].includes(board))throw RangeError('Invalid temple')
+  if(!['bird','snake','spider','owl'].includes(board))throw RangeError('Invalid temple')
   const baseItems=Object.keys(cards.item)
   const plan=options.leaders.some(simple)?simpleLeaderPlan(options.leaders,baseItems):null
   const players=deal(n,seed,options.leaders,plan?.starters)
@@ -62,6 +64,7 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
     supply.compass-=compass
     Object.assign(p,{board,colour:order[i],coin,compass,archaeologists:2,glass:0,book:0})
     if(board==='spider')p.dark=0
+    if(owl)Object.assign(p,{passage:null,lantern:null,slots:Array(4).fill(null)})
     if(options.track!==board)p.track=options.track
     if(options.leaders[i])initialise(p,options.leaders[i])
     // Income is already on the round track, outside the common supply.
@@ -96,9 +99,10 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   const perStack=options.me||options.tp?Math.floor(assistants.length/3):(options.track==='snake'?3:4)+Number(el)
   const second=perStack+Number(!!(options.me||options.tp)&&assistants.length%3===2)
   const blocked=mix(range(5),13).slice(0,[5,3,0][n-2])
-  const meIdols=options.me?missingIdols.flatMap(([,n],i)=>Array(n).fill(idolArt(i+7))):[]
+  const meIdols=options.me?missingIdols.flatMap(([,n],i)=>owl&&i<2?[]:Array(n).fill(idolArt(i+7))):[]
   const idols=mix([...bag(counts.idols,6,16,'idol'),...(options.tp?twistedIdols:[]),...(el?['el-idol-2','el-idol-3','el-idol-6','el-idol-6']:[]),...meIdols],14)
   const guardians=mix([...range(15).map(i=>'guardian'+i),...extra(5,'guardian-'),...more(3,'guardian-'),...tp(4,'guardian-')],18)
+  if(owl)overlay.owl={passages:Array(6).fill(null)}
   if(board==='spider')overlay.spider=spiderSetup(n,idols)
   if(options.track==='tree')overlay.tree=dealTree(idols,n)
   if(options.track==='lizard'){
@@ -107,16 +111,16 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   const siteDecks=[stack(10,'site1-',16,5),stack(6,'site2-',17,3)]
   if(options.track==='waterfall')overlay.waterfall={hidden:siteDecks[0].splice(0,n)}
   const bonuses=mix([...bag(counts.bonuses,6,18,'bonus'),...(options.tp?tpBonusBag:[])],15)
-  const templeBonuses=bonuses.splice(0,n)
+  const templeBonuses=owl?[]:bonuses.splice(0,n)
   if(monkey)overlay.monkeyBonuses={3:bonuses.splice(0,n),5:bonuses.splice(0,n)}
   return {
     ...overlay,version:1,options,board,rescue,seed,players,round:1,active:0,supply,
     market,staff:1,items,artefacts,fear:19-2*n,
     assistants:[assistants.splice(0,perStack),assistants.splice(0,second),assistants],
-    camps:campNames.map((name,i)=>({name:board==='spider'&&i===4?'Coin for a jewel':name,blocked:blocked.includes(i)})),
-    sites:range(12).map(i=>({level:i<8?1:2,face:idols.shift(),hidden:i<8?[]:[idols.shift()]})),
+    camps:campNames.map((name,i)=>({name:owl?owlCampNames[i]:board==='spider'&&i===4?'Coin for a jewel':name,blocked:blocked.includes(i)})),
+    sites:range(12).map(i=>({level:i<8?1:2,face:idols.shift(),hidden:i<(owl?4:8)?[]:[idols.shift()]})),
     siteDecks,guardians,
-    temple:[11,6,6,2,2,2].map(points=>({points,count:n})),templeBonuses,
+    temple:owl?owlTemple(n):[11,6,6,2,2,2].map(points=>({points,count:n})),templeBonuses,
     research:tracks[options.track].bonuses.flat().map(min=>n>=min?{face:bonuses.shift()}:null)
   }
 }

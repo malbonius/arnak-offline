@@ -837,3 +837,7 @@ button.chamberSlot{border-color:#bd985b}
 .piece.altarReady{outline:2px solid #ffd78a;box-shadow:0 0 9px #f8b840}
 .spExits{border-block:1px solid #ffffff24;padding:.2rem 0}
 .spExits summary{padding:.65rem .15rem;cursor:pointer;color:#f5d8a1}
+.owlTokens{display:flex;gap:.45rem;flex-wrap:wrap;margin:.45rem 0}
+.owlPair{display:inline-flex;align-items:center;gap:.3rem;min-height:44px;padding:.3rem .5rem;font-size:.88rem;border:1px solid #ffffff36;border-radius:.6rem}
+button.owlPair{border-color:#e4c384;color:#ffe1a0}
+.owlPair img{width:30px;max-height:34px;object-fit:contain}

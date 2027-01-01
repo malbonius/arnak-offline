@@ -18,6 +18,7 @@ function reasonText({contenders,ranked,reason,winners}){
  if(reason==='points')return 'Winning margin · '+(best.total-ranked[1].total)+' VP'
  if(reason==='arrival')return 'Tied on points. '+playerLabel(best)+' reached the Lost Temple first among the tied expeditions.'
  const scores=contenders.map(s=>playerLabel(s)+' '+s.research).join(' · ')
+ if('lantern' in best.points)return 'Tied on points. The three research tokens and temple tiles decide the tie. '+scores+'.'+(winners.length>1?' The leaders remain tied.':'')
  return 'Tied on points. Glass and notebook scores decide the tie. '+scores+'.'+(winners.length>1?' The leaders remain tied.':'')
 }
 function comparison(ranked,hues){
@@ -35,7 +36,7 @@ function comparison(ranked,hues){
  }
  const body=table.createTBody()
  const lines=ranked.some(s=>s.role==='Captain')?[...categories,['hidden','Hidden Fear']]:categories
- const scoring=ranked[0].spider?[...lines,['dark','Dark tablets'],['altars','Altars']]:lines
+ const scoring='lantern' in ranked[0].points?[...lines.slice(0,2),['lantern','Lantern'],...lines.slice(2)]:ranked[0].spider?[...lines,['dark','Dark tablets'],['altars','Altars']]:lines
  for(const [key,name] of scoring){
    const row=body.insertRow(),label=node('th',name)
    label.scope='row'
@@ -82,7 +83,8 @@ function breakdown(g,s,hues,inspect){
    part('Dark tablets',used+' placed × '+(rate?'−'+rate:'0')+' VP after returning unused tablets',points.dark)
    part('Altar majorities',won.length?'Won or tied on '+won.join(', '):'No majorities',points.altars)
  }
- part('Magnifying glass',s.arrival?'Lost Temple · arrival '+(arrivalsFor(p).indexOf(s.arrival)+1):'Row '+p.glass,points.glass)
+ if(g.owl)part('Lantern',p.lantern===null?'Not placed':p.lantern?'Row '+p.lantern:'Camp',points.lantern)
+ part('Magnifying glass',p.passage!=null?'Passage '+(p.passage+1)+' · Row '+p.glass:s.arrival?'Lost Temple · arrival '+(arrivalsFor(p).indexOf(s.arrival)+1):'Row '+p.glass,points.glass)
  part('Notebook','Row '+bookPosition(p),points.book)
  if(p.templeTiles.length)part('Temple tiles',p.templeTiles.join(' + '),points.temple)
  part('Idols',p.idols+' in reserve · '+s.slotted+' slotted · 3 VP each',points.idols)

@@ -38,7 +38,7 @@ export const openRow=(press,i)=>{
  return press.printed.slice(start,start+2*rowOf(i)).every(Boolean)
 }
 export const rowTotal=(press,row)=>press.printed.filter((id,i)=>id&&rowOf(i)===row).length
-export const unlocked=(p,slot)=>!p.press||slot<3||rowTotal(p.press,slot-3)===4
+export const unlocked=(p,slot)=>!p.press||slot<3||slot>=5||rowTotal(p.press,slot-3)===4
 export function preparePress(n,mix){
  const ids=mix(Array.from({length:15},(_,i)=>i+1),42)
  const faces=mix([1,2,3,4],43).slice(0,2).map((id,i)=>id+mix(['a','b'],44+i)[0])

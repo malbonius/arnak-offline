@@ -1,3 +1,4 @@
+import {owlTravel,owlCamps} from './owl.mjs'
 import {beginPayment,payTablets,campTravel,darkArrival,altarActions} from './spider.mjs'
 import {removeArchive} from './market.mjs'
 import {tpSites} from './twisted.mjs'
@@ -5,8 +6,7 @@ import {openWorkshop,workshopActions} from './mechanic.mjs'
 import {simple} from './simple-leaders.mjs'
 import {unlocked} from './journalist.mjs'
 import {encounterSites,collectMine,revealDeck} from './encounters.mjs'
-import {occupants} from './paths.mjs'
-import {availableSnacks,marked,location,leave,whispers,slotValues,fearSlot,canInvoke,exileTile} from './paths.mjs'
+import {occupants,owlSlot,printedSlots,availableSnacks,marked,location,leave,whispers,slotValues,fearSlot,canInvoke,exileTile} from './paths.mjs'
 import {capacity,exileCard,blue,blueBenefit,roleArt,fly,deploy,income,recoverDelivery,delivery,canDeliver} from './leaders.mjs'
 import {guardian,travel,artId,cardName,describe,payments,reservedCards} from './payments.mjs'
 import {tracks} from './temples.mjs'
@@ -136,11 +136,12 @@ function revealSite(g,i,discover){
 function uncover(g,i){
  const s=g.sites[i],p=active(g)
  if(interactive.has(g))g.discovery={i,stage:'idol',face:s.face,before:inventory(p)}
- p.idols+=s.level
+ const count=1+s.hidden.length
+ p.idols+=count
  const face=idolIndex(s.face)
  s.face=null
  s.hidden=[]
- log(g,'Collected '+s.level+' idol'+(s.level===2?'s':'')+' · '+idolNames[face])
+ log(g,'Collected '+count+' idol'+(count===2?'s':'')+' · '+idolNames[face])
  if(p.blindsight){
    delete p.blindsight
    g.pending={kind:'effect',op:'blindsight',face,i,title:'Blindsight · choose the idol effect'}
@@ -275,9 +276,9 @@ export function target(g,type,i,slot=0){
  let cost,label,reason='',note='',image
  if(type==='camp'){
    check(c&&(slot===0||slot===1))
-   cost=slot?(g.spider?campTravel[i]:'boot boot'):'boot'
-   label=c.name+' · '+(slot?(g.spider?cost:'Double boot'):'Single boot')
-   note=g.spider&&i===4?'Pay a coin for a jewel':describe(campRewards[i])
+   cost=slot?(g.owl?owlTravel[i]:g.spider?campTravel[i]:'boot boot'):'boot'
+   label=c.name+' · '+(slot?(g.spider||g.owl?cost:'Double boot'):'Single boot')
+   note=g.owl?c.name:g.spider&&i===4?'Pay a coin for a jewel':describe(campRewards[i])
    if(slot&&c.blocked)reason='Blocked for this game'
    else if(c.workers[slot]!==null)reason='Occupied by '+playerLabel(g.players[c.workers[slot]])
  }else if(type==='templeGuard'){
@@ -307,9 +308,9 @@ export function target(g,type,i,slot=0){
  }else{
    check(type==='site'&&s)
    const route=tracks[g.board].travel[i]
-   cost=[...Array(s.tile?0:s.level*3).fill('compass'),route].join(' ')
+   cost=[...Array(s.tile?0:s.level*3).fill('compass'),...(g.owl&&!s.tile&&i>=4&&i<8?['coin','coin']:[]),route].join(' ')
    label=(s.tile?'Dig':'Discover')+' · '+roman[s.level]+' · Site '+(i+1)
-   note=s.tile?describe(sites[s.tile]):!s.face?'Resolve the idol before revealing the site':idolNames[idolIndex(s.face)]+' idol'+(s.level===2?' + hidden idol':'')
+   note=s.tile?describe(sites[s.tile]):!s.face?'Resolve the idol before revealing the site':idolNames[idolIndex(s.face)]+' idol'+(s.hidden.length?' + hidden idol':'')
    image=s.tile||s.face
    if(!s.tile&&!g.siteDecks[s.level-1].length){
      reason=s.level===1&&g.waterfall?.hidden.length?
@@ -372,7 +373,8 @@ function commit(g,t,pay){
    }
    collectMine(g,'camp:'+t.i,api)
    if(t.effect==='walking')g.effects.unshift({op:'neighbour',camp:t.i})
-   if(t.i===4&&g.spider)g.effects.unshift({op:'campCoin'})
+   if(g.owl)g.effects.unshift(...owlCamps[t.i].split(' ').map(op=>({op})))
+   else if(t.i===4&&g.spider)g.effects.unshift({op:'campCoin'})
    else if(t.i===4)g.pending={kind:'discard'}
    else for(const k of campRewards[t.i].split(' '))change(g,k)
  }else{
@@ -478,8 +480,10 @@ function choices(g){
  }
  if(p.idols)for(let next=0;next<slotValues(p).length;next++){
    if(p.slots[next]||!unlocked(p,next))continue
+   const extra=owlSlot(p,next)
+   if(!p.role&&!extra&&p.slots.slice(0,next).some(v=>!v))continue
    const risk=fearSlot(p,next)
-   const slot=(id,label,fn,image,free=true)=>add('slot:'+(p.role?next+':':'')+id,'Slot '+(next+1)+(risk?' · gain Fear':'')+' · '+label,()=>{
+   const slot=(id,label,fn,image,free=true)=>add('slot:'+(p.role||g.owl?next+':':'')+id,(extra?'Owl slot '+(next+1-printedSlots(p).length):'Slot '+(next+1))+(risk?' · gain Fear':'')+' · '+label,()=>{
      p.idols--;p.slots[next]=id
      if(risk)fear(g,p)
      fn()
@@ -489,8 +493,8 @@ function choices(g){
    slot('tablet','Gain 2 tablets',()=>change(g,'tablet',2),'tablet')
    slot('pair','Gain 1 coin and 1 compass',()=>{change(g,'coin');change(g,'compass')},'pair-'+p.colour)
    if(p.deck.length)slot('draw','Draw one card',()=>draw(p),'back')
-   if(!p.role)break
-   if(next>=2&&!simple(p.role)){
+   if(!p.role&&!g.owl)break
+   if(p.role&&!extra&&next>=2&&!simple(p.role)){
      slot('blue',p.ritual?'Exile a card and gain 1 arrowhead':blueBenefit(p),()=>blue(p,g,api),roleArt(p))
      if(p.ritual&&!g.main&&!q&&canInvoke(p,risk))slot('ritual','Exile a card and perform a ritual · main action',()=>{
        g.main=true;g.lastMain=g.log.length-1;g.lastSite=null

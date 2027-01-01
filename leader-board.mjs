@@ -2,7 +2,7 @@ import {attachMachine} from './machine-ui.mjs'
 import {installed} from './engine/mechanic.mjs'
 import {attachPapers} from './press-ui.mjs'
 import {unlocked,written} from './engine/journalist.mjs'
-import {snacks,snackArt,snackLabel,slotValues,fearSlot,pileSize} from './engine/paths.mjs'
+import {snacks,snackArt,snackLabel,printedSlots,slotValues,fearSlot,pileSize} from './engine/paths.mjs'
 import {art,reference} from './artwork.mjs'
 import {roleKey,boardArt,roleArt,blueBenefit,placed,canDeliver} from './engine/leaders.mjs'
 
@@ -54,7 +54,7 @@ export function leaderBoard(p,game,container,ui){
    face.className='matFace'
    mat.append(face)
    if(p.deck.length&&art.back)mat.append(Object.assign(img('back','Deck'),{className:'pile'}))
-   for(let j=0;j<p.slots.length;j++){
+   for(let j=0;j<printedSlots(p).length;j++){
      const filled=p.slots[j],label='Slot '+(j+1)+(j>=2?' · blue':'')+' · '+slotValues(p)[j]+' VP if empty'+(fearSlot(p,j)?' · gain Fear':'')
      const slot=!filled&&canSlot&&unlocked(p,j)?button('',()=>idolMenu(j),'roleSlot open'):make('span','roleSlot')
      slot.setAttribute('aria-label',label)

@@ -1,3 +1,4 @@
+import {owlTrack} from './owl.mjs'
 import {spiderTrack} from './spider.mjs'
 import {treeTrack} from './tree.mjs'
 import {waterfallTrack} from './waterfall.mjs'
@@ -5,7 +6,7 @@ import {waterfallTrack} from './waterfall.mjs'
 // Links list the destination columns for each source column one row below.
 // No entry means all columns are connected.
 export const tracks={
- spider:spiderTrack,tree:treeTrack,waterfall:waterfallTrack,
+ owl:owlTrack,spider:spiderTrack,tree:treeTrack,waterfall:waterfallTrack,
  lizard:{
    name:'Lizard Temple',arrivals:[28,26,25,24],
    bridges:[
@@ -90,6 +91,7 @@ for(const t of Object.values(tracks)){
 export const trackFor=x=>tracks[x.options?.track??x.track??x.board??'bird']
 export function bookLimit(p){
  // Preliminary Findings counts printed rows. Both detour steps occupy row 4.
+ if(p.board==='owl')return Math.min(9,Math.max(p.glass,p.lantern||0)+Number(p.role==='Journalist'))
  const row=Math.min(7,p.glass+Number(p.role==='Journalist'))
  return row+Number(['monkey','waterfall'].includes(p.track)&&row>=4)
 }
