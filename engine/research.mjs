@@ -1,3 +1,4 @@
+import {waterfallMoves,waterfallSpace} from './waterfall.mjs'
 import {rusty} from './mechanic.mjs'
 import {payments} from './payments.mjs'
 import {trackFor,bookLimit} from './temples.mjs'
@@ -23,6 +24,8 @@ export function researchBreakdown(p){
 }
 export const researchPoints=p=>Object.values(researchBreakdown(p)).reduce((a,b)=>a+b,0)
 export const rewardName=op=>({
+ hiddenSite:'Choose and activate a hidden level I site',gear:'Buy an item for 2 coins less',
+ 'exile exile':'Exile up to two cards',lantern:'Activate a camp',bottom:'Draw from the bottom',
  coinOrCompass:'Choose a coin or compass',templeBuy:'Buy an artefact for 2 compasses less',
  volcano:'Activate and destroy an unoccupied level I site','fear fear':'Take 2 Fear',
  rotate:'Use a silver supply assistant, then move it to the bottom',train:'Recruit or upgrade an assistant',
@@ -37,6 +40,11 @@ export const rewardName=op=>({
 export const bonusEffect=face=>bonus[Number(face.slice(-1))]
 export function spaceInfo(g,row,col){
  const {rows,bridges,scores,indices}=trackFor(g)
+ if(g.waterfall){
+   const info=waterfallSpace(g,row,col)
+   if(info.face)info.bonus=bonusEffect(info.face)
+   return info
+ }
  if(g.options?.track==='monkey'){
    const bookStep=row+(row>4||row===4&&col===2?1:0)
    const glass=row!==4||col===0,book=row<8&&(row!==4||col!==0)
@@ -63,8 +71,9 @@ export function researchRoutes(g,op='standard'){
  const {bridges,stacks,links}=trackFor(g)
  const monkey=p.track==='monkey'
  function offer(info,token,level,cost,bridge){
+   if(info.face&&!info.bonus)info.bonus=bonusEffect(info.face)
    const base='research:'+(info.stack?'temple':token+':'+info.row)+':'+info.col
-   const id=bridge===undefined?base:base+':bridge'+bridge
+   const id=info.shortcut?base+':shortcut':bridge===undefined?base:base+':bridge'+bridge
    for(const due of discounted(cost,op)){
      if(op==='journal'&&routes.some(r=>r.token===token&&r.row===info.row&&r.col===info.col))continue
      const missing=due.filter((key,i)=>due.slice(0,i).filter(k=>k===key).length>=p[key==='idol'?'idols':key])
@@ -79,14 +88,18 @@ export function researchRoutes(g,op='standard'){
    const level=p[token]+1,column=p[token+'Col']||0
    const row=level-Number(monkey&&token==='book'&&level>=5)
    if(g.lizard?.guardian&&row>4)continue
-   if(row<=8)bridges[row-1].forEach((cost,i)=>{
+   if(g.waterfall)waterfallMoves(g,p,token,level,offer)
+   else if(row<=8)bridges[row-1].forEach((cost,i)=>{
      if(links[row]&&!links[row][column].includes(i))return
      if(monkey&&row===4&&i!==(token==='glass'?0:level-3))return
      const shared=monkey&&row===3
      offer(spaceInfo(g,row,shared?0:i),token,level,cost,shared?i:undefined)
    })
-   if(token==='glass'&&(p.glass===8||p.track&&p.glass>=6)){
-     const max=p.glass===8?11:p.glass===7?6:2
+   // Waterfall p. 13 allows either research token to unlock the lower stacks.
+   // Buying a tile counts as glass research even when the notebook leads.
+   const reached=g.waterfall?Math.max(p.glass,p.book-Number(p.book>=5)):p.glass
+   if(token==='glass'&&(reached===8||p.track&&reached>=6)){
+     const max=reached===8?11:reached===7?6:2
      stacks.forEach((cost,col)=>{
        const info=stackInfo(g,col)
        if(info.count&&info.points<=max)offer(info,token,level,cost)
@@ -99,7 +112,7 @@ export function researchChoices(g,op,api,option,enqueue){
  const p=api.active(g)
  for(const r of researchRoutes(g,op)){
    if(r.missing.length)continue
-   const target=r.stack?r.points+' points · stack '+(r.col+1):(r.token==='glass'?'Glass':'Notebook')+' · row '+r.row+' · space '+(r.col+1)
+   const target=r.stack?r.points+' points · stack '+(r.col+1):r.shortcut?'Glass · Shortcut to the Lost Temple':(r.token==='glass'?'Glass':'Notebook')+' · row '+r.row+' · space '+(r.col+1)
    const payment=r.due.length?api.describe(r.due.join(' ')):'free'
    const rewards=r.stack?'':' → '+rewardName(r[r.token])+(r.bonus?' + '+rewardName(r.bonus):r.choices.length||r.secret?' + choose a bonus':'')
    for(const [j,pay] of (r.fares||[null]).entries()){

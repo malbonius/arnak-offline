@@ -1,7 +1,9 @@
+import {waterfallTrack} from './waterfall.mjs'
 // The columns in each row run left to right. Source: both supplied board scans.
 // Links list the destination columns for each source column one row below.
 // No entry means all columns are connected.
 export const tracks={
+ waterfall:waterfallTrack,
  lizard:{
    name:'Lizard Temple',arrivals:[28,26,25,24],
    bridges:[
@@ -85,9 +87,9 @@ for(const t of Object.values(tracks)){
 }
 export const trackFor=x=>tracks[x.options?.track??x.track??x.board??'bird']
 export function bookLimit(p){
- // Preliminary Findings counts printed rows. Both Monkey steps occupy row 4.
+ // Preliminary Findings counts printed rows. Both detour steps occupy row 4.
  const row=Math.min(7,p.glass+Number(p.role==='Journalist'))
- return row+Number(p.track==='monkey'&&row>=4)
+ return row+Number(['monkey','waterfall'].includes(p.track)&&row>=4)
 }
-export const tokenRow=(p,token)=>p[token]-Number(p.track==='monkey'&&token==='book'&&p.book>=5)
-export const bookPosition=p=>p.track==='monkey'&&[4,5].includes(p.book)?(p.book===4?'4a':'4b'):tokenRow(p,'book')
+export const tokenRow=(p,token)=>p[token]-Number(['monkey','waterfall'].includes(p.track)&&token==='book'&&p.book>=5)
+export const bookPosition=p=>['monkey','waterfall'].includes(p.track)&&[4,5].includes(p.book)?(p.book===4?'4a':'4b'):tokenRow(p,'book')

@@ -271,7 +271,12 @@ export function target(g,type,i,slot=0){
    label=(s.tile?'Dig':'Discover')+' · '+roman[s.level]+' · Site '+(i+1)
    note=s.tile?describe(sites[s.tile]):!s.face?'Resolve the idol before revealing the site':idolNames[idolIndex(s.face)]+' idol'+(s.level===2?' + hidden idol':'')
    image=s.tile||s.face
-   if(s.worker!==null)reason='Occupied by '+playerLabel(g.players[s.worker])
+   if(!s.tile&&!g.siteDecks[s.level-1].length){
+     reason=s.level===1&&g.waterfall?.hidden.length?
+       'No level I tiles left. Discoveries resume when a magnifying glass returns a site from the waterfall.':
+       'No regular site tile available'
+   }
+   else if(s.worker!==null)reason='Occupied by '+playerLabel(g.players[s.worker])
  }
  if(!reason&&(type==='camp'||type==='site')){
    if(marked(p,type,i))reason='Already marked by your snack'

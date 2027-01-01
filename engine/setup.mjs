@@ -96,6 +96,8 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   if(options.track==='lizard'){
     overlay.lizard={guardian:guardians.shift(),revealed:false,spares:mix(idols.splice(16,4),20),eruptions:[]}
   }
+  const siteDecks=[stack(10,'site1-',16,5),stack(6,'site2-',17,3)]
+  if(options.track==='waterfall')overlay.waterfall={hidden:siteDecks[0].splice(0,n)}
   const bonuses=mix(bag(counts.bonuses,6,18,'bonus'),15)
   const templeBonuses=bonuses.splice(0,n)
   if(monkey)overlay.monkeyBonuses={3:bonuses.splice(0,n),5:bonuses.splice(0,n)}
@@ -105,7 +107,7 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
     assistants:[assistants.splice(0,perStack),assistants.splice(0,second),assistants],
     camps:campNames.map((name,i)=>({name,blocked:blocked.includes(i)})),
     sites:range(12).map(i=>({level:i<8?1:2,face:idols.shift(),hidden:i<8?[]:[idols.shift()]})),
-    siteDecks:[stack(10,'site1-',16,5),stack(6,'site2-',17,3)],guardians,
+    siteDecks,guardians,
     temple:[11,6,6,2,2,2].map(points=>({points,count:n})),templeBonuses,
     research:tracks[options.track].bonuses.flat().map(min=>n>=min?{face:bonuses.shift()}:null)
   }

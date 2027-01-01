@@ -45,7 +45,7 @@ const titles={...encounterTitles,
  refresh:'Refresh an assistant',horn:'Exchange an assistant',coconut:'Copy a silver effect',wine:'Copy a gold effect',
  hook:'Discard to draw and exile',rope:'Discard to draw twice',parrot:'Discard for a jewel',drum:'Discard to refresh two assistants',
  trowel:'Trade for a jewel',pickaxe:'Trade for a tablet and arrowhead',drawDiscard:'Draw, then discard',mustDiscard:'Discard one card',
- fromStack:'Activate the revealed tile',drawPile:'Choose an item or two compasses',campTrade:'Discard for a jewel'
+ hiddenSite:'Choose a hidden level I site',fromStack:'Activate the revealed tile',drawPile:'Choose an item or two compasses',campTrade:'Discard for a jewel'
 }
 const push=(g,...ops)=>g.effects.unshift(...ops.flatMap(x=>typeof x==='string'?x.split(' ').map(op=>({op})):x))
 const put=(g,text)=>push(g,text)
@@ -75,7 +75,8 @@ export function runEffects(g,api){
  while(!g.pending&&g.effects.length){
    const q=g.effects.shift(),op=q.op
    if(g.encounters&&encounterNow(g,p,q,api,(...ops)=>push(g,...ops))||missingNow(g,p,q,api,(...ops)=>push(g,...ops))||immediate(g,p,q,api,(...ops)=>push(g,...ops)))continue
-   if(op==='goldGear'||op==='silverGear')turnWheel(g,p,op)
+   if(op==='returnHidden')g.siteDecks[0].push(q.tile)
+   else if(op==='goldGear'||op==='silverGear')turnWheel(g,p,op)
    else if(op in g.supply)api.change(g,op)
    else if(op==='fear')api.fear(g,p)
    else if(op==='resume')g.pending=q.value
@@ -473,6 +474,15 @@ export function effectChoices(g,api,add){
      g.rescue.splice(i,1)
      p.assistants.push({id,gold:false,used:true})
    },id))
+   required=true
+ }else if(op==='hiddenSite'){
+   g.waterfall.hidden.forEach((tile,i)=>{
+     option('Activate · '+api.describe(siteText(p,api.sites[tile])),()=>{
+       g.waterfall.hidden.splice(i,1)
+       more({op:'returnHidden',tile})
+       activate(g,api,{tile})
+     },tile)
+   })
    required=true
  }else if(op==='monkeyBonus'){
    const stack=g.monkeyBonuses[q.stack]
