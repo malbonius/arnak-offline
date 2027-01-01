@@ -2,7 +2,7 @@ import {twistedLayout} from './engine/twisted-setup.mjs'
 import {sets} from './art-index.mjs'
 import {enablePinch} from './pinch.mjs'
 import {art} from './artwork.mjs'
-import {idolNames,bonusNames} from './engine/setup.mjs'
+import {idolNames,idolIndex,bonusNames} from './engine/setup.mjs'
 
 const $=s=>document.querySelector(s)
 const names={idolTokenBack:'Face-down idol',researchBack:'Face-down research bonus',
@@ -11,7 +11,7 @@ const names={idolTokenBack:'Face-down idol',researchBack:'Face-down research bon
  'tp-idol-0':'Refresh a guardian boon',templeStone:'2-point tile',templeSilver:'6-point tile',templeGold:'11-point tile'}
 function name(id){
  if(names[id])return names[id]
- if(/^idol\d$/.test(id))return idolNames[+id.at(-1)]+' idol'
+ if(/^(?:(?:el|me)-idol-|idol)\d$/.test(id))return idolNames[idolIndex(id)]+' idol'
  if(/^bonus\d$/.test(id))return bonusNames[+id.at(-1)]+' bonus'
  for(const set of Object.values(sets))if(set.parts[id])return set.parts[id].label.replace(/ × \d+$/,'')
  return id
