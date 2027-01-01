@@ -19,6 +19,11 @@ const choose=(g,pattern)=>{
 }
 function rich(glass,glassCol=0,book=0,bookCol=0,g=setup()){
  Object.assign(active(g),{glass,glassCol,book,bookCol,coin:8,tablet:8,arrowhead:8,jewel:8,compass:8})
+ // Account for hidden bonuses already taken on the way to these positions.
+ for(const row of [3,5]){
+   const used=g.players.reduce((n,p)=>n+Number(p.glass>=row)+Number(p.book>=(row===3?3:6)),0)
+   g.monkeyBonuses[row].splice(Math.max(0,g.players.length-used))
+ }
  return g
 }
 function give(g,id){

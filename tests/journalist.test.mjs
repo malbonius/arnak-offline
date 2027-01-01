@@ -169,6 +169,7 @@ test('Notebook may lead by one printed row, including both halves of Monkey row 
  Object.assign(p,{glass:3,glassCol:0,book:4,bookCol:1})
  assert.deepEqual(researchRoutes(g).filter(r=>r.token==='book').map(r=>[r.row,r.col]),[[4,2]])
  p.book=5;p.bookCol=2
+ g.monkeyBonuses[3]=[]
  validate(pos(g))
  assert.ok(!researchRoutes(g).some(r=>r.token==='book'))
  p.glass=4

@@ -169,6 +169,7 @@ test('The Loupe waits for a paid glass action and the Feather waits until after 
 test('Stacked Loupe rewards also pay out on a temple tile purchase',()=>{
  const g=fresh()
  Object.assign(active(g),{glass:8,templeScore:23,glassJewels:2})
+ g.templeBonuses.pop()
  const h=step(g,'research:temple:3')
  assert.equal(active(h).jewel,11)
  assert.deepEqual(active(h).templeTiles,[2])

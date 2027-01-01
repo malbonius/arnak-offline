@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {start} from '../engine/field.mjs'
+import {start,step,actions} from '../engine/field.mjs'
 import {finalResults} from '../engine/scoring.mjs'
-import {validate} from '../saves.mjs'
+import {validate,exportSave,readSave} from '../saves.mjs'
 const order=['Blue','Red','Green','Yellow']
 // Complete JSON deals from 1.0.4 with seed 42, normal colour order and 2, 3 and 4 seats.
 const legacy={
@@ -50,6 +50,8 @@ for(const track of ['bird','snake','monkey','lizard']){
      Object.assign(g.lizard,{guardian:null,revealed:true})
    }
    g.players.forEach((p,i)=>Object.assign(p,{glass:8,glassCol:0,templeScore:first-2*i}))
+   g.templeBonuses=[]
+   if(g.monkeyBonuses)g.monkeyBonuses={3:[],5:[]}
    inspect(g)
    g.players[1].templeScore=first
    assert.throws(()=>inspect(g))
@@ -81,4 +83,70 @@ test('A pending shared bonus cannot switch rows or take the same tile twice',()=
  assert.throws(inspect)
  g.pending.indices=[0,1]
  assert.throws(inspect)
+})
+
+for(const track of ['bird','snake','monkey','lizard','waterfall','tree']){
+ test(track+' · a hidden temple bonus may only leave its stack on arrival',()=>{
+   const board=track==='snake'?'snake':'bird'
+   const g=start(3,62,undefined,board,{pool:'el',track,me:true,encounters:true})
+   const check=()=>validate({game:g,n:3,s:62,i:0,order:order.slice(0,3),view:'Research'})
+   check()
+   const tile=g.templeBonuses.pop()
+   assert.throws(check)
+   g.templeBonuses.push(tile)
+   g.pending={op:'templeBonus',kind:'effect',title:'Choose a tile'}
+   assert.throws(check)
+ })
+}
+for(const board of ['bird','snake']){
+ test(board+' · reject invalid columns even when research is unavailable',()=>{
+   const g=start(2,42,undefined,board)
+   const check=()=>validate({game:g,n:2,s:42,i:0,order:order.slice(0,2),view:'Research'})
+   const p=g.players[1]
+   p.glass=1;p.book=1
+   check()
+   for(const token of ['glass','book']){
+     for(const bad of [2,-1,null,'0']){
+       p[token+'Col']=bad
+       assert.throws(check)
+     }
+     p[token+'Col']=1
+     check()
+   }
+ })
+}
+test('Monkey Temple · count both tokens and reject a bonus from another row',()=>{
+ const g=start(2,42,undefined,'bird',{pool:'el',track:'monkey'})
+ const check=()=>validate({game:g,n:2,s:42,i:0,order:order.slice(0,2),view:'Research'})
+ const tile=g.monkeyBonuses[3].pop()
+ assert.throws(check)
+ g.monkeyBonuses[3].push(tile)
+ Object.assign(g.players[0],{glass:3,glassCol:0})
+ g.pending={kind:'effect',op:'monkeyBonus',stack:3,row:'compass',title:'Choose a tile'}
+ check()
+ g.pending.stack=5
+ assert.throws(check)
+ g.pending.stack=3
+ g.pending.row='coin coin coin'
+ assert.throws(check)
+})
+test('Lost Temple · restore a suspended claim and take exactly one bonus',async()=>{
+ let g=start(2,42,undefined,'bird')
+ const pos=()=>({game:g,n:2,s:42,i:0,order:order.slice(0,2),view:'Research'})
+ Object.assign(g.players[0],{glass:7,glassCol:0,compass:1,jewel:1})
+ g=step(g,'research:glass:8:0')
+ assert.equal(g.pending.op,'templeBonus')
+ assert.equal(g.templeBonuses.length,2)
+ const take=actions(g).find(a=>!a.free).id
+ const original=g.pending
+ g.pending={kind:'effect',op:'exile',title:'Exile a card'}
+ g.effects=[{op:'resume',value:original}]
+ g=(await readSave(new Blob([await exportSave(pos())]))).game
+ g=step(g,actions(g).find(a=>!a.free&&/Skip/.test(a.label)).id)
+ assert.deepEqual(g.pending,original)
+ g=step(g,take)
+ assert.equal(g.templeBonuses.length,1)
+ validate(pos())
+ g.templeBonuses.pop()
+ assert.throws(()=>validate(pos()))
 })
