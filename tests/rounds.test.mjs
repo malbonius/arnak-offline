@@ -7,8 +7,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {start,step,actions,targets,payments} from '../engine/field.mjs'
 import {finalResults} from '../engine/scoring.mjs'
-// Independent score values read from the four boards, in movement order.
+// Independent score values read from the six boards, in movement order.
 const printed={
+ tree:[[0,1,3,6,9,12,15,19],[0,0,1,3,5,6,10,13]],
+ waterfall:[[0,1,3,3,5,8,10,13],[0,0,3,5,7,9,11,14,18]],
  bird:[[0,1,2,4,6,9,12,16],[0,0,1,2,4,6,8,12]],
  snake:[[0,1,2,3,4,5,10,15],[0,0,3,4,5,8,12,15]],
  monkey:[[0,1,3,4,5,8,9,15],[0,0,0,1,2,4,7,9,16]],
@@ -61,7 +63,7 @@ function verify(g){
  assert.equal(people.length,(el?15:12)+(me?4:0))
  assert.equal(new Set(people).size,(el?15:12)+(me?4:0))
  assert.ok(g.players.every(p=>p.book<=bookLimit(p)&&p.idols>=0))
- assert.equal(g.sites.reduce((n,s)=>n+(s.face?s.level:0),0)+g.players.reduce((n,p)=>n+p.idols+p.slots.filter(Boolean).length+(p.sacrificed||0),0),16+(g.lizard?.eruptions.length||0))
+ assert.equal(g.sites.reduce((n,s)=>n+(s.face?s.level:0),0)+g.players.reduce((n,p)=>n+p.idols+p.slots.filter(Boolean).length+(p.offered||0)+(p.sacrificed||0),0),16+(g.lizard?.eruptions.length||0)+(g.tree?2*g.players.length-g.tree[3].hidden.length-g.tree[5].hidden.length:0))
  assert.equal(g.players.flatMap(p=>p.templeTiles).length+g.temple.reduce((n,t)=>n+t.count,0),6*g.players.length)
  for(const [i,p] of g.players.entries()){
    assert.equal(p.archaeologists+Number(!!p.specialist)+g.camps.flatMap(c=>c.workers).filter(w=>w===i).length+g.sites.flatMap(occupants).filter(w=>w===i).length,p.role==='Captain'?3:p.role==='Explorer'?1:2)
@@ -72,9 +74,10 @@ const roster=['Captain','Falconer','Baroness','Professor','Explorer','Mystic']
 function orders(n,available=roster){
  return n?available.flatMap(r=>orders(n-1,available.filter(x=>x!==r)).map(rest=>[r,...rest])):[[]]
 }
-for(const me of [false,true,'journalist','mechanic','standalone'])
-for(const [pool,staff,seeds,roles,track] of [['base','standard',12],['base','red',2],['el','standard',5],['el','red',5],['el','standard',null,true],['el','red',null,true],...['monkey','lizard'].flatMap(track=>['red','standard'].flatMap(staff=>[false,true].map(roles=>['el',staff,3,roles,track])))])
-if(me==='standalone'?pool==='base':typeof me!=='string'||roles)for(const board of ['bird','snake'])for(const n of [2,3,4])test((me==='standalone'?'Standalone · ':me==='mechanic'?'Mechanic · ':me==='journalist'?'Journalist · ':me?'ME · ':'')+(track||'Printed')+' · '+(roles?'Leaders · ':'')+pool+' · '+staff+' · '+board+' · Market and field actions over five rounds · '+n+' players',async()=>{
+for(const me of [false,true,'journalist','mechanic','standalone','falls','tree'])
+for(const [pool,staff,seeds,roles,track] of ['falls','tree'].includes(me)?
+ ['base','el'].flatMap(pool=>['standard','red'].flatMap(staff=>[false,true].map(roles=>[pool,staff,3,roles,me==='tree'?'tree':'waterfall']))):[['base','standard',12],['base','red',2],['el','standard',5],['el','red',5],['el','standard',null,true],['el','red',null,true],...['monkey','lizard'].flatMap(track=>['red','standard'].flatMap(staff=>[false,true].map(roles=>['el',staff,3,roles,track])))])
+if(['falls','tree'].includes(me)||(me==='standalone'?pool==='base':typeof me!=='string'||roles))for(const board of ['bird','snake'])for(const n of [2,3,4])test((me==='tree'?'Tree · ':me==='falls'?'Waterfall · ':me==='standalone'?'Standalone · ':me==='mechanic'?'Mechanic · ':me==='journalist'?'Journalist · ':me?'ME · ':'')+(track||'Printed')+' · '+(roles?'Leaders · ':'')+pool+' · '+staff+' · '+board+' · Market and field actions over five rounds · '+n+' players',async()=>{
  // Every ordered pair plus every 3- and 4-leader group, rotating first seat.
  const selections=orders(n).filter(row=>n===2||row.every(r=>roster.indexOf(r)<4)||row.every((r,i)=>!i||roster.indexOf(row[i-1])<roster.indexOf(r)))
  if(n>2)selections.forEach((row,i)=>{
@@ -101,7 +104,11 @@ if(me==='standalone'?pool==='base':typeof me!=='string'||roles)for(const board o
    }
    if(me==='journalist')options.leaders[(seed+variant)%n]='Journalist'
    if(me==='mechanic')options.leaders[(seed+variant)%n]='Mechanic'
-   if(me==='standalone'){
+   if(['falls','tree'].includes(me)){
+     options.encounters=seed!==0
+     if(roles&&pool==='el'&&seed<2)options.leaders[(seed+variant)%n]=seed?'Mechanic':'Journalist'
+   }
+   if(me==='standalone'||['falls','tree'].includes(me)&&roles&&pool==='base'){
      options.leaders=['Journalist','Mechanic',...(seed%2?['Traveller','Prospector']:['Prospector','Traveller'])].slice(0,n)
      options.leaders.push(...options.leaders.splice(0,(seed+variant)%n))
    }
