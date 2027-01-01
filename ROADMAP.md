@@ -1,6 +1,6 @@
 # Arnak Offline · Expansion roadmap
 
-**Current version — 1.16.0.** Tree Temple, Waterfall Temple, Monkey Temple and Lizard Temple work over either island with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist and Mechanic to the original six. It also has a standalone setup with the Prospector and Traveller for extra seats. The printed tracks and base-only setup remain available.
+**Current version — 1.17.0.** Tree Temple, Waterfall Temple, Monkey Temple and Lizard Temple work over either island with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist and Mechanic to the original six. It also has a standalone setup with the Prospector and Traveller for extra seats. The printed tracks and base-only setup remain available.
 
 **Expedition Leaders review — delivered.** All 72 expanded configurations completed five rounds. See the [release review](EXPEDITION-LEADERS.md#180--release-review) for test coverage, device limitations and two provisional Lizard Temple interpretations.
 
@@ -24,7 +24,13 @@
 
 **1.16.0 delivered.** The [combined review](MISSING-EXPEDITION.md#combined-review) covers 552 setups across the six research tracks, both islands and both staffs. It includes score checks, older backups and an offline upgrade with all three artwork packs.
 
-**Next up is the interface review.** Start with the accumulated feedback for phones, tablets and desktop. Check how quickly a player can return to an interrupted choice, compare payments and inspect another expedition without losing the active seat or board position. Physical device checks remain open. Campaign, solo play and strategy tools stay deferred until the other expansions are in place.
+## Interface review
+
+**1.17.0 delivered.** The [interface update](README.md#changes-in-1170) separates discovery rewards, moves board choices onto the map and keeps turn controls visible. The setup picker separates the supply from leader boards and encounters. Every seat has a deck viewer and the turn aid. Card choices distinguish the hand from cards in play. The Journalist and research tracks have revised artwork placement.
+
+The browser checks covered 552 setup combinations at 320 pixels wide. Tests also cover restoring a discovery and comparing its result with the same uninterrupted action. Phone, tablet and desktop layouts were checked in Chromium emulation. Physical device checks remain open.
+
+**Next up** are the remaining expansions and smaller modules, including Twisted Paths. Campaign, solo play and strategy tools stay deferred until the other expansions are in place.
 
 ## Expedition Leaders release history
 

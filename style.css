@@ -524,7 +524,7 @@ aside{top:64px}
 .roleTitle,.roleInfo,.campTray,.reserveIdol,.roleInfo button{display:flex;align-items:center;gap:7px}
 .roleTitle{justify-content:space-between;margin:9px 0}
 #assignments,.slotGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#assignments label{min-width:0}
+#assignments label{min-width:0;display:flex;flex-direction:column;justify-content:flex-end}
 #assignments label span{overflow-wrap:anywhere}
 #assignments img,#players img,.roleInfo img{width:26px;height:26px;border-radius:50%;vertical-align:middle}
 #assignments img,#players img{margin-right:6px}
@@ -608,10 +608,6 @@ html{scroll-padding-top:62px}
 #dealPreview,#currentGame,#preview{white-space:pre-line;overflow-wrap:anywhere;line-height:1.55}
 #dealPreview{display:block;margin:8px 0 12px;padding:10px 12px;border-left:3px solid var(--gold);background:#142f2b;border-radius:4px;font-size:.9rem}
 
-#options .meSwitch{display:flex;gap:12px;align-items:center;padding:11px 12px;border:1px solid #98805285;border-radius:10px;cursor:pointer;margin:4px 0 12px;line-height:1.35}
-#options .meSwitch:has(:checked){background:#e2b65616;border-color:#c49a51}
-#options #meChoice{width:21px;height:21px;flex:none;margin:0;accent-color:#e4b85c}
-#options .meSwitch small{display:block;font:inherit;font-size:.82rem;letter-spacing:normal;text-transform:none;margin-top:3px;opacity:.85}
 
 /* Keep each decision directly under the corresponding half of the scan. */
 #moves .encFace{width:min(100%,58dvh);margin:8px auto}
@@ -701,3 +697,74 @@ button.chamberSlot{border-color:#bd985b}
 .pedestalArt img{width:77%;max-height:88%}
 .takeIdol img{width:min(90%,86px)}
 @media(max-height:500px){.pedestalArt,.takeIdol img{width:58px}}
+
+/* Setup and reusable expedition controls */
+#settings{width:min(700px,96vw);padding:16px 18px 0}
+.setupSection{min-width:0;margin:13px 0;border:1px solid #477268;border-radius:12px;padding:8px 14px 12px}
+.setupSection legend{font:20px Georgia,serif;color:#ffda9a;padding:0 7px}
+.setupGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.setupGrid label{min-width:0}
+#options .setupSection p{font-size:13px;line-height:1.42;margin:5px 0}
+#options #meInfo{color:#ffda9a}
+#options select:disabled{opacity:.68}
+#options .setupActions{background:var(--deep);position:sticky;bottom:0;padding:9px 0;border-top:1px solid var(--line);z-index:2}
+.setupActions button{min-height:44px}
+#options #dealPreview{margin-bottom:10px}
+#expedition .handCount{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.handCount .sub{margin-right:auto;line-height:1.15}
+.handCount button{font-size:14px;min-height:42px;padding:6px 10px}
+.mat>.deckPile{pointer-events:auto;background:none;border:0;padding:0;min-height:0}
+.mat>.deckPile img{display:block;width:100%}
+.deckList{display:grid;grid-template-columns:repeat(auto-fill,minmax(99px,1fr));gap:12px;align-items:start;margin:15px 0}
+.deckList .tile{position:relative;overflow-wrap:anywhere}
+.deckList .badge{top:3px;right:3px;bottom:auto;font-size:15px}
+#move .zoneTitle{clear:both;font:600 15px system-ui;border-left:4px solid currentColor;border-radius:2px 6px 6px 2px;background:#ffda9a12;padding:9px 12px;margin:12px 0}
+#move .zoneTitle.play{background:#78dac218;color:#a6e5d7}
+.bar:has(#finish:not([hidden])) #turn{background:#163b35;border-color:#48776a;color:#fff4d9}
+#finish[hidden],#quickFree[hidden]{display:none}
+@media(max-width:739px){
+ .bar:has(#finish:not([hidden])) #turn{grid-column:2}
+ #finish{grid-column:3}
+ #active{overflow-wrap:anywhere}
+ #options .setupActions{flex-wrap:nowrap;gap:5px;justify-content:space-between}
+ #options .setupActions button{padding-inline:7px}
+}
+@media(max-width:609px){
+ #settings{padding:10px 11px 0}
+ .setupGrid{grid-template-columns:minmax(0,1fr)}
+ .setupSection{padding:6px 10px 9px}
+ .handCount button{padding:5px 7px;font-size:13px}
+ .handCount .sub{flex:1;min-width:65px;font-size:12px}
+}
+.discoverySteps{display:flex;gap:4px;margin:12px 0;clear:both}
+.discoverySteps span{flex:1;text-align:center;padding:7px 0;background:#173c36;border-radius:6px;color:#bad2c9;font-size:14px}
+.discoverySteps .current{color:#102d27;background:var(--gold);font-weight:700}
+.discoveryArt,.gainLine,.mapTools{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:12px auto}
+.discoveryArt .tile{width:min(49%,192px,27dvh)}
+.discoveryArt.idols .tile{width:min(32%,122px,18dvh)}
+.gainLine span{display:inline-flex;align-items:center;gap:5px;color:#adf2d6;background:#174c42;border-radius:8px;padding:6px 10px;font-weight:650}
+.gainLine .spent{color:#ffdbbe;background:#663e2a}
+.gainLine img{width:24px;max-height:27px;object-fit:contain}
+.gainText{text-align:center;margin:10px auto}
+.mapTools{justify-content:flex-start;gap:6px;margin:6px 0}
+.mapTools button{font-size:14px;padding:6px 10px;min-height:42px;flex:1}
+.choiceMap{position:relative;border-radius:10px;overflow:auto;max-height:57dvh;background:#061e1b;overscroll-behavior:contain}
+.choiceMap[data-view=Research] .scene{max-width:366px}
+.choiceMap .piece.pickSpace,.choiceMap .piece.readyRoute{z-index:3;outline:3px solid #ffdc72;outline-offset:-1px;box-shadow:0 0 0 2px #122e2b,inset 0 0 0 2px #122e2b;background:#ffdc7215;cursor:pointer}
+.choiceMap .pickSpace span{position:absolute;background:#12332c;color:#fff7d8;border:1px solid #ffda84;font-size:clamp(10px,2.4vw,14px);border-radius:8px;top:2%;left:3%;padding:1px 5px}
+.choiceMap .piece:is(.pickSpace,.readyRoute):is(:hover,:focus-visible){outline-color:white;background:#9bf9cd6b}
+#move.selectBoard .panelTop button{color:#ffda9a}
+#move.selectBoard #moveTitle{font-size:21px;margin:9px 0 5px}
+#move.selectBoard #moves>.sub{margin:4px 0 7px}
+@media(max-height:520px) and (min-width:580px){
+ #move.selectBoard #moves{display:grid;grid-template-columns:40% minmax(0,1fr);column-gap:13px;align-content:start}
+ #move.selectBoard #moves>:not(.choiceMap){grid-column:1}
+ #move.selectBoard .choiceMap{grid-column:2;grid-row:1/12;max-height:70dvh}
+}
+@media(max-width:360px){.discoverySteps span{font-size:12px}}
+/* The tracks have shorter printed recesses on each lower tier. */
+.summitTile>img{width:100%;height:100%;position:absolute;inset:0}
+.summitTile .badge{font-size:clamp(9px,1vw,13px);line-height:1.3;right:auto;left:1%;bottom:1%;padding:0 .22em;min-width:1.4em}
+.uprightFall,.piece.cataractCover img{transform:rotate(180deg)}
+.journalistMat .paperMini{top:30.3%;width:11.75%;height:51.3%;aspect-ratio:auto}
+.paperMini>img{height:100%;width:100%;position:absolute;inset:0}

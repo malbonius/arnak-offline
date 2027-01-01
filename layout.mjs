@@ -6,7 +6,7 @@ export const regions={
 export const market=[51,170,290,409,529,648]
 export const sites=[[64,774],[180,740],[295,767],[407,772],[60,612],[176,598],[287,624],[412,627],[63,441],[178,431],[295,415],[409,444]]
 export const camps=[[53,913,71,966],[145,895,162,948],[236,883,254,936],[328,893,345,949],[419,914,435,967]]
-export const temple=[[569,330],[539,363],[600,363],[507,407],[568,407],[628,407]]
+export const temple=[[566,328],[537,369],[598,369],[508,406],[566,406],[626,406]]
 export const research=[[500,866],[576,866],[565,792],[504,720],[567,720],[633,720],[536,651],[508,586],[584,586],[506,518],[626,518]]
 export const resources={tablet:[74,56],arrowhead:[220,56],jewel:[366,56],coin:[74,180],compass:[220,180]}
 // Row, then column. Each rectangle is [centre X, centre Y, width, height].
@@ -41,7 +41,7 @@ export const snakeBonuses=[
 
 // Monkey Temple, measured on the supplied 660 × 1879 reference.
 const monkeyPoint=([x,y])=>[465+x*235/660,306+y*679/1879]
-export const monkeyTiles=[[293,67],[212,181],[380,181],[127,282],[293,282],[459,282]].map(monkeyPoint)
+export const monkeyTiles=[[293,64],[213,178],[381,178],[127,278],[293,278],[459,278]].map(monkeyPoint)
 export const monkeyFeet=[128,226,326,427].map(x=>monkeyPoint([x,427]))
 export const monkeySecrets={3:monkeyPoint([304,1456]),5:monkeyPoint([272,881]),8:monkeyPoint([588,425])}
 export const monkeyAreas=[
@@ -79,7 +79,7 @@ export const lizardAreas=[
 // Waterfall Temple, in the coordinates of the supplied 650 × 1812 preview.
 const fallPoint=([x,y])=>[465+x*235/650,306+y*679/1812]
 export const falls={
- tiles:[[286,69],[211,181],[372,181],[126,279],[287,279],[449,279]].map(fallPoint),
+ tiles:[[286,68],[210,176],[374,176],[125,269],[288,269],[448,269]].map(fallPoint),
  feet:[123,223,322,421].map(x=>fallPoint([x,423])),
  secret:fallPoint([569,430]),
  bonuses:[...[1415,872].flatMap(y=>[134,232,330,430].map(x=>fallPoint([x,y]))),fallPoint([207,566]),fallPoint([439,566])],
@@ -102,7 +102,7 @@ export const falls={
 // Tree Temple centres in the 800 × 2279 scan preview.
 const treePoint=([x,y])=>[465+x*235/800,306+y*679/2279]
 export const branches={
- tiles:[[358,85],[263,225],[466,225],[158,346],[358,346],[560,346]].map(treePoint),
+ tiles:[[360,84],[263,222],[465,222],[159,341],[361,341],[562,341]].map(treePoint),
  feet:[160,279,398,523].map(x=>treePoint([x,526])),
  secret:treePoint([713,523]),
  bonuses:[[143,1941],[295,1941],[553,1941],...[140,277,416,557].map(x=>[x,1387]),[211,703],[553,703]].map(treePoint),

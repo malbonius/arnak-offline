@@ -2,7 +2,7 @@
 
 [Release roadmap](ROADMAP.md) · [Installation](README.md)
 
-**1.16.0 delivered.** The [combined review](#combined-review) completes the standard game milestones. Tree Temple and Waterfall Temple are available on either island with either staff. Both full leaders are playable together or alongside the six Expedition Leaders. The standalone setup also supports the two simple leaders. Select **Encounter sites** in **New setup** to use the five new sites. The shared supply still has its own switch. See the [installation guide](README.md) for the v2 artwork and the single-sheet repair. The five original ZIPs contain 114 source files. The app uses 82 for standard play.
+**1.16.0 delivered.** The [combined review](#combined-review) completes the standard game milestones. Tree Temple and Waterfall Temple are available on either island with either staff. Both full leaders are playable together or alongside the six Expedition Leaders. The standalone setup also supports the two simple leaders. From 1.17.0, set **Encounter sites** to **On** in **New setup** to use the five new sites. Select the supply separately. See the [installation guide](README.md) for the v2 artwork and the single-sheet repair. The five original ZIPs contain 114 source files. The app uses 82 for standard play.
 
 ## Tree Temple
 
@@ -185,7 +185,7 @@ Pages 3–5 and 10 describe the simple leaders as extra seats alongside the Jour
 | Prospector | Ship | Car | Gold Pan and Hat | 2 |
 | Traveller (printed “Traveler”) | Car | Ship | Sturdy Boots and Watch | 2 |
 
-**The Missing Expedition with roles** uses the base supply plus this expansion. Random selection draws from legal arrangements only. All 36 three- and four-seat orders are tested through the game engine. The combined Expedition Leaders roster offers the two full leaders and excludes the simple leaders.
+Choose **Base + Missing Expedition** and set **Player boards** to **Leaders** for this line-up. Random selection draws from legal arrangements only. All 36 three- and four-seat orders are tested through the game engine. The combined Expedition Leaders roster offers the two full leaders and excludes the simple leaders.
 
 ## Scope after standard play
 

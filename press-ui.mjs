@@ -10,7 +10,7 @@ function position(b,j){
 export function attachPapers(mat,a,{make,button,img,ability}){
  a.papers.forEach((face,k)=>{
    const b=button('',()=>ability(k),'paperMini')
-   b.style.left=(66.8+k*15.3)+'%'
+   b.style.left=(66.85+k*15.25)+'%'
    b.setAttribute('aria-label','Open '+sides[k].toLowerCase()+' newspaper')
    if(art[paperArt(face)])b.append(img(paperArt(face),''))
    else b.textContent=sides[k]

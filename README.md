@@ -1,18 +1,22 @@
-# Arnak Offline · 1.16.0
+# Arnak Offline · 1.17.0
 
 Play two to four expeditions on the same device. The app runs locally after the first online visit.
 
-## Update from 1.15.0
+## Update from 1.16.0
 
-1. Extract **Arnak-Offline-1.16.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
-2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.16.0** and **Offline ready**. Existing games retain their original settings and components.
+1. Extract **Arnak-Offline-1.17.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
+2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.17.0** and **Offline ready**. Existing games retain their original settings and components.
 3. If **Artwork → The Missing Expedition** shows **162 / 162 images**, your existing v2 pack is complete. There is no new artwork to install. If you have v1, add **encounters6.png**, **missing-expedition-04-of-05.zip** or the full v2 pack to complete Chapter Four.
 
-## Changes in 1.16.0
+## Changes in 1.17.0
 
-- Backups now check the number of hidden bonuses against actual arrivals at the Lost Temple and on Monkey Temple rows 3 and 5. Saving during a choice, including a free action that interrupts it, keeps the tile available until you choose.
-- Bird and Snake saves reject markers on impossible spaces. Older saves that omit the column still use the leftmost space.
-- When the red moon staff is selected without its artwork, a red marker shows the current round. Tap it to check the red staff rule. Importing the Expedition Leaders pack restores the picture.
+- **Discover in stages.** Collect the idols and resolve the face-up reward. Check what changed, then tap **Reveal site**. Finish the site effect before tapping **Reveal guardian**. Each stage shows your current resources. The changes include any free actions taken during that stage. Close a choice and use **Resolve** to carry on, even after reloading. A discovery already in progress on the older version finishes using its original sequence.
+- **Set up a game.** Choose the supply, player boards, encounter sites and number of expeditions together. Pick the island, research track and staff separately. Selecting a track adds the supply it needs. Removing that supply restores the island’s printed track. Check the summary before dealing.
+- **Inspect a player board.** Select **Deck** or tap the draw pile. Identical cards are grouped alphabetically with their quantities. The next draw stays secret. **Turn & icons** opens the two-sided aid on standard and leader boards. The scans come from the existing Expedition Leaders pack. Without them the app shows a text guide. You can also add just **playerAid1.jpg** and **playerAid2.jpg** under **Artwork → Expedition Leaders**.
+- **Choose a destination.** Use **Actions → Choose on board** to see affordable locations. Effects that target spaces open a highlighted map when the artwork is available. Use **List view** for the alternatives. **Cancel** closes the picker without choosing a target. Earlier payments stand. Use **Resolve** to resume a pending effect.
+- **Check a payment.** Card choices show pictures where available. When either pile is eligible, **In hand** and **In play** have separate headings. Tap a thumbnail to inspect it.
+- **Finish a turn.** After a main action, resolve outstanding effects and check the result. Use **End turn** in the panel or the top bar. When passing is the only action left, **Pass** appears beside **Actions** and asks for confirmation. A confirmed pass ends participation in the round.
+- **Board artwork.** The Journalist’s newspapers and the six temple tile stacks fit their printed spaces more closely. The artwork browser turns the front waterfall tile upright. Both tiles are rotated on Waterfall Temple.
 
 ## Tree Temple
 
@@ -39,12 +43,13 @@ Select **New setup → Research track → Waterfall Temple**. Choose either isla
 
 ## Choose a leader game
 
-In **New setup → Game content**, choose one of the following. Both support two to four seats. You can assign each seat or select **Randomise**. **Encounter sites** remains optional. Export a save before dealing if you want to keep your current game.
+In **New setup → Game content**, select the supply and set **Player boards** to **Leaders**. Assign each seat or select **Randomise**. Encounter sites are optional. Export a save before dealing if you want to keep your current game.
 
-| Game content | Available leaders |
+| Supply | Available leaders |
 | --- | --- |
-| The Missing Expedition with roles | Journalist and Mechanic. At three seats, choose either Prospector or Traveller. At four, use both. This uses the base supply plus The Missing Expedition and a choice of the printed track, Waterfall Temple or Tree Temple. |
-| Expedition Leaders with roles | Select any of the original six leaders. Tick **The Missing Expedition** to add the Journalist and Mechanic to the selection. Both expansion supplies are used when ticked. |
+| Base + Missing Expedition | Journalist and Mechanic. At three seats, choose either Prospector or Traveller. At four, use both. |
+| Base + Expedition Leaders | Any two to four of the original six leaders. |
+| Base + both expansions | Any two to four of the eight full leaders, including the Journalist and Mechanic. |
 
 The Prospector starts with Gold Pan and Hat. The Traveller starts with Sturdy Boots and Watch. These are real items removed from the supply before shuffling. They score while owned and can be exiled. Both leaders use the ordinary player board and may fill any open idol slot. Neither has a blue benefit.
 
@@ -69,7 +74,7 @@ Choose the Journalist in either setup above and select **Deal**.
 
 ## Play with encounters
 
-Open **New setup**, tick **Encounter sites** and select **Deal**. The switch works independently of **The Missing Expedition**, which adds the common supply. Choose either island, either staff and any supported line-up. Export a save first if you want to keep your current game.
+Open **New setup**, set **Encounter sites** to **On** and select **Deal**. This works independently of the supply. Choose either island, either staff and any supported line-up. Export a save first if you want to keep your current game.
 
 - Four level I sites and one level II site join the shuffled stacks. Their appearance depends on the deal. Each has a separate deck. The number on a revealed site shows how many cards remain.
 - Tap the encounter picture to inspect it. Choose **Left · Now** to take the immediate effect or **Right · Keep** to save only the right-hand effect. A lightning symbol means a free action, available immediately if its cost can be paid. Other kept encounters take a later main action.
@@ -78,7 +83,7 @@ Open **New setup**, tick **Encounter sites** and select **Deal**. The switch wor
 
 ### Lizard Temple reference
 
-Choose **New setup → Research track → Lizard Temple**. The app enables the expanded supply automatically. To assign leaders, choose **Expedition Leaders with roles** under **Game content**. Both island sides and both moon staffs work with this track. Selecting **Base game** restores the printed track.
+Choose **New setup → Research track → Lizard Temple**. The app enables the expanded supply automatically. To assign leaders, set **Player boards** to **Leaders**. Both island sides and both moon staffs work with this track. Selecting **Base game** restores the printed track.
 
 - The opening bridges require a boot and resources. Tap a destination, pick a travel source and confirm. The first two glass rewards each offer a coin or compass. The third notebook reward allows an artefact purchase for two compasses less.
 - The first glass to reach row 4 reveals a guardian. Tap it to inspect the cost and boon. A research token on the row lets you challenge it as your main action. The notebook can catch up while the guardian remains. Nobody can move past it until someone defeats it.
@@ -120,12 +125,13 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 ## Release checks
 
-Run `node --test` in the merged folder with Node 22 or later. The 1,313 tests include 552 combinations of content and settings. The new review plays 598 five-round games and restores their final positions. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
+Run `node --test` in the merged folder with Node 22 or later. The 1,320 tests include 552 combinations of content and settings. The combined review plays 598 five-round games with staged discoveries and restores their final positions. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
 
 ## Release history
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
+| 1.16.0 | Combined expansion review, bonus and save checks, and red staff fallback | Required baseline for 1.17.0 |
 | 1.15.0 | Tree Temple, eight pedestals, hidden idols and the artefact gate | Required baseline for 1.16.0 |
 | 1.14.0 | Waterfall Temple, moving waterfalls, hidden sites and the glass shortcut | Required baseline for 1.15.0 |
 | 1.13.0 | Mechanic, machine wheel, Rusty and standalone leader line-ups with the Prospector and Traveller | Required baseline for 1.14.0 |

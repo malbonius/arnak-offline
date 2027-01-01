@@ -93,6 +93,7 @@ function preview(key,id){
     $('#artZoom').hidden=!available
     if(available)picture.src=urls[id]
     else picture.removeAttribute('src')
+    picture.classList.toggle('uprightFall',id==='me-cataract')
     picture.alt=available?part.label:''
     picture.classList.remove('enlarged')
     $('#artZoom').textContent='Enlarge'
@@ -128,6 +129,7 @@ function gallery(key){
     for(const p of rows){
       const b=button('',()=>preview(key,p.id),'artTile')
       const img=new Image()
+      img.classList.toggle('uprightFall',p.id==='me-cataract')
       img.loading='lazy'
       const url=loaded[key][p.cover?p.reverse:p.id]
       if(url){img.src=url;img.alt='';b.append(img)}

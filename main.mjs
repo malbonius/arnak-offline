@@ -1,3 +1,4 @@
+import {siteText} from './engine/missing-effects.mjs'
 import {pedestalIndices,pedestals,gateNames} from './engine/tree.mjs'
 import {cataract,cataractRows,shortcut} from './engine/waterfall.mjs'
 import {machinePanel} from './machine-ui.mjs'
@@ -17,10 +18,11 @@ import {finalResults} from './engine/scoring.mjs'
 import {allCards as catalogue,price} from './engine/catalogue.mjs'
 import {openStore,readSave,exportSave} from './saves.mjs'
 import {assistantText,researchRoutes,researchPoints,arrivalsFor,rewardName,spaceInfo,stackInfo} from './engine/research.mjs'
-import {start,active,guardianReturns,artId,cardName,travel,guardian,actions,step,targets,target,payments,describe,roman} from './engine/field.mjs'
+import {sites as sitesText,start,active,discoveryChanges,guardianReturns,artId,cardName,travel,guardian,actions,step,targets,target,payments,describe,roman} from './engine/field.mjs'
 import {colours,idolNames,idolIndex,bonusNames,playerLabel} from './engine/setup.mjs'
 import {sets} from './art-index.mjs'
-import {initArt,art} from './artwork.mjs'
+import {content,supplyKey,withTrack,deckGroups,boardChoices} from './interface.mjs'
+import {initArt,art,reference} from './artwork.mjs'
 import {branches,falls,views,regions,market,sites,camps,temple,research,resources,researchAreas,footprints,snakeAreas,snakeBonuses,monkeyAreas,monkeyTiles,monkeyFeet,monkeySecrets,lizardAreas,lizardGuard,lizardIdols,lizardBonuses} from './layout.mjs'
 const islandName=g=>g.board==='snake'?'Snake island':'Bird island'
 const overlayArt=g=>g.tree?'me-tree':g.waterfall?'me-waterfall':g.options.track!==g.board?'el-'+g.options.track:null
@@ -270,8 +272,16 @@ function stockBar(){
     const workers=make('span','campCount',p.archaeologists+' in camp')
     stock.append(workers)
   }
-  $('#quickFree').hidden=game.done||!!game.pending||!actions(game).some(a=>a.free)
-  if(game.main&&!game.done&&!game.pending&&$('#quickFree').hidden&&!game.forcePass)$('#meta').textContent='Main action complete'
+  const opts=actions(game),free=opts.some(a=>a.free)
+  const passOnly=!game.done&&!game.pending&&!game.main&&opts.every(a=>a.id==='pass')&&
+    !targets(game).some(t=>!t.reason&&payments(game,t).length)
+  $('#finish').hidden=game.done||!!game.pending||!game.main&&!passOnly
+  $('#finish').textContent=game.main?(game.forcePass?'End & pass':'End turn'):'Pass'
+  $('#finish').title=game.main?(game.forcePass?'End turn and pass for this round':'End this turn'):'Pass for the rest of the round'
+  $('#finish').onclick=game.main?()=>dispatch('end'):confirmPass
+  $('#quickFree').hidden=game.done||!!game.pending||!free||game.main
+  if(game.main&&!game.done&&!game.pending)$('#turn').textContent=free?'Free':'Review'
+  if(game.main&&!game.done&&!game.pending&&!free&&!game.forcePass)$('#meta').textContent='Main action complete'
 }
 function render(replace=false){
   save(replace)
@@ -441,8 +451,18 @@ function renderPlayer(){
     const [type,i]=where.split(':')
     return type==='camp'?game.camps[i].name:'Site '+(+i+1)
   }).join(' · ')))
-  const headingText=p.hand.length+' in hand · '+p.deck.length+' in deck · '+p.play.length+' in play'
-  const counts=make('p','sub handCount',headingText)
+  const counts=make('div','handCount')
+  const deck=()=>viewDeck(p)
+  counts.append(make('span','sub',p.hand.length+' in hand · '+p.play.length+' in play'),
+    button('Deck · '+p.deck.length,deck,'deckOpen'),button('Turn & icons',turnAid,'turnAid'))
+  const pile=mat?.querySelector('.pile')
+  if(pile){
+    const open=button('',deck,'pile deckPile')
+    open.setAttribute('aria-label','View deck · '+p.deck.length+' cards')
+    pile.replaceWith(open)
+    pile.className=''
+    open.append(pile)
+  }
   e.append(counts)
   function row(list,hand){
     const h=make('div',hand&&list.length>=6?'hand sixCards':'hand')
@@ -501,9 +521,32 @@ function renderPlayer(){
     e.append(grid)
   }
 }
-function renderSurface(){
-  const surface=$('#surface'),hint=$('#hint'),view=state.view
-  $('main').classList.toggle('handOnly',view==='Hand')
+function viewDeck(p){
+  panel(playerLabel(p)+' · Deck ('+p.deck.length+')',p.deck.length?'Grouped by card, in alphabetical order. Draw order stays hidden.':'No cards left to draw.')
+  $('#movePlayer').textContent='DECK  /  '+playerLabel(p).toUpperCase()
+  box.querySelectorAll('.stats,.caseText').forEach(el=>el.remove())
+  const grid=make('div','deckList')
+  for(const {name,image,count} of deckGroups(p,artId,cardName)){
+    const b=tile(image,name,'In deck · '+count,true)
+    if(count>1)b.append(make('strong','badge','×'+count))
+    grid.append(b)
+  }
+  box.append(grid)
+}
+function turnAid(){
+  if(art['el-reference-1']||art['el-reference-2'])return reference(art['el-reference-1']?'el-reference-1':'el-reference-2')
+  panel('Turn & icons','Choose one main action. Use free actions before or afterwards, then end your turn.')
+  box.append(make('h3','','Main actions'),make('p','','Dig, discover, overcome a guardian, buy a card, play a main effect, research or pass for the rest of the round.'),
+    make('h3','','Travel'),make('p','','A plane can replace a car, ship or boot. A car or ship can replace a boot. Two coins hire a pilot for one plane.'),
+    make('h3','','Symbols'),make('p','','Lightning means a free action. A crossed card means exile. The upgrade symbol converts a tablet to an arrowhead or an arrowhead to a jewel.'),
+    make('p','sub','Import the Expedition Leaders pack in Artwork to see both sides of the printed aid.'))
+}
+function canDraw(view){
+  return !(['Board','Research'].includes(view)&&overlayArt(game)&&!art[overlayArt(game)]||view==='Market'||!art.board||game.options.me&&missingME()||game.options.encounters&&missingEvents()||game.options.pool==='el'&&missingCommon()||(view!=='Supply'&&game.board==='snake'&&!art.snake))
+}
+function renderSurface(view=state.view,surface=$('#surface'),hint=$('#hint')){
+  const picking=surface!==$('#surface')
+  if(!picking)$('main').classList.toggle('handOnly',view==='Hand')
   surface.dataset.view=view
   surface.replaceChildren()
   hint.replaceChildren()
@@ -512,12 +555,12 @@ function renderSurface(){
     return
   }
   surface.hidden=false
-  if(['Board','Research'].includes(view)&&overlayArt(game)&&!art[overlayArt(game)]||view==='Market'||!art.board||game.options.me&&missingME()||game.options.encounters&&missingEvents()||game.options.pool==='el'&&missingCommon()||(view!=='Supply'&&game.board==='snake'&&!art.snake)){listing(view,surface);return}
+  if(!canDraw(view)){listing(view,surface);return}
   const [left,top,w,h]=regions[view]
   const scene=make('div','scene')
   scene.style.aspectRatio=w+'/'+h
-  if(zoom)scene.style.width=zoom*100+'%'
-  if(whole)scene.style.width='min(100%, calc(var(--room) * '+w/h+'))'
+  if(!picking&&zoom)scene.style.width=zoom*100+'%'
+  if(!picking&&whole)scene.style.width='min(100%, calc(var(--room) * '+w/h+'))'
   const base=img(view==='Supply'?'supply':game.board==='snake'?'snake':'board',view)
   base.className='base'
   Object.assign(base.style,{position:'absolute',width:(view==='Supply'?660:700)*100/w+'%',left:-100*left/w+'%',top:-100*top/h+'%'})
@@ -759,8 +802,10 @@ matchMedia('(max-height:520px) and (min-width:530px)').addEventListener('change'
   $('aside').scrollTop=0
 })
 const staffRule=value=>value==='red'?'Exile the two nearest cards on each side before moving. Round I has only one artefact.':'Exile the nearest card on each side before moving.'
-const standalone=()=>$('#poolChoice').value==='missing'
-const rosterOptions=()=>standalone()?missingRoles.slice(0,+$('#count').value===2?2:4):availableRoles($('#meChoice').checked)
+const modules=()=>content($('#poolChoice').value)
+const playingLeaders=()=>$('#roleChoice').value==='leaders'
+const standalone=()=>playingLeaders()&&modules().pool==='base'
+const rosterOptions=()=>standalone()?missingRoles.slice(0,+$('#count').value===2?2:4):availableRoles(modules().me)
 // Each legal permutation occurs once, including both three-player alternatives.
 function missingOrders(n,partial=[]){
   if(partial.length===n)return missingLineup(partial)?[partial]:[]
@@ -772,7 +817,7 @@ function fitMissing(seat,requested){
   return teams.sort((a,b)=>score(b)-score(a))[0]
 }
 let roster=[...rosterOptions()]
-const playingLeaders=()=>standalone()||$('#poolChoice').value==='leaders'
+
 function dealPreview(){
   const island=$('#boardChoice').value==='snake'?'Snake':'Bird'
   const track=$('#trackChoice').value
@@ -781,9 +826,9 @@ function dealPreview(){
     return {colour,name:name===colour?'':name,role:playingLeaders()?roster[i]:null}
   })
   const temple=track==='printed'?island+' Temple':(track==='tree'?'Tree':track==='waterfall'?'Waterfall':track==='monkey'?'Monkey':'Lizard')+' Temple · '+island+' island'
-  const content=$('#poolChoice').selectedOptions[0].text+(!standalone()&&$('#meChoice').checked?' + The Missing Expedition':'')
+  const content=$('#poolChoice').selectedOptions[0].text
   const staff=$('#staffChoice').selectedOptions[0].text+' moon staff'
-  $('#dealPreview').textContent=[content+($('#encounterChoice').checked?' + Encounters':''),temple,staff].join(' · ')+'\n'+seats(players)
+  $('#dealPreview').textContent=[content+($('#encounterChoice').value==='on'?' + Encounters':''),temple,staff].join(' · ')+'\n'+seats(players)
 }
 function roleFields(){
   const allowed=rosterOptions()
@@ -798,7 +843,7 @@ function roleFields(){
   $('#assignments').replaceChildren(...roster.slice(0,+$('#count').value).map((role,i)=>{
     const label=make('label'),select=make('select')
     label.append(make('span','',draftNames[i]?.trim()||draft[i]))
-    if(!simple(role)&&art[roleArt({role})])label.prepend(img(roleArt({role}),''))
+    if(!simple(role)&&art[roleArt({role})])label.firstChild.prepend(img(roleArt({role}),''))
     select.setAttribute('aria-label','Seat '+(i+1)+' leader')
     for(const r of allowed)select.add(new Option(r,r,false,r===role))
     select.onchange=()=>{
@@ -825,34 +870,36 @@ $('#randomRoles').onclick=()=>{
   }
   roleFields()
 }
-function moduleInfo(){
-  const needsME=standalone()||['waterfall','tree'].includes($('#trackChoice').value)
-  $('#meChoice').disabled=needsME
-  for(const name of ['monkey','lizard'])$('#trackChoice option[value="'+name+'"]').disabled=standalone()
-  if(needsME)$('#meChoice').checked=true
-  const expanded=!standalone()&&$('#poolChoice').value!=='base',staff=$('#staffChoice').value
-  $('#poolInfo').textContent=playingLeaders()?'Choose 2–4 expeditions with the expanded supply. Each seat needs a different leader.':expanded?'Base game and Expedition Leaders components with standard player boards.':'Original cards and tiles.'
-  const me=$('#meChoice').checked
-  if(standalone())$('#poolInfo').textContent='Journalist and Mechanic with the base supply. Add the Prospector or Traveller for three players, or both for four. Their starting items come from the item deck.'
-  else if(playingLeaders())$('#poolInfo').textContent+=me?' The Journalist and Mechanic are available.':' Tick The Missing Expedition to add the Journalist and Mechanic.'
-  $('#meInfo').hidden=!me
-  $('#meInfo').textContent=(expanded?'Both expansions':'Base game and The Missing Expedition')+' · '+(expanded?'79 items and 60 artefacts':'61 items and 48 artefacts')+'.'+(me&&missingME()?' Add The Missing Expedition pack in Artwork for all pictures.':'')
-  if($('#encounterChoice').checked){
-    $('#meInfo').hidden=false
-    $('#meInfo').textContent=(me?$('#meInfo').textContent+' ':'')+'Four level I sites and one level II site.'+(missingEvents()?' Add the v2 artwork or repair v1 with encounters6.png.':'')
-  }
+function moduleInfo(message=''){
+  const {pool,me}=modules(),expanded=pool==='el',staff=$('#staffChoice').value
+  const allowed=expanded||me
+  if(!allowed)$('#roleChoice').value='standard'
+  $('#roleChoice').disabled=!allowed
+  const help=!allowed?'Add an expansion to use leaders.':standalone()?
+    'Journalist and Mechanic. Add the Prospector or Traveller for a third seat and both for four.':
+    playingLeaders()?(me?'Choose from all eight leaders.':'Choose from six Expedition Leaders.'):'Standard player boards with the selected supply.'
+  const counts=expanded?(me?'79 items and 60 artefacts':'58 items and 47 artefacts'):me?'61 items and 48 artefacts':'40 items and 35 artefacts'
+  $('#poolInfo').textContent=counts+'. '+help
+  const notes=[message]
+  if(me&&missingME())notes.push('Add The Missing Expedition artwork for all pictures.')
+  if($('#encounterChoice').value==='on'&&missingEvents())notes.push('Encounter art needs The Missing Expedition v2 or the missing sheet.')
+  $('#meInfo').textContent=notes.filter(Boolean).join(' ')
+  $('#meInfo').hidden=!$('#meInfo').textContent
   $('#staffInfo').textContent=staffRule(staff)
   if(expanded&&missingCommon()||staff==='red'&&!art['el-staff'])$('#staffInfo').textContent+=' Add the Expedition Leaders pack in Artwork for all pictures.'
 }
 $('#poolChoice').onchange=()=>{
-  if((standalone()||$('#poolChoice').value==='base')&&!['waterfall','tree'].includes($('#trackChoice').value))$('#trackChoice').value='printed'
-  boardInfo();moduleInfo();orderFields()
+  const track=$('#trackChoice'),key=$('#poolChoice').value
+  const reset=withTrack(key,track.value)!==key
+  if(reset)track.value='printed'
+  boardInfo();moduleInfo(reset?'Returned to the printed track to match this supply.':'');orderFields()
 }
 $('#trackChoice').onchange=()=>{
-  if(['monkey','lizard'].includes($('#trackChoice').value)&&$('#poolChoice').value==='base')$('#poolChoice').value='el'
-  boardInfo();moduleInfo();orderFields()
+  const pool=$('#poolChoice'),previous=pool.value
+  pool.value=withTrack(previous,$('#trackChoice').value)
+  boardInfo();moduleInfo(previous!==pool.value?'Added the supply required by this track.':'');orderFields()
 }
-$('#encounterChoice').onchange=$('#meChoice').onchange=()=>{moduleInfo();roleFields()}
+$('#encounterChoice').onchange=$('#roleChoice').onchange=()=>{moduleInfo();roleFields()}
 $('#staffChoice').onchange=()=>{moduleInfo();dealPreview()}
 let draft=[],draftNames=[]
 function boardInfo(){
@@ -897,10 +944,11 @@ function orderFields(){
 $('#new').onclick=()=>{
   draftNames=game.players.map(p=>p.name||'')
   draft=[...state.order,...colours.filter(c=>!state.order.includes(c))]
-  $('#meChoice').checked=!!game.options.me
-  $('#poolChoice').value=game.options.leaders[0]?(game.options.pool==='el'?'leaders':'missing'):game.options.pool
+  $('#poolChoice').value=supplyKey(game.options)
+  $('#roleChoice').value=game.options.leaders[0]?'leaders':'standard'
+  $('#count').value=state.n
   roster=game.options.leaders[0]?[...game.options.leaders]:[...rosterOptions()]
-  $('#encounterChoice').checked=!!game.options.encounters
+  $('#encounterChoice').value=game.options.encounters?'on':'off'
   $('#staffChoice').value=game.options.staff
   $('#trackChoice').value=overlayArt(game)?game.options.track:'printed'
   moduleInfo()
@@ -917,9 +965,10 @@ $('#random').onclick=()=>$('#seed').value=crypto.getRandomValues(new Uint32Array
 $('#options').onsubmit=e=>{
   e.preventDefault()
   const n=+$('#count').value,s=+$('#seed').value,order=draft.slice(0,n)
-  const config=playingLeaders()?{pool:standalone()?'base':'el',leaders:roster.slice(0,n)}:{pool:$('#poolChoice').value}
-  if($('#meChoice').checked)config.me=true
-  if($('#encounterChoice').checked)config.encounters=true
+  const config={pool:modules().pool}
+  if(playingLeaders())config.leaders=roster.slice(0,n)
+  if(modules().me)config.me=true
+  if($('#encounterChoice').value==='on')config.encounters=true
   if($('#trackChoice').value!=='printed')config.track=$('#trackChoice').value
   game=start(n,s,order,$('#boardChoice').value,{...config,staff:$('#staffChoice').value})
   game.players.forEach((p,i)=>{
@@ -961,9 +1010,11 @@ if('serviceWorker' in navigator){
 
 // Turn panel. Browsing and selecting a proposed payment never change game state.
 const move=$('#move'),box=$('#moves')
-const choiceTitle={idolRefresh:'Refresh an assistant',keep:'Keep or discard',discard:'Discard for a jewel',upgrade:'Upgrade a resource',exile:'Exile a card',draw:'Draw a card',choice:'Choose a site reward'}
+const choiceTitle={discovery:'Continue discovery',idolRefresh:'Refresh an assistant',keep:'Keep or discard',discard:'Discard for a jewel',upgrade:'Upgrade a resource',exile:'Exile a card',draw:'Draw a card',choice:'Choose a site reward'}
 function panel(title,subtitle=''){
   const p=active(game)
+  move.classList.remove('selectBoard')
+  move.querySelector('[data-close]').textContent='Close'
   $('#movePlayer').textContent=(game.done?trackFor(game).name.toUpperCase():game.pending?.kind==='returnFear'?'ALL EXPEDITIONS':playerLabel(p).toUpperCase())+'  /  ROUND '+roman[game.round]
   box.replaceChildren(Object.assign(make('h2','',title),{id:'moveTitle',tabIndex:-1}))
   if(subtitle)box.append(make('p','sub',subtitle))
@@ -1061,7 +1112,12 @@ function researchBoard(piece){
   }
   for(const [col,t] of game.temple.entries()){
     const s=stackInfo(game,col),label=locationName(s)+' · '+t.count+' left'
-    target(piece(t.count?templeArt(s):'',label,...(game.tree?branches.tiles:water?falls.tiles:monkey||lizard?monkeyTiles:temple)[col],56,'',String(t.count),27),s)
+    const [x,y]=(game.tree?branches.tiles:water?falls.tiles:monkey||lizard?monkeyTiles:temple)[col]
+    const height=col===0?34:col<3?29:24
+    const stack=piece(t.count?templeArt(s):'',label,x,y,54,'',String(t.count),height)
+    stack.classList.add('summitTile')
+    stack.style.aspectRatio='54/'+height
+    target(stack,s)
   }
   const left=game.templeBonuses.length
   const stack=piece(left&&art.researchBack?'researchBack':'','Lost Temple bonuses',...(game.tree?branches.secret:water?falls.secret:monkey||lizard?monkeySecrets[8]:[672,458]),34,
@@ -1367,6 +1423,15 @@ function showExile(){
     }
   }
 }
+function groupedOptions(opts,back){
+  for(const [zone,name] of [['hand','In hand'],['play','In play']]){
+    const cards=opts.filter(a=>a.zone===zone)
+    if(!cards.length)continue
+    box.append(make('h3','zoneTitle '+zone,name+' · '+cards.length))
+    for(const a of cards)option(a,back)
+  }
+  for(const a of opts)if(!a.zone)option(a,back)
+}
 function option(a,back){
   const b=button(nice(a.label),()=>dispatch(a.id,back),'option')
   const face=assistantFace(a.image,a.goldFace)
@@ -1382,14 +1447,14 @@ function option(a,back){
 }
 function dispatch(cmd,back){
   const before=game,old=before.active
-  game=step(game,cmd)
+  game=step(game,cmd,{staged:true})
   state.i=game.active
   $('#detail').close()
   const surface=$('#surface'),x=surface.scrollLeft,y=surface.scrollTop
   render()
   surface.scrollTo(x,y)
   if(game.done||game.pending)return menu()
-  if(back)return back()
+  if(back&&!(!before.main&&game.main))return back()
   if(cmd==='pass'||cmd==='end'||before.pending?.kind==='keep'){
     move.close()
     if(old!==game.active||game.round!==before.round){
@@ -1400,8 +1465,60 @@ function dispatch(cmd,back){
     }
     return
   }
-  if(game.main)return result()
+  if(game.main){
+    const i=before.discovery?.i,s=game.sites[i]
+    if(s?.guardian&&!before.sites[i].guardian)return guardianResult(i)
+    return result()
+  }
   move.close()
+}
+const changeLabels={coin:'Coins',compass:'Compasses',tablet:'Tablets',arrowhead:'Arrowheads',jewel:'Jewels',idols:'Idols',hand:'Hand',fear:'Fear cards',fearTiles:'Fear tiles',tiles:'Temple tiles',ready:'Ready assistants'}
+function discoveryStrip(stage,i){
+  const strip=make('div','discoverySteps')
+  for(const [key,name] of [['idol','1 · Idols'],['site','2 · Site'],['guardian','3 · Guardian']]){
+    const label=make('span',stage===key?'current':'',name)
+    if(key===stage)label.setAttribute('aria-current','step')
+    strip.append(label)
+  }
+  box.append(strip)
+  const change=make('div','gainLine')
+  for(const [k,n] of discoveryChanges(game)){
+    const chip=make('span',n<0?'spent':'')
+    if(art[k]&&['coin','compass','tablet','arrowhead','jewel'].includes(k))chip.append(img(k,changeLabels[k]))
+    else chip.append(changeLabels[k]+' ')
+    chip.append((n>0?'+':'')+n)
+    change.append(chip)
+  }
+  if(change.children.length)box.append(change)
+}
+function discoveryPanel(q){
+  if(q.stage==='guardian')return guardianResult(q.i,true)
+  const site=game.sites[q.i],idol=q.stage==='idol',face=game.discovery.face
+  panel((idol?(site.level===2?'Two idols collected':'Idol collected'):'Site activated')+' · Site '+(q.i+1))
+  discoveryStrip(q.stage,q.i)
+  const label=idol?idolNames[idolIndex(face)]:describe(siteText(active(game),sitesText[site.tile]))
+  const images=make('div',idol?'discoveryArt idols':'discoveryArt')
+  for(const id of idol?[face,...(site.level===2?['idolTokenBack']:[])]:[site.tile]){
+    if(art[id])images.append(tile(id,id==='idolTokenBack'?'Second idol · no effect':label))
+  }
+  box.append(images,make('p','gainText',idol?label+(site.level===2?' · Only the face-up idol gives a reward.':''):label))
+  if(!idol&&!discoveryChanges(game).length)box.append(make('p','sub','Site effect resolved. No change to your resource totals.'))
+  const next=actions(game)[0]
+  box.append(button(!idol&&!game.guardians.length?'Finish discovery':next.label,()=>dispatch(next.id),'gold wide revealNext'))
+}
+function guardianResult(i,queued=false){
+  const id=game.sites[i].guardian,g=guardian(id)
+  panel('Guardian revealed · Site '+(i+1))
+  discoveryStrip('guardian',i)
+  const artBox=make('div','discoveryArt')
+  if(art[id])artBox.append(tile(id,'Guardian',describe(g.cost)+' · '+g.boon))
+  box.append(artBox,make('p','gainText','Overcome · '+describe(g.cost)),make('p','gainText','Boon · '+g.boon))
+  if(queued)box.append(button('Continue',()=>dispatch('reveal:guardian'),'gold wide'))
+  else{
+    box.append(endButton())
+    if(actions(game).some(a=>a.free))box.append(button('Free actions',()=>menu('free'),'wide'))
+    box.append(button('Review action',result,'wide'))
+  }
 }
 function endButton(){
   return button(game.forcePass?'End turn and pass':'End turn',()=>dispatch('end'),'gold wide')
@@ -1424,7 +1541,7 @@ function boon(w){
   showPiece(w.id,power)
   const opts=actions(game).filter(a=>a.id.startsWith(w.id+':'))
   if(!opts.length)box.append(make('p','', ['ship','plane','car'].includes(power)?'Choose this boon as payment at a site.':'No available target.'))
-  for(const a of opts)option(a)
+  groupedOptions(opts)
 }
 function freeOptions(back){
   const opts=actions(game).filter(a=>a.free)
@@ -1432,10 +1549,13 @@ function freeOptions(back){
   let group=''
   if(opts.some(a=>a.id.startsWith('publish:')||a.id.startsWith('write:')))box.append(button('Write or publish an article',()=>leaderMenu(active(game)),'gold wide'))
   if(active(game).role&&opts.some(a=>a.id.startsWith('slot:')))box.append(button('Use an idol · choose slot',()=>idolMenu(),'wide'))
+  let zone
   for(const a of opts){
     if(a.id.startsWith('write:')||a.id.startsWith('publish:')||active(game).role&&a.id.startsWith('slot:'))continue
     const type=a.id.startsWith('encounter:')?'Kept encounters':a.id.startsWith('eagle:')?'Return the eagle':a.id.startsWith('slot')?'Idols · Fill the leftmost slot':/^((el|me)-)?guardian/.test(a.id)?'Guardian · '+guardian(a.id.split(':')[0]).boon:a.id.startsWith('assist:')?'Assistants':'Play a free card'
-    if(group!==type){group=type;box.append(make('h3','',type))}
+    if(group!==type){group=type;zone=null;box.append(make('h3','',type))}
+    if(a.zone&&a.zone!==zone)box.append(make('h3','zoneTitle '+a.zone,a.zone==='hand'?'In hand':'In play'))
+    zone=a.zone
     option(a,back)
   }
 }
@@ -1446,6 +1566,7 @@ function menu(mode){
     showResults(game,hues,inspect)
     return
   }
+  if(q?.kind==='discovery')return discoveryPanel(q)
   if(q?.kind==='widget'||['silverGear','goldGear'].includes(q?.op))return leaderMenu(p)
   if(q?.kind==='returnFear'){
     panel(q.title,'The archaeologists return together. Choose who takes the next Fear card (−1 VP). Each remaining penalty after the deck runs out is a Fear tile (−2 VP).')
@@ -1454,7 +1575,14 @@ function menu(mode){
     return
   }
   if(q){
+    if(mode!=='list'&&focusChoices(q,actions(game).filter(a=>!a.free)))return
     panel(q.title||choiceTitle[q.kind],q.op==='encounter'?'':q.kind==='keep'?'Discard individual cards, then keep the rest. You will draw back up to '+(p.calendar?'six.':'five.'):'Finish this choice before continuing. You can reopen it with Resolve.')
+    if(game.discovery){
+      const {stage,i,face}=game.discovery
+      discoveryStrip(stage,i)
+      if(stage==='idol')showPiece(face,idolNames[idolIndex(face)]+' idol')
+      if(stage==='site'&&game.sites[i].tile&&q.i!==i)showPiece(game.sites[i].tile,'Site '+(i+1))
+    }
     if(['mineResearch','journal','blade','idolResearch'].includes(q.op))box.append(button('View research routes',()=>researchMenu(),'wide'))
     if(q.op==='feature')box.append(make('p','flag',p.press.features.length+' features left · '+(actions(game).some(a=>a.trip)?'Pay a plane or skip.':'No plane available. You can use free actions or skip.')))
     if(q.op==='encounter'){
@@ -1549,7 +1677,7 @@ function menu(mode){
       paymentPicker(choices[0].trip.target,rows,()=>menu())
       for(const a of choices)if(!a.trip)option(a)
     }else if(choices.some(a=>a.trip))tripDestinations(choices)
-    else for(const a of choices)option(a)
+    else groupedOptions(choices)
     if(q.kind!=='keep'&&actions(game).some(a=>a.free)){
       const d=make('details')
       d.append(make('summary','','Free actions during this effect'))
@@ -1588,7 +1716,17 @@ function menu(mode){
       if(id===p.archive?.[0])box.append(make('h3','','Archive'))
       const opt=buys.find(a=>a.image===id)
       if(opt)option(opt)
-      else box.append(button(labels[id]+' · '+price(catalogue[id])+' · Inspect',()=>marketCard(id),'wide'))
+      else{
+        const inspectCard=button(labels[id]+' · '+price(catalogue[id])+' · Inspect',()=>marketCard(id),'option')
+        if(!art[id])box.append(inspectCard)
+        else{
+          const pair=make('div','actionPair'),face=tile(id,labels[id])
+          face.classList.add('inspectSmall')
+          face.onclick=()=>marketCard(id)
+          pair.append(face,inspectCard)
+          box.append(pair)
+        }
+      }
     }
     box.append(button('Back to actions',()=>menu(),'wide'))
   },'wide'))
@@ -1596,7 +1734,7 @@ function menu(mode){
     box.append(make('h3','','Play for effect'))
     plays.forEach(a=>option(a))
   }
-  const all=targets(game)
+  const all=targets(game),destinations=[]
   for(const [type,heading] of [['guard','Overcome a guardian'],['camp','Dig at camp'],['site','Island sites']]){
     const group=all.filter(t=>t.type===type&&(type!=='camp'||!t.slot)||type==='guard'&&['campGuard','templeGuard'].includes(t.type))
     if(!group.length)continue
@@ -1605,7 +1743,11 @@ function menu(mode){
     for(const t of group){
       const available=type==='camp'?all.filter(a=>a.type==='camp'&&a.i===t.i&&!a.reason):t.reason?[]:[t]
       const ready=available.some(a=>payments(game,a).length)
-      if(ready)count++
+      if(ready){
+        count++
+        const kind=t.type==='guard'?'site':t.type==='campGuard'?'camp':t.type
+        destinations.push({location:t,where:kind+':'+t.i,label:t.label})
+      }
       const b=button(type==='camp'?game.camps[t.i].name:t.label,()=>locationMenu(t.type,t.i),'place'+(ready?' payable':''))
       const detail=available.length?available.map(a=>describe(a.cost)).join(' / '):t.reason
       b.append(make('span','sub',detail+(type==='site'?' · '+t.note:'')))
@@ -1613,6 +1755,9 @@ function menu(mode){
       section.append(b)
     }
     box.append(make('h3','',heading+' · '+count+' available'),section)
+  }
+  if(destinations.length&&canDraw(destinations.some(a=>a.location.type==='templeGuard')?'Board':'Island')){
+    shortcuts.append(button('Choose on board',()=>focusChoices({title:'Affordable destinations'},destinations,()=>menu()),'wide findDestination'))
   }
 }
 function confirmPass(){
@@ -1706,6 +1851,10 @@ function leaderMenu(p,k=0){
   for(const free of [true,false]){
     const group=opts.filter(a=>a.free===free)
     if(group.length)box.append(make('h3','',free?'Free actions':'Main action'))
+    if(!captain&&!free&&group.length&&canDraw('Island')){
+      const picks=group.map(a=>({...a,where:'site:'+a.id.split(':').at(-1)}))
+      box.append(button('Choose a site on the board',()=>focusChoices({title:'Return the eagle'},picks,()=>leaderMenu(p)),'gold wide'))
+    }
     for(const a of group)option(a)
   }
   if(!captain&&p.eagle>=3&&!game.main&&!game.pending&&!opts.some(a=>!a.free))
@@ -1769,7 +1918,7 @@ function paymentPicker(t,rows,back,chosen=[],snack=null){
   if(rows[0].pay.gate){
     const exile=rows[0].pay.gate==='exileArtefact'
     box.append(make('p','payPrompt',chosen.length?'Review your payment':exile?'Choose an artefact to exile.':'Choose an unused guardian. Its boon will be lost.'))
-    const grid=make('div','payGrid')
+    const grids=new Map()
     for(const r of rows){
       const id=r.pay.ids[0]
       if(chosen.length&&!chosen.includes(id))continue
@@ -1782,9 +1931,14 @@ function paymentPicker(t,rows,back,chosen=[],snack=null){
       if(art[id])image.append(img(id))
       else image.append(make('strong','',exile?'Artefact':'Guardian'))
       b.append(image,make('span','payName',exile?catalogue[id].name:guardian(id).boon),make('span','payTravel',exile?(r.pay.zone==='hand'?'In hand':'In play'):'Turn face down'))
-      grid.append(b)
+      const zone=exile?r.pay.zone:'boons'
+      if(!grids.has(zone))grids.set(zone,make('div','payGrid'))
+      grids.get(zone).append(b)
     }
-    box.append(grid)
+    for(const zone of ['hand','play','boons'])if(grids.has(zone)){
+      if(exile)box.append(make('h3','zoneTitle '+zone,zone==='hand'?'In hand':'In play'))
+      box.append(grids.get(zone))
+    }
     if(chosen.length){
       const r=rows.find(r=>r.pay.ids[0]===chosen[0])
       box.append(make('p','payTotal',r.pay.label+(r.pay.fixed.length?' · Spend '+resourceList(r.pay.fixed):'')))
@@ -1848,6 +2002,77 @@ function paymentPicker(t,rows,back,chosen=[],snack=null){
   if(chosen.length)box.append(button('Cancel',back,'wide'))
 }
 // A travel effect can offer dozens of payments. Show each destination once.
+// The picker uses an independent board view. Closing it leaves the original
+// view, magnification and scroll position intact. Only legal commands are live.
+function focusChoices(q,choices,list=()=>menu('list')){
+  if(!art.board)return false
+  const research=['mineResearch','journal','blade','idolResearch','tales'].includes(q.op)
+  const groups=boardChoices(choices)
+  if(!research&&!groups.size)return false
+  const combined=groups.has('templeGuard:4')
+  const view=combined?'Board':research||q.op==='idolTile'?'Research':'Island'
+  if(!canDraw(view))return false
+  const map=make('div','choiceMap')
+  renderSurface(view,map,make('div'))
+  const scene=map.querySelector('.scene')
+  if(!scene)return false
+  const live=[]
+  for(const b of scene.querySelectorAll('button')){
+    if(research&&b.classList.contains('readyRoute')){
+      live.push(b)
+      continue
+    }
+    b.tabIndex=-1
+    b.setAttribute('aria-hidden','true')
+    b.style.pointerEvents='none'
+    b.classList.remove('readyRoute','nextRoute')
+    b.onclick=null
+  }
+  const [left,top,width,height]=regions[view]
+  const tiles=game.tree?branches.tiles:game.waterfall?falls.tiles:game.monkeyArtefact||game.lizard?monkeyTiles:temple
+  const again=()=>focusChoices(q,choices,list)
+  for(const [key,opts] of groups){
+    const [type,n]=key.split(':'),i=Number(n),camp=type==='camp',stack=type==='stack',guard=type==='templeGuard'
+    const [x,y]=camp?camps[i]:stack?tiles[i]:guard?lizardGuard:sites[i]
+    const label=camp?game.camps[i].name:stack?'Temple stack '+(i+1):guard?'Lizard Temple guardian':'Site '+(i+1)
+    const b=button('',()=>{
+      const dest=opts[0].location
+      if(dest)return locationMenu(dest.type,dest.i,again)
+      panel(label,'Check the effect before confirming.')
+      if(opts.some(a=>a.trip))tripDestinations(opts)
+      else groupedOptions(opts)
+      box.append(button('Back to board',again,'wide'))
+    },'piece pickSpace')
+    b.setAttribute('aria-label',label+' · '+opts[0].label)
+    b.title=opts[0].label
+    Object.assign(b.style,{left:(x-left)*100/width+'%',top:(y-top-(camp||guard||stack?0:16))*100/height+'%',
+      width:(stack?54:camp?77:86)*100/width+'%',height:(stack?25:camp?111:100)*100/height+'%'})
+    if(!stack)b.append(make('span','',guard?'Fight':camp?'Camp '+(i+1):String(i+1)))
+    scene.append(b)
+    live.push(b)
+  }
+  if(!live.length)return false
+  panel(q.title||'Choose a space')
+  move.classList.add('selectBoard')
+  move.querySelector('[data-close]').textContent='Cancel'
+  if(q.op==='peekGuard'&&game.guardians.length)showPiece(game.guardians[0],'Next guardian')
+  if(q.op==='volcano')box.append(make('p','flag','Activate a site, then remove it and its guardian and reveal a replacement idol.'))
+  if(q.op==='confused')box.append(make('p','flag','The bottom level I tile replaces the camp reward.'))
+  if(q.op==='treeCopy'||q.op==='copyIdol')box.append(make('p','flag','Use the face-up effect. Leave the idol on the site.'))
+  const tools=make('div','mapTools')
+  tools.append(button('List view',list))
+  if(game.pending&&actions(game).some(a=>a.free))tools.append(button('Free actions',()=>{
+    panel('Free actions')
+    freeOptions()
+    box.append(button('Back to board',again,'wide'))
+  }))
+  const other=choices.filter(a=>!a.where&&!a.trip&&(!research||a.id.endsWith(':skip')||/^(Skip|Continue)/.test(a.label)))
+  for(const a of other)tools.append(button(a.label,()=>dispatch(a.id)))
+  box.append(tools,make('p','sub','Select a highlighted space. Cancel closes this view without choosing.'),map)
+  const first=live[0]
+  map.scrollTop=first.offsetTop-map.clientHeight/2
+  return true
+}
 function tripDestinations(choices){
   const groups=new Map()
   for(const a of choices){
@@ -1873,14 +2098,15 @@ function tripDestinations(choices){
   box.append(grid)
   for(const a of choices)if(!a.trip)option(a)
 }
-function locationMenu(type,i){
-  const camp=type==='camp'||type==='campGuard',s=game.sites[i],again=()=>locationMenu(type,i)
+function locationMenu(type,i,boardBack){
+  const camp=type==='camp'||type==='campGuard',s=game.sites[i],again=()=>locationMenu(type,i,boardBack)
   const temple=type==='templeGuard'
   if(!camp&&!temple&&!s.face&&!s.tile)return menu()
   const list=temple?[templeTarget()]:camp?[target(game,'camp',i),target(game,'camp',i,1)]:[target(game,'site',i)]
   if(camp&&game.camps[i].guardian)list.unshift(target(game,'campGuard',i))
   if(!camp&&!temple&&s.guardian)list.unshift(target(game,'guard',i))
   panel(temple?'Temple guardian':camp?game.camps[i].name:'Island site '+(i+1),camp?'Choose an open worker space.':'Choose a payment to review it before committing.')
+  if(boardBack)box.append(button('Back to board',boardBack,'wide boardBack'))
   if(!camp&&!temple){
     const writer=game.players.find(p=>p.press)
     if(writer?.press.sites[i]){
@@ -1914,7 +2140,7 @@ function locationMenu(type,i){
   }
   if(!game.done)box.append(button(game.pending?'Back to choice':'Back to actions',()=>menu(),'wide'))
 }
-$('#turn').onclick=()=>menu()
+$('#turn').onclick=()=>menu(game.main&&!game.pending&&actions(game).some(a=>a.free)?'free':undefined)
 $('#log').onclick=()=>{
   panel('Game log','Seed '+game.seed+' · Most recent first')
   if(!game.log.length)box.append(make('p','','No actions yet.'))

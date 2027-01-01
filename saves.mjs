@@ -24,8 +24,9 @@ const sameBag=(a,b)=>a.length===b.length&&JSON.stringify([...a].sort())===JSON.s
 const bonus=x=>typeof x==='string'&&/^bonus[0-5]$/.test(x)
 const resource=['coin','compass','jewel','tablet','arrowhead']
 function pending(q,n){
- check(['effect','widget','keep','returnFear','draw','choice','exile','upgrade','idolRefresh','discard'].includes(q.kind))
- if(q.kind==='returnFear')check(list(q.needs,n)&&q.needs.every(x=>int(x,5)))
+ check(['discovery','effect','widget','keep','returnFear','draw','choice','exile','upgrade','idolRefresh','discard'].includes(q.kind))
+ if(q.kind==='discovery')check(int(q.i,11)&&['idol','site','guardian'].includes(q.stage))
+ else if(q.kind==='returnFear')check(list(q.needs,n)&&q.needs.every(x=>int(x,5)))
  else if(q.kind==='effect'){
    check(typeof q.op==='string'&&typeof q.title==='string')
    if(q.op==='darkPick')check(list(q.drawn)&&q.drawn.length>0&&[1,2].includes(q.left)&&q.drawn.every(c=>c.type!=='fear'&&c.id!=='el-starter-10'))
@@ -125,6 +126,19 @@ export function validate({n,s,i,order,view,game:g}){
  }else check(g.lizard===undefined)
  const scores=g.players.filter(p=>p.glass===8).map(p=>p.templeScore)
  check(sameBag(scores,arrivalsFor(g).slice(0,scores.length)))
+ const reveal=g.pending?.kind==='discovery'?g.pending:null
+ if(g.discovery!==undefined){
+   const {i,stage,face,before}=g.discovery,site=g.sites[i]
+   check(g.main&&g.pending&&int(i,11)&&site.face===null&&face===expectedFaces[i]&&!!face)
+   check(['idol','site','guardian'].includes(stage)&&!site.guardian)
+   check(before&&[...resource,'idols','fearTiles','hand','fear','tiles','ready'].every(k=>int(before[k])))
+   const waiting=(...ops)=>[g.pending,...g.effects.map(q=>q.op==='resume'?q.value:null)].some(q=>q?.i===i&&ops.includes(q.op))
+   if(reveal)check(reveal.i===i&&reveal.stage===stage&&stage!=='guardian')
+   if(stage==='idol')check(!site.tile&&g.siteDecks[site.level-1].length)
+   if(stage==='site')check(site.tile||waiting('scoutOffer','scoutPick'))
+   if(stage==='guardian')check(site.tile&&waiting('trackOffer','trackPick'))
+ }else if(reveal)check(reveal.stage==='guardian'&&g.sites[reveal.i].guardian&&g.effects.length)
+ check(!g.effects.some(q=>q.op==='resume'&&q.value.kind==='discovery'))
  let idols=0
  for(const c of g.camps){
    check(list(c.workers,2)&&typeof c.name==='string'&&typeof c.blocked==='boolean')

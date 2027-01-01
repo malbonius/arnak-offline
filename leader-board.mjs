@@ -41,7 +41,7 @@ export function leaderBoard(p,game,container,ui){
  const help=button('Player aid',()=>art[ref]?reference(ref):inspect(null,p.role,guide[p.role]))
  if(art[roleArt(p)])help.prepend(img(roleArt(p),p.role))
  info.append(help)
- if(art['el-reference-1'])info.append(button('Icons',()=>reference('el-reference-1')))
+
  const use=button(roleLabel(p),ability,ready?'available':'')
  use.title=guide[p.role]
  info.append(use)
