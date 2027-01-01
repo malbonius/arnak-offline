@@ -1,3 +1,4 @@
+import {tpChoice} from './twisted.mjs'
 import {pedestals,pedestalIndices} from './tree.mjs'
 import {gearChoices,turnWheel,rusty,ordinaryTeam} from './mechanic.mjs'
 import {pressActions,pressChoice} from './journalist.mjs'
@@ -169,9 +170,9 @@ export function cardActions(g,api,add){
    if(!a.used&&(free||main)){
      const power=assistantPower(a.id,a.gold)
      if(!free&&!offers(g,shopping[power]).some(o=>o.afford))return
-     if((power==='draw'||power==='drawDiscard')&&!p.deck.length)return
+     if((power==='draw'||power==='bottom'||power==='drawDiscard')&&!p.deck.length)return
      if((power==='coinTrade'||power==='coinChoice')&&!p.coin)return
-     if(['bootTrade','scholar'].includes(power)&&!api.payments(g,{cost:'boot'}).length)return
+     if(['bootTrade','bootJewel','scholar'].includes(power)&&!api.payments(g,{cost:'boot'}).length)return
      if(power==='upgrade'&&!p.tablet&&!p.arrowhead)return
      if(power==='exile'&&!p.hand.length&&!p.play.length&&!p.fearTiles)return
      add('assist:'+a.id,(a.id===rusty?'Rusty · ':'')+(a.gold?'Gold':'Silver')+' assistant · '+assistantText(a.id,a.gold),()=>{
@@ -587,11 +588,17 @@ export function effectChoices(g,api,add){
      a.used=false
    },a.id,op==='promote'||a.gold)
    required=op==='promote'
- }else if(op==='bootTrade'){
+ }else if(tpChoice[op]){
+   const [gain,travel]=tpChoice[op]
+   option('Gain '+api.describe(gain),()=>more(gain),gain.split(' ')[0])
+   option('Travel this turn · '+api.describe(travel),()=>more(travel))
+   required=true
+ }else if(op==='bootTrade'||op==='bootJewel'){
+   const benefit=op==='bootJewel'?'jewel':'arrowhead'
    for(const pay of api.payments(g,{cost:'boot'})){
-     option(pay.label+' → arrowhead',()=>{
+     option(pay.label+' → '+benefit,()=>{
        api.pay(g,pay)
-       api.change(g,'arrowhead')
+       api.change(g,benefit)
      },api.paymentArt(p,pay))
    }
  }else if(op==='coinTrade'||op==='coinChoice'){

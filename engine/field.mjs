@@ -1,3 +1,4 @@
+import {tpSites} from './twisted.mjs'
 import {openWorkshop,workshopActions} from './mechanic.mjs'
 import {simple} from './simple-leaders.mjs'
 import {unlocked} from './journalist.mjs'
@@ -13,7 +14,7 @@ import {cardActions,effectChoices,runEffects,migrate,interrupt} from './effects.
 // Image IDs stay stable when decks are shuffled.
 import {siteText} from './missing-effects.mjs'
 import {setup,idolNames,idolIndex,idolEffects,playerLabel} from './setup.mjs'
-export const sites={...encounterSites,
+export const sites={...encounterSites,...tpSites,
  'el-site1-0':'fear coin tablet arrowhead','el-site1-1':'fear draw jewel','el-site1-2':'arrowhead upgrade',
  'el-site1-3':'compass compass tablet','el-site1-4':'tablet tablet upgrade',
  'el-site2-0':'fear compass arrowhead jewel','el-site2-1':'coin tablet tablet lantern','el-site2-2':'coin arrowhead upgrade draw',
@@ -112,7 +113,7 @@ function revealSite(g,i,discover){
  revealDeck(g,s.tile)
  const text=siteText(active(g),sites[s.tile])
  log(g,'Site '+(i+1)+' · '+describe(text))
- if(s.tile.startsWith('el-')||s.tile.startsWith('me-')){
+ if(/^(el|me|tp)-/.test(s.tile)){
    // Finish the reward (including camp choices) before revealing the guardian.
    g.effects.unshift(...text.split(' ').map(op=>({op})),{op:'siteEnd',i,discover})
    return
@@ -325,7 +326,7 @@ function payCost(g,pay){
    if(pay.gate==='exileArtefact')exileCard(g,p,take(p[pay.zone],id),api)
    else if(id.startsWith('pilot'))change(g,'coin',-2)
    else if(id.startsWith('pool'))p.travelPool[Number(id.slice(4))]=null
-   else if(/^((el|me)-)?guardian/.test(id))p.won.find(w=>w.id===id).used=true
+   else if(/^((el|me|tp)-)?guardian/.test(id))p.won.find(w=>w.id===id).used=true
    else p.play.push(take(p.hand,id))
  }
  p.travelPool=p.travelPool.filter(Boolean)
@@ -487,6 +488,7 @@ function choices(g){
      use();fly(p)
    },w.id,true)
    if(p.origin)add(prefix+'tablet','Spend boon for a tablet',()=>{use();change(g,'tablet')},w.id,true)
+   if(boon==='coin')add(prefix+'gain','Boon · Gain 1 coin',()=>{use();change(g,'coin')},w.id,true)
    if(boon==='compass')add(prefix+'gain','Boon · Gain 1 compass',()=>{use();change(g,'compass')},w.id,true)
    if(boon==='boot for an arrowhead')payments(g,{cost:'boot'}).filter(pay=>!pay.ids.includes(w.id)).forEach((pay,j)=>
      add(prefix+j,'Pay 1 boot for an arrowhead · '+pay.label,()=>{
@@ -531,7 +533,7 @@ export function step(previous,command,{staged=false}={}){
  if(typeof command==='string'){
    const a=choices(g).find(a=>a.id===command)
    check(a)
-   if(!command.startsWith('returnFear:')&&!command.startsWith('reveal:'))log(g,(/^((el|me)-)?guardian/.test(command)&&!a.label.startsWith('Boon')?'Guardian boon · ':'')+a.label)
+   if(!command.startsWith('returnFear:')&&!command.startsWith('reveal:'))log(g,(/^((el|me|tp)-)?guardian/.test(command)&&!a.label.startsWith('Boon')?'Guardian boon · ':'')+a.label)
    a.run()
  }else{
    const {type,i,slot,payment}=command

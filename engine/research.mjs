@@ -1,3 +1,4 @@
+import {tpAssistants,tpLabels,tpBonusEffects} from './twisted.mjs'
 import {waterfallMoves,waterfallSpace} from './waterfall.mjs'
 import {rusty} from './mechanic.mjs'
 import {treeBonuses,gatePayments,gateNames} from './tree.mjs'
@@ -25,6 +26,7 @@ export function researchBreakdown(p){
 }
 export const researchPoints=p=>Object.values(researchBreakdown(p)).reduce((a,b)=>a+b,0)
 export const rewardName=op=>({
+ coconut:'Copy a silver supply assistant',wine:'Copy a gold supply assistant',
  treeOffer:'Offer an unused idol for a pedestal reward',treeIdol:'Choose an idol and gain its effect',
  treeCopy:'Use a face-up idol on an undiscovered site',restoreBoon:'Refresh a guardian boon',
  hiddenSite:'Choose and activate a hidden level I site',gear:'Buy an item for 2 coins less',
@@ -40,7 +42,7 @@ export const rewardName=op=>({
  promote:'Upgrade and refresh an assistant',templeBonus:'Choose a face-down bonus',
  freeArtefact:'Take a free artefact',club:'Overcome a guardian at your site for free'
 })[op]||op
-export const bonusEffect=face=>bonus[Number(face.slice(-1))]
+export const bonusEffect=face=>(face.startsWith('tp-')?tpBonusEffects:bonus)[Number(face.at(-1))]
 export function spaceInfo(g,row,col){
  const {rows,bridges,scores,indices}=trackFor(g)
  if(g.waterfall){
@@ -173,6 +175,7 @@ export function researchChoices(g,op,api,option,enqueue){
  }
 }
 export function assistantPower(id,gold){
+ if(id.startsWith('tp-'))return tpAssistants[Number(id.at(-1))][Number(!!gold)]
  if(id===rusty)return gold?'goldGear':'silverGear'
  if(id.startsWith('me-'))return [
    ['upgradeShip','compass ship'],['tabletCar','compass car'],['exile','draw'],['compass','coin restoreBoon']
@@ -192,7 +195,7 @@ export function assistantPower(id,gold){
 export function assistantText(id,gold){
  const power=assistantPower(id,gold)
  return ({
-   silverGear:'Rotate and choose one silver effect',goldGear:'Rotate and check the gold space',
+   ...tpLabels,silverGear:'Rotate and choose one silver effect',goldGear:'Rotate and check the gold space',
    upgradeShip:'Upgrade a resource or travel by ship',tabletCar:'1 tablet or 1 car',
    'compass ship':'1 compass and 1 ship','compass car':'1 compass and 1 car','coin restoreBoon':'1 coin and refresh a guardian boon',
    scholar:'Pay 1 boot for a coin and a tablet',trek:'1 coin or 2 boots','fear jewel':'1 Fear and 1 jewel',

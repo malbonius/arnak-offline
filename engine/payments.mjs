@@ -1,4 +1,5 @@
 // Travel sources and payments are shared by sites, guardians and research.
+import {tpGuardians} from './twisted.mjs'
 import {gateNames} from './tree.mjs'
 import {snackCost,snackLabel,availableSnacks,marked,location} from './paths.mjs'
 import {leaderCards} from './leaders.mjs'
@@ -18,7 +19,7 @@ const extraGuardians=[
 const missingGuardians=[
  ['arrowhead arrowhead','draw'],['plane tablet tablet','compass'],['discard compass compass','boot for an arrowhead']
 ].map(([cost,boon])=>({cost,boon}))
-export const guardian=id=>id.startsWith('me-')?missingGuardians[Number(id.at(-1))]:id.startsWith('el-')?extraGuardians[Number(id.at(-1))]:guardians[Number(id.slice(8))]
+export const guardian=id=>id.startsWith('tp-')?tpGuardians[Number(id.at(-1))]:id.startsWith('me-')?missingGuardians[Number(id.at(-1))]:id.startsWith('el-')?extraGuardians[Number(id.at(-1))]:guardians[Number(id.slice(8))]
 const itemTravel={
  '0-6':'car','0-8':'ship','0-10':'car','0-11':'car','0-12':'plane plane','0-14':'car','0-15':'car car',
  '0-16':'car','0-17':'ship','0-18':'plane','0-22':'ship','0-23':'ship ship',
@@ -41,7 +42,7 @@ export function describe(text){
    if(gateNames[w])return gateNames[w]
    if(/^encounter[1-5]$/.test(w))return 'Encounter '+w.at(-1)
    if(n>1)return n+' '+w+(w==='compass'?'es':'s')
-   return ({helmet:'ignore site Fear this round',motorcycle:'extra compass at a car site',dinghy:'extra compass at a ship site',exile:'exile a card',upgrade:'upgrade a resource',lantern:'activate a camp',net:'optional top placement this round',little:'optional item exile',fear:'Fear',discard:'discard a card',draw:'optional draw'})[w]||w
+   return ({coconut:'copy a silver supply assistant',wine:'copy a gold supply assistant',helmet:'ignore site Fear this round',motorcycle:'extra compass at a car site',dinghy:'extra compass at a ship site',exile:'exile a card',upgrade:'upgrade a resource',lantern:'activate a camp',net:'optional top placement this round',little:'optional item exile',fear:'Fear',discard:'discard a card',draw:'optional draw'})[w]||w
  }).join(' + ')
 }
 // Enumerate distinct payments. Spare icons expire on passing or ending the turn.
@@ -70,7 +71,8 @@ function travelPayments(g,t){
  const sources=p.hand.map(c=>({id:c.id,label:cardName(c),icons:travel(c).split(' ')}))
  for(const w of p.won){
    const {boon}=guardian(w.id)
-   if(!w.used&&transport.includes(boon))sources.push({id:w.id,label:'Boon · '+boon,icons:[boon]})
+   const icons=boon.split(' ')
+   if(!w.used&&icons.every(icon=>transport.includes(icon)))sources.push({id:w.id,label:'Boon · '+describe(boon),icons})
  }
  p.travelPool.forEach((icon,i)=>sources.push({id:'pool'+i,label:'Travel · '+icon,icons:[icon]}))
  if(p.flight)for(const source of sources)source.icons.fill('plane')
