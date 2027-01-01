@@ -1,18 +1,34 @@
-# Arnak Offline · 1.22.0
+# Arnak Offline · 1.23.0
 
 Play two to four expeditions on the same device. The app runs locally after the first online visit.
 
-## Update from 1.21.0
+## Update from 1.22.0
 
-1. Extract **Arnak-Offline-1.22.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
-2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.22.0** and **Offline ready**. Existing games retain their original settings and components.
+1. Extract **Arnak-Offline-1.23.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
+2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.23.0** and **Offline ready**. Existing games retain their original settings and components.
 3. If **Artwork → Twisted Paths** already shows **40 / 40 images**, your artwork is ready. Otherwise add **Arnak-Artwork-Twisted-Paths-v1.zip** or the original **Twisted Paths.zip** once on this device. The other packs are unchanged.
 
-## Changes in 1.22.0
+## Changes in 1.23.0
 
-Choose **New setup → Board and expeditions → Island → Owl Temple**. This selects the printed track and the shared Twisted Paths supply. You can use standard player boards or eligible leaders, either moon staff and optional encounters. Existing games keep their settings. Export your current game before dealing if you want to keep it.
+### Choose the components
 
-### Owl Temple
+1. Under **New setup → Game content**, start with **Base only**, a combination of sets or **All sets**. This changes the shared supply. Player boards, island, track and moon staff are separate choices.
+2. Open **Customise components** to add or remove a set’s items, artefacts, sites, guardians, assistants, idols or research bonuses. Items and artefacts form the market. A dash means that set has no additions in the category. The Missing Expedition sites include their encounter decks. The usual replacement rules for the Stone Key and assistant apply only to their own categories.
+3. For a base market with leaders, keep **Base only**, choose **Player boards → Choose from all leaders** and assign a different leader to each seat. For example, the Captain and Journalist can play together with the original cards. The separate **Missing Expedition line-up** preserves the restricted extra seats.
+4. Bird and Snake support their own printed track or any of the four overlays. Spider and Owl use their own printed tracks. Keep the selected supply or use the Twisted Paths preset for the full expansion.
+5. Check the summary before dealing. If the track needs more idols, setup names the extra set it will use. This only adds that set’s idols. Lizard needs 20, Tree needs 16 plus two per seat, Spider reserves one per seat beyond the first 16, and Owl needs 23, 24 or 25 for two, three or four seats. Owl excludes four incompatible Missing Expedition idols. You can tick a different combination that supplies enough idols. The saved position records the actual mix.
+
+### Inspect a position
+
+- Tap **Enlarge board** or the background of any player board. The read-only view shows the current deck back, occupied slots, assistants, camp and leader pieces. Pinch or use **+**, **−** and **Fit**. Close it to take actions on the original board. The artwork browser still shows clean scans.
+- When there are six or more stacks, the resources and unused idols move to a strip below the standard player board. The idol remains selectable there. Leader boards use their existing camp tray.
+- Travel payments and rewards use icons from your existing artwork alongside their labels. A spare ship or plane has its own picture. A guardian keeps its portrait and shows the travel symbol beside its boon.
+- Research markers keep their normal width until a group cannot fit. Spider glasses start below the first entry. The Spider preview also shows the right-hand row 4 bonus, matching the live deal.
+
+## Owl Temple
+
+Choose **New setup → Board and expeditions → Island → Owl Temple**. This selects the printed track. You can use standard player boards or eligible leaders, either moon staff and optional encounters. Existing games keep their settings. Export your current game before dealing if you want to keep it.
+
 
 - **Discover the middle sites.** Sites 5–8 are level I. Pay three compasses and two coins plus travel. Collect both idols and use only the face-up effect. Later digs cost just the printed travel. The first camp gives a coin and lets you use a face-up idol. The fourth gives Fear, a coin and an arrowhead.
 - **Plan a move.** Tap a ledge or open **Research → View routes**. The glass, notebook and lantern have different rewards. Each bridge connects the ledges it touches. For example, either row 2 ledge can use the tablet and arrowhead bridge to the left of row 3.
@@ -32,7 +48,7 @@ At final scoring, the glass and lantern each score their own row. The notebook s
 
 ## Spider Temple
 
-Choose **New setup → Board and expeditions → Island → Spider Temple**. This turns on the Twisted Paths supply and selects the printed track. You can still choose either staff, encounter sites and eligible player boards. The expansion recommends leaders. Standard expeditions are also available. Dealing replaces the current game, so export it first if you want to keep it.
+Choose **New setup → Board and expeditions → Island → Spider Temple**. This selects the printed track. You can still choose either staff, encounter sites and eligible player boards. The expansion recommends leaders. Standard expeditions are also available. Dealing replaces the current game, so export it first if you want to keep it.
 
 - **Read the bridges.** In **Research**, select **View routes** to see where each token can go, including costs you cannot currently afford. Tap a ledge and expand **Next bridge from here** or **Next bridges from here** to plan a later move. Pay only the bridge you cross.
 - **Collect dark tablets.** Four spaces offer an extra effect after digging, relocating or discovering with an archaeologist. On discovery, settle it before revealing the guardian. Copying a site without moving an archaeologist gives only its usual benefit. Some research spaces also award dark tablets.
@@ -59,21 +75,21 @@ Either token unlocks 2-point tiles at row 6 and 6-point tiles at row 7. This inc
 
 ## Shared Twisted Paths components
 
-Choose **New setup → Game content → Twisted Paths → On · Shared components**. Select your other supply, player boards and encounter sites independently. Check the summary, then select **Deal**. Export a backup first if you want to keep your current game. Existing saves keep their original supply.
+Choose **New setup → Game content → Supply preset → Base + Twisted Paths** or select individual additions in **Customise components**. Select your other supply, player boards and encounter sites independently. Check the summary, then select **Deal**. Export a backup first if you want to keep your current game. Existing saves keep their original supply.
 
 - **Four sites.** Take the printed resources and choose a visible supply assistant. The site specifies silver or gold. Copying an effect leaves the assistant on its stack. On discovery, finish the effect before revealing the guardian.
 - **Eight assistants.** Use a ready assistant from the player board. Tap the image to inspect the other side. The travel choices, bottom draw, upgrades, trades and exile use the regular payment and reveal controls.
 - **Four guardians.** Two grant double travel. Select the guardian when paying and use any spare icon before ending your turn. The other two give a coin or a draw. A spent guardian still scores five points.
 - **Ten idols and six research bonuses.** The new choices include taking a coin or compass, refreshing a spent guardian boon and copying a silver assistant. See the [component counts](ROADMAP.md#twisted-paths).
 
-The switch is optional on Bird and Snake with any compatible track. Spider Temple and Owl Temple include these components automatically.
+The shared supply is optional on every island. The printed boards retain their own dark tablets, lanterns and temple pieces where applicable.
 
 ## Twisted Paths previews
 
 - **Preview both temples.** In **New setup**, choose the number of expeditions, colours, supply and seed, then select **Preview Spider and Owl Temples**. Switch between Spider Temple and Owl Temple. Each preview uses its own printed track. The preview leaves your current game and saved position alone.
 - **Inspect the starting pieces.** Jump to **Island** or **Research**, pinch to zoom, tap a piece to inspect it or hide the pieces to see the printed board. Numbers indicate stack sizes. Face-down stacks show only their backs. **Fit** restores the whole board.
-- **Check the supply.** The preview adds the Twisted Paths pieces to the selected supply. See the [component counts](ROADMAP.md#twisted-paths). In **Artwork**, browse the new board and assistant images and flip them to inspect the other side.
-- **Back** returns to the setup picker without dealing. The preview always includes the new supply. The switch remains optional on Bird and Snake.
+- **Check the supply.** The preview uses the selected supply, including any extra idols needed by that board. See the [component counts](ROADMAP.md#twisted-paths). In **Artwork**, browse the new board and assistant images and flip them to inspect the other side.
+- **Back** returns to the setup picker without dealing.
 
 ## Cancelling a move
 
@@ -90,7 +106,7 @@ Confirm the travel payment and collect the idol. If you choose a card to exile, 
 ## Playing with the updated interface
 
 - **Discover in stages.** Collect the idols and resolve the face-up reward. Check what changed, then tap **Reveal site**. Finish the site effect before tapping **Reveal guardian**. Each stage shows your current resources. The changes include any free actions taken during that stage. Close a choice and use **Resolve** to carry on, even after reloading. A discovery already in progress on the older version finishes using its original sequence.
-- **Set up a game.** Choose the supply, player boards, encounter sites and number of expeditions together. Pick the island, research track and staff separately. Selecting a track adds the supply it needs. Removing that supply restores the island’s printed track. Check the summary before dealing.
+- **Set up a game.** Choose the supply, player boards, encounter sites and number of expeditions together. Pick the island, research track and staff separately. Changing the supply preserves the track and leader assignments. Check the summary before dealing.
 - **Inspect a player board.** Select **Deck** or tap the draw pile. Identical cards are grouped alphabetically with their quantities. The next draw stays secret. **Turn & icons** opens the two-sided aid on standard and leader boards. The scans come from the existing Expedition Leaders pack. Without them the app shows a text guide. You can also add just **playerAid1.jpg** and **playerAid2.jpg** under **Artwork → Expedition Leaders**.
 - **Choose a destination.** Use **Actions → Choose on board** to see affordable locations. Effects that target spaces open a highlighted map when the artwork is available. Use **List view** for the alternatives. **Close** dismisses the picker without choosing a target. Use **Cancel action** to reverse the action when available. Use **Resolve** to resume a pending effect.
 - **Check a payment.** Card choices show pictures where available. When either pile is eligible, **In hand** and **In play** have separate headings. Tap a thumbnail to inspect it.
@@ -99,7 +115,7 @@ Confirm the travel payment and collect the idol. If you choose a card to exile, 
 
 ## Tree Temple
 
-Choose **New setup → Research track → Tree Temple**. This switches on The Missing Expedition supply. Bird and Snake islands both work with either moon staff. The rules recommend Snake for its varied travel costs. Encounter sites and Expedition Leaders remain optional. Export a save before dealing if you want to keep your current game.
+Choose **New setup → Research track → Tree Temple**. Bird and Snake islands both work with either moon staff. The rules recommend Snake for its varied travel costs. Encounter sites and Expedition Leaders remain optional. Export a save before dealing if you want to keep your current game.
 
 - **Visit the chambers on rows 3 and 5.** Tap the chamber to see which pedestals are free and how to get there. The glass can give up one unslotted idol on arrival. Choose a reward or keep your idol. An offered idol stays on the pedestal for the rest of the game and no longer scores. You cannot offer one later.
 - **Collect hidden idols.** Each chamber starts with one face-down idol per seat. Tap the stack to inspect the notebook routes. The faces appear only when your notebook arrives. Choose one, resolve its effect and keep the idol. Use **Resolve** to resume an interrupted choice.
@@ -111,7 +127,7 @@ See the [Tree Temple reference](MISSING-EXPEDITION.md#tree-temple) for the eight
 
 ## Waterfall Temple
 
-Select **New setup → Research track → Waterfall Temple**. Choose either island and either moon staff. This enables The Missing Expedition supply. Encounter sites and Expedition Leaders remain optional. The island still determines travel costs. If you have a game in progress, export it before dealing.
+Select **New setup → Research track → Waterfall Temple**. Choose either island and either moon staff. Encounter sites and Expedition Leaders remain optional. The island still determines travel costs. If you have a game in progress, export it before dealing.
 
 - **Starting ledges.** Each token uses the cost directly above its own ledge to reach row 2. Both routes meet on that row.
 - **Moving waterfalls.** Tap either waterfall to check the current cost and what comes next. Both start on the left. The first lower crossing costs a boot, a tablet and an arrowhead. The first upper crossing costs a boot and a jewel. Each crossing changes only that waterfall, even on a free advance.
@@ -122,13 +138,13 @@ Select **New setup → Research track → Waterfall Temple**. Choose either isla
 
 ## Choose a leader game
 
-In **New setup → Game content**, select the supply and set **Player boards** to **Leaders**. Assign each seat or select **Randomise**. Encounter sites are optional. Export a save before dealing if you want to keep your current game.
+In **New setup → Game content**, set **Player boards** independently of the shared supply. Assign each seat or select **Randomise**. Export a save before dealing if you want to keep your current game.
 
-| Supply | Available leaders |
+| Player boards | Available leaders |
 | --- | --- |
-| Base + Missing Expedition | Journalist and Mechanic. At three seats, choose either Prospector or Traveller. At four, use both. |
-| Base + Expedition Leaders | Any two to four of the original six leaders. |
-| Base + Leaders + Missing Expedition | Any two to four of the eight full leaders, including the Journalist and Mechanic. |
+| Standard | Ordinary expeditions |
+| Choose from all leaders | Any two to four of the eight full leaders, including the Journalist and Mechanic |
+| Missing Expedition line-up | Journalist and Mechanic. At three seats, choose either Prospector or Traveller. At four, use both. |
 
 The Prospector starts with Gold Pan and Hat. The Traveller starts with Sturdy Boots and Watch. These are real items removed from the supply before shuffling. They score while owned and can be exiled. Both leaders use the ordinary player board and may fill any open idol slot. Neither has a blue benefit.
 
@@ -153,7 +169,7 @@ Choose the Journalist in either setup above and select **Deal**.
 
 ## Play with encounters
 
-Open **New setup**, set **Encounter sites** to **On** and select **Deal**. This works independently of the supply. Choose either island, either staff and any supported line-up. Export a save first if you want to keep your current game.
+Open **New setup**, open **Customise components**, tick **Sites** under **Missing Exp.** and select **Deal**. This works independently of the supply. Choose any island, either staff and any supported line-up. Export a save first if you want to keep your current game.
 
 - Four level I sites and one level II site join the shuffled stacks. Their appearance depends on the deal. Each has a separate deck. The number on a revealed site shows how many cards remain.
 - Tap the encounter picture to inspect it. Choose **Left · Now** to take the immediate effect or **Right · Keep** to save only the right-hand effect. A lightning symbol means a free action, available immediately if its cost can be paid. Other kept encounters take a later main action.
@@ -162,10 +178,10 @@ Open **New setup**, set **Encounter sites** to **On** and select **Deal**. This 
 
 ### Lizard Temple reference
 
-Choose **New setup → Research track → Lizard Temple**. The app enables the expanded supply automatically. To assign leaders, set **Player boards** to **Leaders**. Both island sides and both moon staffs work with this track. Selecting **Base game** restores the printed track.
+Choose **New setup → Research track → Lizard Temple**. Use Bird or Snake with either moon staff. If the supply has fewer than 20 idols, setup adds the Expedition Leaders idols.
 
 - The opening bridges require a boot and resources. Tap a destination, pick a travel source and confirm. The first two glass rewards each offer a coin or compass. The third notebook reward allows an artefact purchase for two compasses less.
-- The first glass to reach row 4 reveals a guardian. Tap it to inspect the cost and boon. A research token on the row lets you challenge it as your main action. The notebook can catch up while the guardian remains. Nobody can move past it until someone defeats it.
+- The first glass to reach row 4 reveals a guardian. Tap it to inspect the cost and boon. A research token on the row lets you challenge it as your main action. The Journalist’s notebook can arrive first. It stops, risks Fear and leaves the guardian face down. Once any glass arrives the notebook can challenge the guardian. This follows Expedition Leaders p. 20 and the one-step lead in The Missing Expedition p. 6. Nobody can move past it until someone defeats it.
 - War Club, Revolver, Bear Trap and the Mystic’s four-Fear ritual can defeat the guardian under their normal conditions. Guardian’s Crown cannot move it. At round end each token on that row costs its owner one Fear if the guardian remains. War Mask prevents this penalty.
 - Rows 5 and 7 each have a shared set of face-up bonuses. Take one while any remain. At row 7 the glass immediately gains two Fear, even if the bonus supply is empty.
 - On row 6, the left bridge costs two tablets and an unslotted idol. The right bridge costs a boot, a coin and a jewel. The notebook activates an unoccupied level I site. Finish its reward, then the eruption removes the site and any guardian. A spare idol appears there for a fresh discovery. With no eligible site, nothing is removed.
@@ -206,7 +222,7 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 ## Release checks
 
-Run `node --test` in the merged folder with Node 22 or later. The 2,102 tests include 552 combinations of content and settings with Twisted Paths off, the same 552 with it on and 84 games on each of Spider Temple and Owl Temple. The combined review covers 1,364 five-round games including additional scenarios. It checks staged discoveries, undo limits and final saves. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
+Run `node --test` in the merged folder with Node 22 or later. The 2,151 tests include 552 combinations of content and settings with Twisted Paths off, the same 552 with it on and 84 games on each of Spider Temple and Owl Temple. The original combined review covers 1,364 five-round games including additional scenarios. The independent supply tests add 24 five-round games and 456 initial deals across eight tracks. It checks staged discoveries, undo limits and final saves. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
 
 The Twisted Paths tests cover component quantities, assistant faces, payments, discoveries, saves, hidden information, setup previews and offline files. The browser checks use Chromium with emulated touch and screen sizes. They do not cover physical devices.
 
@@ -214,6 +230,8 @@ The Twisted Paths tests cover component quantities, assistant faces, payments, d
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
+| 1.23.0 | Independent supplies and leaders, live board viewer, payment icons, research markers and combined review | Apply over 1.22.0 |
+| 1.22.0 | Owl Temple, secret passages, lanterns, tile purchases and scoring | Required baseline for 1.23.0 |
 | 1.21.0 | Spider Temple, dark tablet payments, five altars and bridge guide | Required baseline for 1.22.0 |
 | 1.20.0 | Shared Twisted Paths sites, guardians, assistants, idols and research bonuses | Required baseline for 1.21.0 |
 | 1.19.0 | Twisted Paths private artwork pack and setup previews | Required baseline for 1.20.0 |

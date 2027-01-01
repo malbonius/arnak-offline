@@ -1,3 +1,4 @@
+import {partsFor,flags} from './modules.mjs'
 import {owlCampNames,owlTemple} from './owl.mjs'
 import {spiderSetup} from './spider.mjs'
 import {twistedIdols} from '../twisted-art.mjs'
@@ -47,10 +48,12 @@ function bag(counts,types,total,prefix){
 }
 export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board='bird',config={}){
   const owl=board==='owl'
-  const options={...standardOptions(board,n),...(owl||board==='spider'?{tp:true}:{}),...config}
+  const options={...standardOptions(board,n),...(owl||board==='spider'?{tp:true}:{}),...config,...(config.parts?flags(config.parts):{})}
   if(!validOptions(options,board,n))throw RangeError('Invalid game settings')
-  const el=options.pool==='el'
-  const more=(n,key)=>options.me?range(n).map(i=>'me-'+key+i):[]
+  const parts=partsFor(options)
+  const enabled=(key,bit)=>parts[key.replace(/[12-]+$/,'')+'s']&bit
+  const elAssist=!!(parts.assistants&1),extended=!!(parts.assistants&6)
+  const more=(n,key)=>enabled(key,2)?range(n).map(i=>'me-'+key+i):[]
   const monkey=options.track==='monkey'
   if(!['bird','snake','spider','owl'].includes(board))throw RangeError('Invalid temple')
   const baseItems=Object.keys(cards.item)
@@ -78,12 +81,12 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   if(mechanic)mechanic.machine=prepareMachine(mix)
   const journalist=players.find(p=>p.role==='Journalist')
   if(journalist)journalist.press=preparePress(n,mix)
-  const tp=(n,key)=>options.tp?range(n).map(i=>'tp-'+key+i):[]
-  const extra=(n,key)=>el?range(n).map(i=>'el-'+key+i):[]
+  const tp=(n,key)=>enabled(key,4)?range(n).map(i=>'tp-'+key+i):[]
+  const extra=(n,key)=>enabled(key,1)?range(n).map(i=>'el-'+key+i):[]
   const stack=(n,key,id,added)=>mix([...range(n).map(i=>key+i),...extra(added,key==='guardian'?'guardian-':key),
     ...tp(2,key),...(options.encounters?range(key==='site1-'?4:1).map(i=>'me-'+key+i):[])],id)
   const items=mix([...(plan?.items??baseItems),...extra(18,'item-'),...more(21,'item-')],10)
-  let artefacts=mix([...Object.keys(cards.artefact).filter(id=>!el||id!=='artefact-1-4'),...extra(13,'artefact-'),...more(13,'artefact-')],11)
+  let artefacts=mix([...Object.keys(cards.artefact).filter(id=>!(parts.artefacts&1)||id!=='artefact-1-4'),...extra(13,'artefact-'),...more(13,'artefact-')],11)
   const overlay=options.encounters?{encounters:{decks:{},discard:[]}}:{}
   if(monkey){
     const fixed=artefacts.findIndex(id=>allCards[id].cost===3)
@@ -94,13 +97,13 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   const market=[...artefacts.splice(0,1),...items.splice(0,5)]
   const professor=players.find(p=>p.suitcase)
   if(professor)professor.archive=artefacts.splice(0,3)
-  const assistants=mix([...range(12).slice(el?1:0).map(i=>'assistant'+i),...extra(4,'assistant'),...more(4,'assistant'),...tp(8,'assistant')],12)
+  const assistants=mix([...range(12).slice(elAssist?1:0).map(i=>'assistant'+i),...extra(4,'assistant'),...more(4,'assistant'),...tp(8,'assistant')],12)
   const rescue=options.track==='snake'?assistants.splice(0,n):[]
-  const perStack=options.me||options.tp?Math.floor(assistants.length/3):(options.track==='snake'?3:4)+Number(el)
-  const second=perStack+Number(!!(options.me||options.tp)&&assistants.length%3===2)
+  const perStack=extended?Math.floor(assistants.length/3):(options.track==='snake'?3:4)+Number(elAssist)
+  const second=perStack+Number(!!(extended)&&assistants.length%3===2)
   const blocked=mix(range(5),13).slice(0,[5,3,0][n-2])
-  const meIdols=options.me?missingIdols.flatMap(([,n],i)=>owl&&i<2?[]:Array(n).fill(idolArt(i+7))):[]
-  const idols=mix([...bag(counts.idols,6,16,'idol'),...(options.tp?twistedIdols:[]),...(el?['el-idol-2','el-idol-3','el-idol-6','el-idol-6']:[]),...meIdols],14)
+  const meIdols=parts.idols&2?missingIdols.flatMap(([,n],i)=>owl&&i<2?[]:Array(n).fill(idolArt(i+7))):[]
+  const idols=mix([...bag(counts.idols,6,16,'idol'),...(parts.idols&4?twistedIdols:[]),...(parts.idols&1?['el-idol-2','el-idol-3','el-idol-6','el-idol-6']:[]),...meIdols],14)
   const guardians=mix([...range(15).map(i=>'guardian'+i),...extra(5,'guardian-'),...more(3,'guardian-'),...tp(4,'guardian-')],18)
   if(owl)overlay.owl={passages:Array(6).fill(null)}
   if(board==='spider')overlay.spider=spiderSetup(n,idols)
@@ -110,7 +113,7 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   }
   const siteDecks=[stack(10,'site1-',16,5),stack(6,'site2-',17,3)]
   if(options.track==='waterfall')overlay.waterfall={hidden:siteDecks[0].splice(0,n)}
-  const bonuses=mix([...bag(counts.bonuses,6,18,'bonus'),...(options.tp?tpBonusBag:[])],15)
+  const bonuses=mix([...bag(counts.bonuses,6,18,'bonus'),...(parts.bonuses&4?tpBonusBag:[])],15)
   const templeBonuses=owl?[]:bonuses.splice(0,n)
   if(monkey)overlay.monkeyBonuses={3:bonuses.splice(0,n),5:bonuses.splice(0,n)}
   return {

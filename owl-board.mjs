@@ -35,9 +35,10 @@ export function drawOwlResearch(g,piece,target,decoration){
      if(p===g.players[g.active])area.classList.add('currentRow')
    }
    players.forEach(({p,token},i)=>{
-     const n=Math.min(6,players.length-6*Math.floor(i/6))
-     const offset=(i%6-(n-1)/2)*Math.min(18,(w-5)/n)
-     const marker=piece(tokenArt(token,p.colour),'',x+offset,y+(i<6?23:2),Math.min(17,(w-5)/n))
+     const cols=Math.max(Math.floor((w-2)/18),Math.ceil(players.length/2))
+     const n=Math.min(cols,players.length-cols*Math.floor(i/cols))
+     const offset=(i%cols-(n-1)/2)*Math.min(18,(w-2)/n)
+     const marker=piece(tokenArt(token,p.colour),'',x+offset,y+(i<cols?23:2),Math.min(18,(w-2)/n))
      marker.style.zIndex=1
      decoration(marker)
    })
@@ -53,13 +54,13 @@ export function drawOwlResearch(g,piece,target,decoration){
    if(g.players.length<min)return
    const [x,y]=tunnels[i],owner=g.players[g.owl.passages[i]]
    const label='Passage '+(i+1)+' · '+(owner?playerLabel(owner):prize(points))
-   const b=piece(owner?'glass'+owner.colour:owlArt(points),label,x,owner?y-41:y,owner?28:points?53:30)
+   const b=piece(owner?'glass'+owner.colour:owlArt(points),label,x,owner?y-41:y,owner?18:points?53:30)
    target(b,{passage:i,row,col,points,cost,label})
    if(!owner)target(piece('',label+' · Entrance',x,y-41,34,'',null,37),{passage:i,row,col,points,cost,label})
  })
  g.players.forEach((p,i)=>{
    const x=790+45*i
    const tokens=['book','glass','lantern'].filter(k=>p[k]===0)
-   tokens.forEach((k,j)=>decoration(piece(tokenArt(k,p.colour),'',x+j*17,1085,18)))
+   tokens.forEach((k,j)=>decoration(piece(tokenArt(k,p.colour),'',x+j*18,1085,18)))
  })
 }

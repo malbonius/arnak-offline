@@ -1,6 +1,6 @@
 # Arnak Offline · Expansion roadmap
 
-**Current version — 1.22.0.** Both sides of Twisted Paths are playable. The combined expansion review is next. The shared Twisted Paths components also work on the six earlier tracks. Tree Temple, Waterfall Temple, Monkey Temple and Lizard Temple work on Bird and Snake with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist and Mechanic to the original six. It also has a standalone setup with the Prospector and Traveller for extra seats. The printed tracks and base-only setup remain available.
+**Current version — 1.23.0.** Both sides of Twisted Paths are playable. The combined review and independent component setup are complete. The shared Twisted Paths components also work on the six earlier tracks. Tree Temple, Waterfall Temple, Monkey Temple and Lizard Temple work on Bird and Snake with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist and Mechanic to the original six. It also has a standalone setup with the Prospector and Traveller for extra seats. The printed tracks and base-only setup remain available.
 
 **Expedition Leaders review — delivered.** All 72 expanded configurations completed five rounds. See the [release review](EXPEDITION-LEADERS.md#180--release-review) for test coverage, device limitations and two provisional Lizard Temple interpretations.
 
@@ -63,11 +63,11 @@ All 84 Spider Temple simulations completed five rounds with two to four seats. T
 
 All 84 Owl Temple simulations reached final scoring. Focused tests cover bridge connections, passage availability, the Journalist’s lead, the Journal card, Hand Lens, mixed costs, idol slots, scoring and damaged saves. The offline browser checks covered six screen sizes, taking a passage, buying tiles, using a paired slot and restoring it. The upgrade from 1.21.0 retained an unfinished round and all four artwork packs. Physical devices remain untested.
 
-### Planned releases
+**1.23.0 delivered.** [Independent setup and interface review](README.md#changes-in-1230). Combine all eight full leaders with any supply. Choose market decks, sites, guardians, assistants, idols and bonuses independently. Enlarged player boards show the current pieces. Travel choices include icons and Spider Temple uses its printed starting spaces.
 
-| Proposed version | Scope | Checks before release |
-| --- | --- | --- |
-| 1.23.0 | Combined review | Play through two to four seats with standard boards and eligible leaders, test saves and cancellation at reveals, and verify offline upgrades. |
+The review covered 2,151 tests, including custom deals at two, three and four seats across all eight tracks, five-round play, reveal boundaries and saves. The offline upgrade from 1.22.0 preserved an unfinished round and all four private artwork packs. Browser checks used six emulated screen sizes in Chromium. Physical devices and every possible combination of independent switches remain untested.
+
+### Next on the roadmap
 
 The next smaller modules are Surprise Shipment and the promo cards, subject to the supplied components. Campaign, solo play, the automated rival and strategy tools stay deferred until the remaining content is in place.
 

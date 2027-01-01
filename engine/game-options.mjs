@@ -4,7 +4,16 @@ import {availableRoles} from './leaders.mjs'
 export function standardOptions(island,seats){
   return {pool:'base',island,track:island,staff:'standard',leaders:Array(seats).fill(null)}
 }
+import {validParts} from './modules.mjs'
 export function validOptions(settings,island,seats){
+ if(settings?.parts!==undefined){
+   const {track,staff,leaders,encounters}=settings
+   return validParts(settings,seats)&&settings.island===island&&
+     (track===island||['bird','snake'].includes(island)&&['monkey','lizard','tree','waterfall'].includes(track))&&
+     ['standard','red'].includes(staff)&&(encounters===undefined||typeof encounters==='boolean')&&
+     Array.isArray(leaders)&&leaders.length===seats&&(leaders.every(r=>r===null)||
+       new Set(leaders).size===seats&&(leaders.every(r=>availableRoles(true).includes(r))||missingLineup(leaders)))
+ }
   if(['spider','owl'].includes(island)&&(!settings?.tp||settings.track!==island))return false
   return !!settings&&(settings.tp===undefined||typeof settings.tp==='boolean')&&(settings.encounters===undefined||typeof settings.encounters==='boolean')&&(settings.me===undefined||typeof settings.me==='boolean')&&['base','el'].includes(settings.pool)&&settings.island===island&&(settings.track===island||settings.me&&['waterfall','tree'].includes(settings.track)||settings.pool==='el'&&['monkey','lizard'].includes(settings.track))&&
     ['standard','red'].includes(settings.staff)&&Array.isArray(settings.leaders)&&settings.leaders.length===seats&&

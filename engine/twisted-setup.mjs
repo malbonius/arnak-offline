@@ -1,4 +1,5 @@
 // Initial public layout only. A preview never enters the live game or its save.
+import {ensureParts,idolTotal} from './modules.mjs'
 import {setup,distribution,shuffled} from './setup.mjs'
 import {missingIdols} from '../missing-art.mjs'
 import {tpBonusBag} from './twisted.mjs'
@@ -19,11 +20,12 @@ export function twistedSupply(side,{pool='base',me=false}={}){
 
 // Centre positions on a square 1110-unit rendering of each supplied board.
 // Rows run from the camps upwards. Bonus coordinates include minimum seats.
+export const spiderStarts=[713,756,798,840]
 const layout={
  spider:{
   sites:[[78,756],[213,716],[346,746],[474,749],[74,565],[208,551],[337,577],[480,580],[72,364],[206,353],[340,343],[470,369]],
   camps:[[79,969],[183,950],[304,953],[415,949],[514,969]],
-  bonuses:[[604,757],[947,757],[715,661],[1035,561],[741,370,3],[809,370],[897,370],[965,370,4]],
+  bonuses:[[604,757],[947,757],[715,661],[1035,661],[1035,561],[741,370,3],[809,370],[897,370],[965,370,4]],
   market:[76,210,346,483,617,754],y:149
  },
  owl:{
@@ -55,10 +57,12 @@ export function twistedLayout(side,n,seed,order,config={}){
  // Use the ordinary deal for shared public information only. In particular,
  // do not bring in another temple's bonus stacks, research track or costs.
  const {pool='base',me=false,staff='standard',encounters=false,leaders=Array(n).fill(null)}=config
- const shared=setup(n,seed,order,distribution,'bird',{pool,me,staff,encounters,leaders})
+ const parts=config.parts&&ensureParts(config.parts,side,n)
+ const shared=parts?setup(n,seed,order,distribution,side,{parts,staff,encounters,leaders}):setup(n,seed,order,distribution,'bird',{pool,me,staff,encounters,leaders})
  const map=layout[side],owl=side==='owl',pieces=[]
  const add=(id,x,y,w,h,count=1,kind='piece')=>pieces.push({id,x,y,w,h,count,kind})
- const idols=shuffled(supply.idols,seed,14),bonuses=shuffled(supply.bonuses,seed,15)
+ const idols=parts?[...shared.sites.flatMap(s=>[s.face,...s.hidden]),...repeat(null,idolTotal(parts.idols,side)-(owl?20:16))]:shuffled(supply.idols,seed,14)
+ const bonuses=parts?[...shared.templeBonuses,...shared.research.filter(Boolean).map(r=>r.face)]:shuffled(supply.bonuses,seed,15)
  const concealed=(x,y,n=1)=>{
    if(idols.splice(0,n).length!==n)throw Error('Insufficient idols')
    add('idolTokenBack',x,y,29,35,n,'hidden')
@@ -78,6 +82,7 @@ export function twistedLayout(side,n,seed,order,config={}){
    for(const [points,x,y,count=1] of plan.tiles)add('tp-tile-'+points,x,y,56,points===1?42:points===5?47:52,count,'temple')
    for(const pile of plan.idols)concealed(...pile)
  }else{
+   shared.players.forEach((p,i)=>add('glass'+p.colour,spiderStarts[i],1044,18,21,1,'glass'))
    for(let i=0;i<7;i++)add('tp-tablet',84+i*79,1041,62,77,n,'tablet')
    for(const [id,x,y,h] of [['Gold',978,120,41],['Silver',945,168,34],['Silver',1012,168,34],
      ['Stone',912,208,29],['Stone',978,208,29],['Stone',1046,208,29]])add('temple'+id,x,y,65,h,n,'temple')
@@ -86,7 +91,7 @@ export function twistedLayout(side,n,seed,order,config={}){
  }
  for(const [x,y,min=2] of map.bonuses)if(n>=min)add(bonuses.shift(),x,y,39,39,1,'bonus')
  const lanterns=owl?shared.players.map(p=>'tp-lantern-'+p.colour):[]
- return {side,n,seed,pieces,lanterns,tilesLeft,idolsLeft:idols.length,bonusesLeft:bonuses.length,
-   assistants:shared.assistants.flat().length+8,guardians:shared.guardians.length+4,
-   sites:shared.siteDecks.map(deck=>deck.length+2)}
+ return {side,n,seed,pieces,lanterns,tilesLeft,idolsLeft:idols.length,bonusesLeft:parts?18+(parts.bonuses?6:0)-shared.templeBonuses.length-shared.research.filter(Boolean).length:bonuses.length,
+   assistants:shared.assistants.flat().length+(parts?0:8),guardians:shared.guardians.length+(parts?0:4),
+   sites:shared.siteDecks.map(deck=>deck.length+(parts?0:2))}
 }

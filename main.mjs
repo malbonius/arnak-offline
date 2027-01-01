@@ -11,6 +11,7 @@ import {pressPanel,reportingText} from './press-ui.mjs'
 import {availableRoles,boardArt,leaderCards,roleArt,blueBenefit,placed,hiddenFear,delivery,canDeliver,income} from './engine/leaders.mjs'
 import {leaderBoard,roleLabel,caseText} from './leader-board.mjs'
 import {paymentStep} from './payment-picker.mjs'
+import {spiderStarts} from './engine/twisted-setup.mjs'
 import {enablePinch} from './pinch.mjs'
 import {trackFor,tokenRow,bookLimit,bookPosition} from './engine/temples.mjs'
 import {showResults,headline} from './results.mjs'
@@ -23,7 +24,8 @@ import {colours,idolNames,idolIndex,playerLabel} from './engine/setup.mjs'
 import {sets} from './art-index.mjs'
 import {initTwisted} from './twisted-view.mjs'
 import {reviewStep,turnHistory} from './turn-review.mjs'
-import {content,supplyKey,withTrack,deckGroups,boardChoices} from './interface.mjs'
+import {sources,sets as setNames,preset,partsFor,flags,ensureParts,idolMinimum,idolTotal} from './engine/modules.mjs'
+import {deckGroups,boardChoices} from './interface.mjs'
 import {initArt,art,reference} from './artwork.mjs'
 import {branches,falls,views,regions,market,sites,camps,temple,research,resources,researchAreas,footprints,snakeAreas,snakeBonuses,monkeyAreas,monkeyTiles,monkeyFeet,monkeySecrets,lizardAreas,lizardGuard,lizardIdols,lizardBonuses} from './layout.mjs'
 import {owlBoard,drawOwlMarket,drawOwlResearch,tokenArt} from './owl-board.mjs'
@@ -41,14 +43,36 @@ const templeName=g=>trackFor(g).name+(overlayArt(g)?' · '+islandName(g):'')
 const $=s=>document.querySelector(s)
 const key=location.pathname.replace(/index\.html$/,'')+'arnak-opening'
 const hues={Blue:'#599cde',Green:'#7aba79',Yellow:'#efd05b',Red:'#e46f65'}
-const commonArt=Object.keys(sets.el.parts).filter(id=>/^el-(item-|artefact-|site[12]-|guardian-|idol-|assistant|gold-assistant)/.test(id))
-const missingCommon=()=>commonArt.some(id=>!art[id])
-const tpArt=Object.keys(sets.tp.parts).filter(id=>/^tp-(site|guardian|idol|bonus|assistant|gold-assistant)/.test(id))
-const missingTP=()=>tpArt.some(id=>!art[id])
-const missingME=()=>Object.keys(sets.me.parts).some(id=>/^me-(item-|artefact-|guardian-|idol-|assistant|gold-assistant)/.test(id)&&!art[id])
+function missingPieces(set,bit,parts=partsFor(game.options)){
+  return Object.keys(sets[set].parts).some(id=>{
+    const kind=id.match(/^[a-z]+-(?:gold-)?(item|artefact|site|guardian|idol|assistant|bonus)/)?.[1]
+    return kind&&(parts[kind==='bonus'?'bonuses':kind+'s']&bit)&&!art[id]
+  })
+}
+const missingCommon=parts=>missingPieces('el',1,parts)
+const missingME=parts=>missingPieces('me',2,parts)
+const missingTP=parts=>missingPieces('tp',4,parts)
 const missingEvents=()=>Object.keys(sets.me.parts).some(id=>/^me-(site|encounter-|back-)/.test(id)&&!art[id])
 const boonName=power=>power==='car car'?'2 cars':power==='ship ship'?'2 ships':power
-const poolName=g=>(g.options.leaders[0]?g.options.leaders.join(' / '):g.options.pool==='el'?'Expedition Leaders · shared components':'Base game')+(g.options.me?' + The Missing Expedition':'')+(g.options.tp?' + Twisted Paths':'')+(g.options.encounters?' + Encounters':'')
+const partLabels={items:'Items',artefacts:'Artefacts',sites:'Sites',guardians:'Guardians',assistants:'Assistants',idols:'Idols',bonuses:'Research bonuses'}
+const presetKeys=['base','el','me','both','tp','eltp','metp','all']
+function presetKey(parts,encounters){
+  return presetKeys.find((key,i)=>!!(i&2)===!!encounters&&Object.entries(preset(i)).every(([k,v])=>parts[k]===v))||'custom'
+}
+function presetLabel(parts,encounters,details=false){
+  const key=presetKey(parts,encounters)
+  if(key!=='custom'||!details)return $('#poolChoice option[value="'+key+'"]').textContent
+  const mix={...parts,sites:parts.sites|(encounters?2:0)}
+  return ['Base',...setNames.map((name,i)=>{
+    const groups=Object.keys(mix).filter(k=>mix[k]&(1<<i)).map(k=>k==='sites'&&i===1?'encounters':partLabels[k].toLowerCase())
+    return groups.length?name+' ('+groups.join(', ')+')':''
+  })].filter(Boolean).join(' + ')
+}
+function poolName(g,details=false){
+  const o=g.options
+  const supply=presetLabel(partsFor(o),o.encounters,details)
+  return [supply,o.encounters&&!details?'Encounters':'',!details&&o.leaders[0]?o.leaders.join(' / '):''].filter(Boolean).join(' · ')
+}
 const exiledArtefacts=(g,p)=>p.spectacles?g.exile.filter(id=>catalogue[id]?.type==='artefact'):[]
 const staffName=g=>g.options.staff==='red'?'Red moon staff':'Standard moon staff'
 const labels={...Object.fromEntries(Object.values(events).map(c=>[c.id,c.name])),...Object.fromEntries(snacks.map(i=>[snackArt(i),snackLabel[i]])),...Object.fromEntries(Object.values(catalogue).map(c=>[c.id,c.name])),...Object.fromEntries(Object.entries(leaderCards).map(([id,c])=>[id,c.name])),coin:'Coins',compass:'Compasses',jewel:'Jewels',arrowhead:'Arrowheads',tablet:'Tablets'}
@@ -159,7 +183,7 @@ function seats(players){
 function summary(g){
   const turn=g.done?'Final scores':g.pending?.kind==='returnFear'?'Allocate Fear':playerLabel(g.players[g.active])+
     (g.pending?' · '+(g.pending.title||choiceTitle[g.pending.kind]||'Resolve choice'):g.main?' · Finish turn':' · Main action')
-  return [templeName(g),g.options.pool==='el'&&g.options.leaders[0]?'Expedition Leaders'+(g.options.me?' + The Missing Expedition':'')+(g.options.tp?' + Twisted Paths':'')+(g.options.encounters?' + Encounters':''):poolName(g),staffName(g),g.players.length+' expeditions','Seed '+g.seed].join(' · ')+
+  return [templeName(g),poolName(g,true),staffName(g),g.players.length+' expeditions','Seed '+g.seed].join(' · ')+
     '\n'+seats(g.players)+'\nRound '+roman[g.round]+' · '+turn
 }
 let candidate,selection=0
@@ -310,7 +334,7 @@ function render(replace=false){
   const incompleteME=game.tree&&!art['me-tree']||game.waterfall&&(!art['me-waterfall']||!art['me-cataract'])||game.players.some(p=>p.machine&&Object.keys(sets.me.parts).some(id=>/^me-(starter-[4-7]$|widget-|wheel|rusty|.*-mechanic)/.test(id)&&!art[id]))||game.players.some(p=>p.press&&(!art[boardArt(p)]||!art[roleArt(p)]||p.press.papers.some(id=>!art[paperArt(id)])||Object.keys(sets.me.parts).some(id=>/^me-(starter-[0-3]$|article-|aid-journalist)/.test(id)&&!art[id])))||game.options.me&&missingME()||game.options.encounters&&missingEvents()
   const incompleteTP=game.options.tp&&missingTP()||game.owl&&(!art['tp-owl']||game.players.some(p=>!art[tokenArt('lantern',p.colour)]))||game.spider&&(!art['tp-spider']||!art['tp-tablet'])
   const incomplete=incompleteTP||incompleteME||overlayArt(game)&&!art[overlayArt(game)]||game.players.some(p=>p.role&&!simple(p.role)&&(!art[boardArt(p)]||!art[roleArt(p)]||
-    game.options.pool==='el'&&(!art['el-day-'+p.colour]||!art['el-night-'+p.colour])||p.role==='Falconer'&&!art['el-eagle']||p.suitcase&&!art['el-suitcase']||p.snacks&&snacks.some(i=>!art[snackArt(i)])||Object.keys(leaderCards).some(id=>leaderCards[id].role===p.role&&!art[id])))||game.options.pool==='el'&&missingCommon()||game.options.staff==='red'&&!art['el-staff']
+    availableRoles(false).includes(p.role)&&(!art['el-day-'+p.colour]||!art['el-night-'+p.colour])||p.role==='Falconer'&&!art['el-eagle']||p.suitcase&&!art['el-suitcase']||p.snacks&&snacks.some(i=>!art[snackArt(i)])||Object.keys(leaderCards).some(id=>leaderCards[id].role===p.role&&!art[id])))||game.options.pool==='el'&&missingCommon()||game.options.staff==='red'&&!art['el-staff']
   $('#modules').textContent=(overlayArt(game)?islandName(game)+' · ':'')+poolName(game)+' · '+staffName(game)+' · Five rounds'
   $('#banner').hidden=!!(art.board&&(!snake||art.snake)&&!incomplete)
   $('#missingArt').textContent=!art.board?'Choose the base artwork pack to see the board and cards.':incompleteTP?'Add the Twisted Paths artwork or play using the lists.':incompleteME?'Add The Missing Expedition artwork or play using the lists.':incomplete?'Add the missing Expedition Leaders artwork. You can play using the lists.':'Add the Snake Temple board from Artwork. List controls are available now.'
@@ -337,6 +361,46 @@ function focusView(){
   const target=surface.querySelector('.readyRoute.glassRoute')||surface.querySelector('.readyRoute')||surface.querySelector('.nextRoute.glassRoute')||surface.querySelector('.nextRoute')||surface.querySelector('.currentRow')
   const y=state.view==='Research'&&target?target.offsetTop-surface.clientHeight/2:0
   surface.scrollTo(0,state.view==='Island'&&surface.querySelector('.scene')?surface.scrollHeight:y)
+}
+const boardView=$('#liveBoard'),matWindow=$('#matWindow')
+function matScale(scale=1){
+  const scene=matWindow.querySelector('.scene')
+  if(!scene)return
+  const centre=(matWindow.scrollLeft+matWindow.clientWidth/2)/scene.offsetWidth
+  const mid=(matWindow.scrollTop+matWindow.clientHeight/2)/scene.offsetHeight
+  scene.style.width=scale*100+'%'
+  matWindow.scrollTo(centre*scene.offsetWidth-matWindow.clientWidth/2,mid*scene.offsetHeight-matWindow.clientHeight/2)
+  scaleLabel(scale)
+}
+function scaleLabel(scale){
+  $('#matScale').textContent=Math.round((scale||1)*100)+'%'
+  $('#matIn').disabled=scale>=5
+  $('#matOut').disabled=!scale||scale<=1
+}
+enablePinch(matWindow,scaleLabel)
+$('#matFit').onclick=()=>matScale()
+for(const [id,by] of [['matIn',.5],['matOut',-.5]])$('#'+id).onclick=()=>matScale(Math.min(5,Math.max(1,parseInt($('#matScale').textContent)/100+by)))
+boardView.onclose=()=>{matWindow.replaceChildren();$('#matContents').replaceChildren()}
+function viewMat(p,mat,container,stats){
+  $('#matTitle').textContent=playerLabel(p)+(p.role?' · '+p.role:'')
+  const scene=make('div','scene'),contents=$('#matContents')
+  // Only public board pieces are copied. The deck stays face down.
+  scene.append(mat.cloneNode(true))
+  matWindow.replaceChildren(scene)
+  contents.replaceChildren()
+  if(mat.classList.contains('leaderMat')){
+    contents.append(stats.cloneNode(true))
+    contents.firstChild.hidden=false
+  }
+  for(const node of container.querySelectorAll('.campTray,.owlTokens,.reserveRow'))contents.append(node.cloneNode(true))
+  for(const b of boardView.querySelectorAll('#matWindow button,#matContents button')){
+    b.tabIndex=-1
+    b.setAttribute('aria-disabled','true')
+  }
+  boardView.showModal()
+  boardView.scrollTop=0
+  matWindow.scrollTo(0,0)
+  scaleLabel(1)
 }
 function renderPlayer(){
   const p=game.players[state.i],e=$('#expedition')
@@ -384,6 +448,7 @@ function renderPlayer(){
       mat.append(idol)
     }
     const tokens=[...stockIds(p),'idols'].filter(id=>stockCount(p,id))
+    const reserve=tokens.length>5?make('div','reserveRow'):null
     for(const [j,id] of tokens.entries()){
       const usable=id==='idols'&&canSlot
       const token=usable?button('',()=>idolMenu(),'matToken idolButton'):make('span','matToken')
@@ -392,7 +457,7 @@ function renderPlayer(){
       token.title=(usable?'Use an idol · ':'')+name+' · '+stockCount(p,id)
       token.setAttribute('aria-label',token.title)
       token.append(img(stockId(id),name),make('span','badge',String(stockCount(p,id))))
-      mat.append(token)
+      ;(reserve||mat).append(token)
     }
     if(p.seat===game.first+1){
       const marker=img('startPlayer','Starting player')
@@ -400,6 +465,12 @@ function renderPlayer(){
       mat.append(marker)
     }
     e.append(mat)
+    if(reserve)e.append(reserve)
+  }
+  if(mat){
+    const open=()=>viewMat(p,mat,e,stats)
+    mat.querySelector('.matFace').onclick=open
+    heading.append(button('Enlarge board',open,'enlargeBoard'))
   }
 
   const tags=[p.spectacles?'Spectacles · buy exiled artefacts':'',p.helmet?'Miner’s Helmet · ignore site Fear':'',p.origin?'Tale of the Origin · spend any boon for a tablet':'',p.calendar?'Stone Calendar · start with one extra card':'',p.glassJewels?'On glass · '+p.glassJewels+' × jewel':'',p.bookTablets?'On notebook · '+p.bookTablets+' × tablet':'',p.scouting?'Scouting · choose from two sites on discovery':'',p.blindsight?'Blindsight · exile instead of the idol effect':'',p.tracking?'Tracking · reveal two guardians on discovery':'',p.net?'Landing Net · optional top placement':'',p.riders?'Divine Riders · upgrade with any boon':'',p.flight?'All travel counts as planes':'',p.mask?'Protected from guardian Fear':'',...p.travelPool]
@@ -737,7 +808,7 @@ function renderSurface(view=state.view,surface=$('#surface'),hint=$('#hint')){
       const b=piece('book'+colour,playerLabel(game.players[i])+' research tokens',x,18,29,'Starting position')
       const glass=img('glass'+colour)
       Object.assign(glass.style,{position:'absolute',width:'84%',top:'-4%',left:'8%'})
-      if(!game.players[i].glass)b.append(glass)
+      if(!game.spider&&!game.players[i].glass)b.append(glass)
     })
   }
   surface.append(scene)
@@ -849,11 +920,38 @@ matchMedia('(max-height:520px) and (min-width:530px)').addEventListener('change'
   $('aside').scrollTop=0
 })
 const staffRule=value=>value==='red'?'Exile the two nearest cards on each side before moving. Round I has only one artefact.':'Exile the nearest card on each side before moving.'
-const twistedOn=()=>$('#tpChoice').value==='on'
-const modules=()=>content($('#poolChoice').value)
-const playingLeaders=()=>$('#roleChoice').value==='leaders'
-const standalone=()=>playingLeaders()&&modules().pool==='base'
-const rosterOptions=()=>standalone()?missingRoles.slice(0,+$('#count').value===2?2:4):availableRoles(modules().me)
+let mixDraft=preset(0),includeEncounters=false
+const selectedTrack=()=>$('#trackChoice').value==='printed'?$('#boardChoice').value:$('#trackChoice').value
+const dealParts=()=>ensureParts(mixDraft,selectedTrack(),+$('#count').value)
+const playingLeaders=()=>$('#roleChoice').value!=='standard'
+const standalone=()=>$('#roleChoice').value==='standalone'
+const rosterOptions=()=>standalone()?missingRoles.slice(0,+$('#count').value===2?2:4):availableRoles(true)
+function drawMix(){
+  $('#poolChoice').value=presetKey(mixDraft,includeEncounters)
+  $('#partRows').replaceChildren()
+  for(const [key,mask] of Object.entries(sources)){
+    const row=make('tr')
+    row.append(make('th','',partLabels[key]))
+    setNames.forEach((name,i)=>{
+      const bit=1<<i,cell=make('td')
+      const encounter=key==='sites'&&i===1
+      if(encounter||bit&mask){
+        const label=make('label'),input=Object.assign(make('input'),{type:'checkbox',checked:encounter?includeEncounters:!!(mixDraft[key]&bit)})
+        input.setAttribute('aria-label',name+' · '+partLabels[key])
+        input.onchange=()=>{
+          if(encounter)includeEncounters=input.checked
+          else mixDraft[key]^=bit
+          $('#poolChoice').value=presetKey(mixDraft,includeEncounters)
+          dealPreview()
+        }
+        label.append(input)
+        cell.append(label)
+      }else cell.textContent='–'
+      row.append(cell)
+    })
+    $('#partRows').append(row)
+  }
+}
 // Each legal permutation occurs once, including both three-player alternatives.
 function missingOrders(n,partial=[]){
   if(partial.length===n)return missingLineup(partial)?[partial]:[]
@@ -874,15 +972,16 @@ function dealPreview(){
     return {colour,name:name===colour?'':name,role:playingLeaders()?roster[i]:null}
   })
   const temple=track==='printed'?island+' Temple':(track==='tree'?'Tree':track==='waterfall'?'Waterfall':track==='monkey'?'Monkey':'Lizard')+' Temple · '+island+' island'
-  const content=$('#poolChoice').selectedOptions[0].text
+  moduleInfo()
+  const content=presetLabel(dealParts(),includeEncounters,true)
   const staff=$('#staffChoice').selectedOptions[0].text+' moon staff'
-  $('#dealPreview').textContent=[content+(twistedOn()?' + Twisted Paths':'')+($('#encounterChoice').value==='on'?' + Encounters':''),temple,staff].join(' · ')+'\n'+seats(players)
+  $('#dealPreview').textContent=[content,temple,staff].join(' · ')+'\n'+seats(players)
 }
 function roleFields(){
   const allowed=rosterOptions()
   if(standalone())roster=fitMissing()
   // Replace only unavailable roles, keeping eligible seats in their original positions.
-  const selected=roster.slice(0,+$('#count').value)
+  const selected=Array.from({length:+$('#count').value},(_,i)=>roster[i])
   const spare=[...new Set([...roster,...allowed])].filter(r=>allowed.includes(r)&&!selected.includes(r))
   roster=selected.map(r=>allowed.includes(r)?r:spare.shift()).concat(spare)
   dealPreview()
@@ -918,50 +1017,43 @@ $('#randomRoles').onclick=()=>{
   }
   roleFields()
 }
-function moduleInfo(message=''){
-  const {pool,me}=modules(),expanded=pool==='el',staff=$('#staffChoice').value
-  const allowed=expanded||me
-  if(!allowed)$('#roleChoice').value='standard'
-  $('#roleChoice').disabled=!allowed
-  const help=!allowed?'Choose a supply with leaders to use their player boards.':standalone()?
-    'Journalist and Mechanic. Add the Prospector or Traveller for a third seat and both for four.':
-    playingLeaders()?(me?'Choose from all eight leaders.':'Choose from six Expedition Leaders.'):'Standard player boards with the selected supply.'
-  const counts=expanded?(me?'79 items and 60 artefacts':'58 items and 47 artefacts'):me?'61 items and 48 artefacts':'40 items and 35 artefacts'
-  $('#poolInfo').textContent=counts+'. '+help
-  const notes=[message]
-  if(twistedOn()){
-    notes.push('Twisted Paths adds 4 sites, 4 guardians, 8 assistants, 10 idols and 6 research bonuses.')
-    if(missingTP())notes.push('Add the Twisted Paths artwork for all pictures.')
-  }
-  if(me&&missingME())notes.push('Add The Missing Expedition artwork for all pictures.')
-  if($('#encounterChoice').value==='on'&&missingEvents())notes.push('Encounter art needs The Missing Expedition v2 or the missing sheet.')
-  $('#meInfo').textContent=notes.filter(Boolean).join(' ')
-  $('#meInfo').hidden=!$('#meInfo').textContent
+function moduleInfo(){
+  const parts=dealParts(),track=selectedTrack(),n=+$('#count').value,staff=$('#staffChoice').value
+  const {pool,me,tp}=flags(parts)
+  const help=standalone()?'Journalist and Mechanic, plus Prospector or Traveller for seat three and both for four.':
+    playingLeaders()?'Pick any of the eight leaders, even with the base supply.':''
+  const items=40+(parts.items&1?18:0)+(parts.items&2?21:0)-(standalone()?2*(n-2):0)
+  const artefacts=35+(parts.artefacts&1?12:0)+(parts.artefacts&2?13:0)
+  $('#poolInfo').textContent=items+' items · '+artefacts+' artefacts · '+idolTotal(parts.idols,track)+' idols'+(includeEncounters?' · Encounters on':'')+'. '+help
+  const extra=parts.idols^mixDraft.idols
+  $('#minimum').hidden=!extra
+  $('#minimum').textContent=extra?'This track needs '+idolMinimum(track,n)+' idols. Adding the '+setNames[Math.log2(extra)]+' idols for this deal.':''
+  const notes=[]
+  if(tp&&missingTP(parts))notes.push('Add the Twisted Paths artwork for all pictures.')
+  if(me&&missingME(parts))notes.push('Add The Missing Expedition artwork for all pictures.')
+  if(includeEncounters&&missingEvents())notes.push('Encounter art needs The Missing Expedition v2 or the missing sheet.')
+  $('#meInfo').textContent=notes.join(' ')
+  $('#meInfo').hidden=!notes.length
   $('#staffInfo').textContent=staffRule(staff)
-  if(expanded&&missingCommon()||staff==='red'&&!art['el-staff'])$('#staffInfo').textContent+=' Add the Expedition Leaders pack in Artwork for all pictures.'
+  if(pool==='el'&&missingCommon(parts)||staff==='red'&&!art['el-staff'])$('#staffInfo').textContent+=' Add the Expedition Leaders pack in Artwork for all pictures.'
 }
 $('#poolChoice').onchange=()=>{
-  const track=$('#trackChoice'),key=$('#poolChoice').value
-  const reset=withTrack(key,track.value)!==key
-  if(reset)track.value='printed'
-  boardInfo();moduleInfo(reset?'Returned to the printed track to match this supply.':'');orderFields()
+  const bits=presetKeys.indexOf($('#poolChoice').value)
+  mixDraft=preset(bits)
+  includeEncounters=!!(bits&2)
+  drawMix()
+  dealPreview()
 }
-$('#trackChoice').onchange=()=>{
-  const pool=$('#poolChoice'),previous=pool.value
-  pool.value=withTrack(previous,$('#trackChoice').value)
-  boardInfo();moduleInfo(previous!==pool.value?'Added the supply required by this track.':'');orderFields()
-}
-$('#tpChoice').onchange=$('#encounterChoice').onchange=$('#roleChoice').onchange=()=>{moduleInfo();roleFields()}
-$('#staffChoice').onchange=()=>{moduleInfo();dealPreview()}
+$('#trackChoice').onchange=()=>{boardInfo();dealPreview()}
+$('#roleChoice').onchange=roleFields
+$('#staffChoice').onchange=dealPreview
 let draft=[],draftNames=[]
 function boardInfo(){
   const owl=$('#boardChoice').value==='owl',twisted=owl||$('#boardChoice').value==='spider'
   $('#trackChoice').disabled=twisted
-  $('#tpChoice').disabled=twisted
   if(twisted){
     $('#trackChoice').value='printed'
-    $('#tpChoice').value='on'
-    $('#boardInfo').textContent=owl?'Owl Temple uses the printed track and Twisted Paths supply. Explore a passage to start your lantern. Each pair of tiles adds an idol slot.':'Spider Temple uses its printed track and Twisted Paths supply. A leader is recommended. Reach row 2 to unlock the first altar.'
+    $('#boardInfo').textContent=owl?'Owl Temple uses the printed track only. Explore a passage to start your lantern. Each pair of tiles adds an idol slot.':'Spider Temple uses its printed track only. A leader is recommended. Reach row 2 to unlock the first altar.'
     return
   }
   const snake=$('#boardChoice').value==='snake'
@@ -980,7 +1072,7 @@ function boardInfo(){
   }
   $('#boardInfo').textContent=snake?'Mixed travel costs, an assistant rescue and shared research bonuses.'+(!art.snake?' Load the reverse board from Artwork or use the lists.':''):'The original research track. Recommended for your first game.'
 }
-$('#boardChoice').onchange=()=>{boardInfo();moduleInfo();dealPreview()}
+$('#boardChoice').onchange=()=>{boardInfo();dealPreview()}
 function orderFields(){
   const n=+$('#count').value
   $('#order').replaceChildren(...draft.slice(0,n).map((colour,i)=>{
@@ -1005,15 +1097,15 @@ function orderFields(){
 $('#new').onclick=()=>{
   draftNames=game.players.map(p=>p.name||'')
   draft=[...state.order,...colours.filter(c=>!state.order.includes(c))]
-  $('#poolChoice').value=supplyKey(game.options)
-  $('#roleChoice').value=game.options.leaders[0]?'leaders':'standard'
+  mixDraft={...partsFor(game.options)}
+  includeEncounters=!!game.options.encounters
+  drawMix()
+  $('#mix').open=presetKey(mixDraft,includeEncounters)==='custom'
+  $('#roleChoice').value=game.options.leaders.some(simple)?'standalone':game.options.leaders[0]?'leaders':'standard'
   $('#count').value=state.n
   roster=game.options.leaders[0]?[...game.options.leaders]:[...rosterOptions()]
-  $('#tpChoice').value=game.options.tp?'on':'off'
-  $('#encounterChoice').value=game.options.encounters?'on':'off'
   $('#staffChoice').value=game.options.staff
   $('#trackChoice').value=overlayArt(game)?game.options.track:'printed'
-  moduleInfo()
   $('#boardChoice').value=game.board
   boardInfo()
   $('#count').value=state.n
@@ -1027,11 +1119,9 @@ $('#random').onclick=()=>$('#seed').value=crypto.getRandomValues(new Uint32Array
 $('#options').onsubmit=e=>{
   e.preventDefault()
   const n=+$('#count').value,s=+$('#seed').value,order=draft.slice(0,n)
-  const config={pool:modules().pool}
+  const config={parts:dealParts()}
   if(playingLeaders())config.leaders=roster.slice(0,n)
-  if(modules().me)config.me=true
-  if(twistedOn())config.tp=true
-  if($('#encounterChoice').value==='on')config.encounters=true
+  if(includeEncounters)config.encounters=true
   if($('#trackChoice').value!=='printed')config.track=$('#trackChoice').value
   game=start(n,s,order,$('#boardChoice').value,{...config,staff:$('#staffChoice').value})
   game.players.forEach((p,i)=>{
@@ -1056,7 +1146,7 @@ render()
 initArt(key,()=>{render();focusView()})
 initTwisted({make,button,img,inspect,draft:()=>{
   const n=+$('#count').value
-  const config={...modules(),staff:$('#staffChoice').value,encounters:$('#encounterChoice').value==='on'}
+  const config={parts:mixDraft,staff:$('#staffChoice').value,encounters:includeEncounters}
   if(playingLeaders())config.leaders=roster.slice(0,n)
   return {n,seed:+$('#seed').value,order:draft.slice(0,n),config}
 }})
@@ -1091,7 +1181,7 @@ function panel(title,subtitle=''){
   move.classList.toggle('hasUndo',!$('#cancelAction').hidden||!$('#undoChoice').hidden)
   $('#movePlayer').textContent=(game.done?trackFor(game).name.toUpperCase():game.pending?.kind==='returnFear'?'ALL EXPEDITIONS':playerLabel(p).toUpperCase())+'  /  ROUND '+roman[game.round]
   box.replaceChildren(Object.assign(make('h2','',title),{id:'moveTitle',tabIndex:-1}))
-  if(subtitle)box.append(make('p','sub',subtitle))
+  if(subtitle)box.append(/^(Cost|After discount) ·/.test(subtitle)?effectText('p','sub',subtitle):make('p','sub',subtitle))
   const bar=make('div','stats')
   for(const id of stockIds(p)){
     const v=make('span')
@@ -1115,6 +1205,50 @@ function showPiece(id,name){
   const b=tile(id,name)
   b.classList.add('sample')
   box.append(b)
+}
+// Circular windows onto the supplied Fear and gold assistant scans.
+const travelCrops={
+  boot:['fear',400,558,49,47,63],
+  ship:['gold-assistant8',400,498,330,401,96],
+  car:['gold-assistant7',398,497,326,402,96],
+  plane:['gold-assistant6',398,497,329,401,96]
+}
+function effectIcon(key){
+  const icon=make('span','effectIcon')
+  const crop=travelCrops[key]
+  const id=crop?.[0]||({idol:'idolTokenBack',dark:'tp-tablet',draw:'bonus2',exile:'bonus0',upgrade:'bonus3'})[key]||key
+  if(!art[id])return null
+  icon.dataset.icon=key
+  icon.setAttribute('aria-hidden','true')
+  icon.style.backgroundImage='url("'+art[id]+'")'
+  if(crop){
+    const [,w,h,x,y,d]=crop
+    icon.style.backgroundSize=w/d*100+'% '+h/d*100+'%'
+    icon.style.backgroundPosition=(x-d/2)/(w-d)*100+'% '+(y-d/2)/(h-d)*100+'%'
+    icon.classList.add('transportIcon')
+  }
+  return icon
+}
+function illustrate(node){
+  const text=node.textContent
+  const symbols=/\b(dark tablets?|compass(?:es)?|(?:ship|car|plane|boot|coin|tablet|jewel|arrowhead|idol)s?|fear|draw|exile|upgrade)\b/gi
+  let last=0
+  for(const match of text.matchAll(symbols)){
+    const wordKey=match[0].toLowerCase()
+    const key=wordKey.startsWith('compass')?'compass':wordKey.startsWith('dark ')?'dark':wordKey.replace(/s$/,'')
+    const icon=effectIcon(key)
+    if(!icon)continue
+    if(!last)node.replaceChildren()
+    const word=make('span','symbolWord')
+    word.append(icon,match[0])
+    node.append(text.slice(last,match.index),word)
+    last=match.index+match[0].length
+  }
+  if(last)node.append(text.slice(last))
+  return node
+}
+function effectText(tag,cls,text){
+  return illustrate(make(tag,cls,text))
 }
 function nice(text){
   return text.replace(/bootTrade/g,'boot for an arrowhead').replace(/coinChoice/g,'coin for an arrowhead or jewel').replace(/coinTrade/g,'coin for an arrowhead').replace(/drawDiscard/g,'draw then discard').replace(/discount2/g,'discount of 2').replace(/(planes?|cars?|ships?)Option/g,'$1 or resources').replace(/freeArtefact/g,'free artefact')
@@ -1196,6 +1330,13 @@ function researchBoard(piece){
     b.classList.add('decoration')
     b.setAttribute('aria-hidden','true')
   }
+  if(game.spider)game.players.forEach((p,i)=>{
+    if(!p.glass){
+      const start=piece('glass'+p.colour,'',spiderStarts[i],1044,18)
+      start.classList.add('glassStart')
+      decoration(start)
+    }
+  })
   if(game.owl)return drawOwlResearch(game,piece,target,decoration)
   for(const [col,t] of game.temple.entries()){
     const s=stackInfo(game,col),label=locationName(s)+' · '+t.count+' left'
@@ -1242,21 +1383,44 @@ function researchBoard(piece){
       if(tokenRow(p,token)!==row||p[token+'Col']!==col)continue
       occupants.push({p,token})
     }
-    const size=Math.min(18,(w-4)/Math.min(4,occupants.length))
+    // Fill the available height before reducing the printed marker size.
+    const count=occupants.length,gateRow=lizard&&row===4
+    const width=gateRow?64:w-2,height=gateRow?42:h-2
+    const columns=Math.max(1,Math.min(4,Math.floor(width/18)))
+    const rows=Math.max(1,Math.floor(height/18))
+    const across=count<=columns*rows?columns:Math.ceil(count/rows)
+    const size=count<2?18:Math.min(18,width/across,height/Math.ceil(count/across))
+    // Prefer gaps between bonus tiles. On a shared ledge the first arrivals
+    // can choose any tile, so a fixed slot would sometimes hide a live one.
+    const gaps=[]
+    if(shared&&s.choices.length&&count){
+      const centres=s.choices.map(j=>positions[j][0])
+      for(let d=0;d<width/2;d++)for(const px of d?[x-d,x+d]:[x]){
+        if(Math.abs(x-px)+size/2>width/2||centres.some(v=>Math.abs(v-px)<17+size/2))continue
+        if(gaps.every(v=>Math.abs(v-px)>=size))gaps.push(px)
+      }
+    }
     occupants.forEach(({p,token},i)=>{
-      const across=Math.min(4,occupants.length-4*Math.floor(i/4))
-      const [mx,my]=row===8?(game.spider?spiderBoard.feet:game.tree?branches.feet:water?falls.feet:monkey||lizard?monkeyFeet:footprints)[arrivalsFor(game).indexOf(p.templeScore)]:
-        game.tree&&game.tree[row]?[x+(i%4-(across-1)/2)*16,y+h/2-(i<4?12:26)]:
-        game.tree&&shared?[x+(i%4-(across-1)/2)*Math.min(size,16),y+(i<4?-6:7)]:
-        water&&shared?[x+(i%4-(across-1)/2)*17,y+(i<4?-6:7)]:
-        water&&s.glass==='hiddenSite'?[x+(i-(across-1)/2)*size,y+25]:
-        lizard&&row===4?[x-59+(i%3)*15,y+11+Math.floor(i/3)*14]:
-        lizard&&shared?[x+(i%4-(across-1)/2)*17,y+(i<4?-6:7)]:
-        s.secret?[x+(i%2?40:-40),y+((i>>1)-1.5)*10]:
-        s.glass==='fixedArtefact'?[x+(i-(across-1)/2)*size,y+29]:
-        rescue||shared?[x+(i%2?34:-34),y+((i>>1)-1.5)*10]:
-        [x+(i%4-(across-1)/2)*size,y+(occupants.length>4?(i<4?-10:10):0)]
-      decoration(piece(token+p.colour,'',mx,my,row===8?20:rescue||shared||s.secret?12:size))
+      const line=Math.floor(i/across),n=Math.min(across,count-line*across)
+      const dx=(i%across-(n-1)/2)*size,dy=(line-(Math.ceil(count/across)-1)/2)*size
+      let mx=x+dx,my=y+dy
+      if(row===8){
+        ;[mx,my]=(game.spider?spiderBoard.feet:game.tree?branches.feet:water?falls.feet:monkey||lizard?monkeyFeet:footprints)[arrivalsFor(game).indexOf(p.templeScore)]
+      }else if(gateRow){mx-=54;my+=8}
+      else if(game.tree&&game.tree[row])my=y+h/2-11-(Math.ceil(count/across)-line-1)*size
+      else if(water&&s.glass==='hiddenSite')my+=25
+      else if(s.glass==='fixedArtefact')my+=29
+      else if(gaps.length&&count<=gaps.length*rows){
+        mx=gaps[i%gaps.length]
+        my=y+(Math.floor(i/gaps.length)-(Math.ceil(count/gaps.length)-1)/2)*size
+      }else if(s.secret||rescue){
+        // Keep the middle clear for a stack, with two pairs on each side.
+        mx=x+(i%2?1:-1)*((s.secret?40:32)+(Math.floor(i/2)%2)*size)
+        my=y+(count>4?(i<4?-1:1)*size/2:0)
+      }
+      const marker=piece(token+p.colour,'',mx,my,row===8?18:size)
+      marker.classList.add('researchMarker')
+      decoration(marker)
     })
     const label=locationName(s)+(s.face?' · '+rewardName(s.bonus):'')
     const gate=lizard?.guardian&&row===4
@@ -1323,7 +1487,7 @@ function guardianPanel(){
   if(!id){box.append(make('p','flag','Guardian defeated. Both paths are open.'));return}
   if(!revealed){
     const p=active(game)
-    const risk=p.book===4?(p.mask?' War Mask protects you this round.':' Your notebook risks 1 Fear at round end, even while the guardian is face down.'):''
+    const risk=p.book===4?(p.mask?' War Mask protects you this round.':' Your notebook risks 1 Fear at round end, even while the guardian is face down. Once any glass arrives, your notebook lets you challenge it.'):''
     box.append(make('p','flag','The first glass here reveals the guardian. It blocks both tokens from advancing beyond row 4.'+risk))
     return
   }
@@ -1331,7 +1495,7 @@ function guardianPanel(){
   const risk=Number(p.glass===4)+Number(p.book===4)
   box.append(make('p','flag','You cannot advance beyond row 4. '+(risk?p.mask?'War Mask protects you this round.':'You face '+risk+' Fear at round end if the guardian remains.':'Each token left here costs 1 Fear at round end.')))
   if(art[id])showPiece(id,t.label)
-  box.append(make('p','sub',t.note+' · Cost · '+describe(t.cost)))
+  box.append(effectText('p','sub',t.note+' · Cost · '+describe(t.cost)))
   if(!t.reason)box.append(button('Overcome the guardian',()=>locationMenu('templeGuard',4),'gold wide'))
   if(game.pending)for(const a of actions(game))if(!a.free&&a.image===id)option(a)
 }
@@ -1483,7 +1647,7 @@ function researchMenu(spot){
       }
       if(!routes.length){
         if(game.owl){
-          box.append(make('p','','Lantern · '+rewardName(spot.lantern)+' · '+spot.lanternVP+' VP'))
+          box.append(effectText('p','','Lantern · '+rewardName(spot.lantern)+' · '+spot.lanternVP+' VP'))
           owlTrack.paths[spot.row-1].forEach(([from,col],i)=>{
             if(col===spot.col)box.append(make('p','sub','From '+owlLedge(spot.row-1,from)+' · '+describe(owlTrack.bridges[spot.row-1][i])))
           })
@@ -1498,8 +1662,8 @@ function researchMenu(spot){
           trackFor(game).bridges[spot.row-1].forEach((cost,i)=>box.append(make('p','',origins[i]+' · '+describe(cost))))
         }
         else if(!spot.shortcut&&!spot.nextCost)box.append(make('p','',game.monkeyArtefact&&spot.row===3?'Bridges · car + arrowhead or ship + 2 tablets':'Bridge · '+resourceList(spot.cost.split(' '))))
-        if(spot.glassVP!=null)box.append(make('p','','Glass · '+rewardName(spot.glass)+' · '+spot.glassVP+' VP'))
-        if(spot.book)box.append(make('p','','Notebook · '+rewardName(spot.book)+' · '+spot.bookVP+' VP'))
+        if(spot.glassVP!=null)box.append(effectText('p','','Glass · '+rewardName(spot.glass)+' · '+spot.glassVP+' VP'))
+        if(spot.book)box.append(effectText('p','','Notebook · '+rewardName(spot.book)+' · '+spot.bookVP+' VP'))
       }
     }
   }
@@ -1529,15 +1693,15 @@ function researchMenu(spot){
           const back=()=>researchMenu(spot)
           const t={type:'research',cost:r.due.join(' '),label:(token==='book'?'Notebook':token==='tiles'?'Tile':token==='lantern'?'Lantern':'Glass')+' · '+locationName(r),note:gain+extra}
           panel(t.label,'Cost · '+cost)
-          box.append(make('p','sub',t.note))
+          box.append(effectText('p','sub',t.note))
           paymentPicker(t,r.rows,back)
           box.append(button('Back to routes',back,'wide'))
         },'place route')
         if(!spot||spot.notebookOnly&&spot.row===5)b.append(make('strong','',locationName(r)))
-        b.append(make('span','',gain+extra),make('span','flag',cost==='free'?'Move for free':r.rows?'Choose payment · '+cost:'Pay '+cost))
+        b.append(effectText('span','',gain+extra),effectText('span','flag',cost==='free'?'Move for free':r.rows?'Choose payment · '+cost:'Pay '+cost))
         if(r.missing.length){
           b.disabled=true
-          b.append(make('span','shortfall','Missing · '+resourceList(r.missing).replace('discard a card','a card to discard')))
+          b.append(effectText('span','shortfall','Missing · '+resourceList(r.missing).replace('discard a card','a card to discard')))
         }
         box.append(b)
       }
@@ -1606,7 +1770,7 @@ function option(a,back){
     view.classList.add('inspectSmall')
     pair.append(view,b)
     box.append(pair)
-  }else box.append(b)
+  }else box.append(illustrate(b))
 }
 function takeBack(whole){
   if(store.changed()){
@@ -1763,7 +1927,7 @@ function discoveryPanel(q){
   for(const id of idol?[face,...(pair?['idolTokenBack']:[])]:[site.tile]){
     if(art[id])images.append(tile(id,id==='idolTokenBack'?'Second idol · no effect':label))
   }
-  box.append(images,make('p','gainText',idol?label+(pair?' · Only the face-up idol gives a reward.':''):label))
+  box.append(images,effectText('p','gainText',idol?label+(pair?' · Only the face-up idol gives a reward.':''):label))
   if(!idol&&!discoveryChanges(game).length)box.append(make('p','sub','Site effect resolved. No change to your resource totals.'))
   const next=actions(game)[0]
   if(historySteps.options().step&&(idol||game.guardians.length)){
@@ -1778,7 +1942,7 @@ function guardianResult(i,queued=false){
   discoveryStrip('guardian',i)
   const artBox=make('div','discoveryArt')
   if(art[id])artBox.append(tile(id,'Guardian',describe(g.cost)+' · '+boonName(g.boon)))
-  box.append(artBox,make('p','gainText','Overcome · '+describe(g.cost)),make('p','gainText','Boon · '+boonName(g.boon)))
+  box.append(artBox,effectText('p','gainText','Overcome · '+describe(g.cost)),effectText('p','gainText','Boon · '+boonName(g.boon)))
   if(queued)box.append(button('Continue',()=>dispatch('reveal:guardian'),'gold wide'))
   else{
     box.append(endButton())
@@ -2180,8 +2344,15 @@ function paymentSource(id,choose,discard=false){
     const image=img(face)
     if(!card)image.className='payToken'
     picture.append(image)
-  }else picture.append(make('strong','',caption))
-  b.append(picture,make('span','payName',name),make('span','payTravel',caption))
+  }else{
+    for(const key of caption.split(' + ')){
+      const icon=effectIcon(key)
+      if(icon)picture.append(icon)
+    }
+    if(!picture.childElementCount)picture.append(make('strong','',caption))
+  }
+  const travelLabel=make('span','payTravel',caption)
+  b.append(picture,make('span','payName',name),!card&&face&&art[face]?illustrate(travelLabel):travelLabel)
   b.setAttribute('aria-label',name+' · '+caption)
   return b
 }
@@ -2201,7 +2372,7 @@ function paymentPicker(t,rows,back,chosen=[],snack=null){
       const image=make('span','payPicture')
       if(art[id])image.append(img(id))
       else image.append(make('strong','',exile?'Artefact':'Guardian'))
-      b.append(image,make('span','payName',exile?catalogue[id].name:boonName(guardian(id).boon)),make('span','payTravel',exile?(r.pay.zone==='hand'?'In hand':'In play'):'Turn face down'))
+      b.append(image,exile?make('span','payName',catalogue[id].name):effectText('span','payName',boonName(guardian(id).boon)),make('span','payTravel',exile?(r.pay.zone==='hand'?'In hand':'In play'):'Turn face down'))
       const zone=exile?r.pay.zone:'boons'
       if(!grids.has(zone))grids.set(zone,make('div','payGrid'))
       grids.get(zone).append(b)
@@ -2212,7 +2383,7 @@ function paymentPicker(t,rows,back,chosen=[],snack=null){
     }
     if(chosen.length){
       const r=rows.find(r=>r.pay.ids[0]===chosen[0])
-      box.append(make('p','payTotal',r.pay.label+(r.pay.fixed.length?' · Spend '+resourceList(r.pay.fixed):'')))
+      box.append(effectText('p','payTotal',r.pay.label+(r.pay.fixed.length?' · Spend '+resourceList(r.pay.fixed):'')))
       box.append(button(exile?'Exile and advance':game.owl?'Turn face down and enter passage':'Turn face down and advance',()=>dispatch(r.command),'gold wide payConfirm'),button('Cancel',back,'wide'))
     }
     return
@@ -2236,7 +2407,7 @@ function paymentPicker(t,rows,back,chosen=[],snack=null){
       box.append(grid)
       return
     }
-    if(!chosen.length)box.append(make('p','sub','Travel · '+[...new Set(rows.map(r=>describe(r.cost)||'Free'))].join(' or ')))
+    if(!chosen.length)box.append(effectText('p','sub','Travel · '+[...new Set(rows.map(r=>describe(r.cost)||'Free'))].join(' or ')))
   }
   const {next,ready}=paymentStep(rows,chosen)
   const review=ready.length>0,discard=!!rows[0].pay.discard
@@ -2244,7 +2415,7 @@ function paymentPicker(t,rows,back,chosen=[],snack=null){
   const draw=picks=>paymentPicker(t,rows,back,picks,snack)
   if(chosen.length){
     panel(t.label,'Cost · '+cost)
-    box.append(make('p','sub',t.note))
+    box.append(effectText('p','sub',t.note))
   }
   if(snack!==null)box.append(button(snackLabel[snack]+' · change',back,'wide'))
   if(!chosen.length&&!review)box.append(make('p','payPrompt',discard?'Choose a card to discard.':'Choose how to travel.'))
@@ -2262,12 +2433,12 @@ function paymentPicker(t,rows,back,chosen=[],snack=null){
   if(review){
     if(t.type==='site'&&!game.sites[t.i].tile)box.append(make('p','sub','Collect the idols first. The site stays hidden until you reveal it.'))
     const pay=ready[0].pay,spent=[...pay.fixed,...(t.cost?.split(' ').includes('idol')&&!pay.fixed.includes('idol')?['idol']:[]),...pay.ids.filter(id=>id.startsWith('pilot')).flatMap(()=>['coin','coin'])]
-    if(spent.length)box.append(make('p','payTotal','Spend '+resourceList(spent)))
+    if(spent.length)box.append(effectText('p','payTotal','Spend '+resourceList(spent)))
     if(ready.length>1)box.append(make('p','payPrompt','Choose which travel to keep.'))
     for(const r of ready){
       const keep=r.pay.spare.length?' · Keep '+r.pay.spare.join(' + '):''
       const confirm=t.effect==='confused'?'Place and reveal the bottom tile':t.effect==='walking'?'Place and dig':'Confirm payment'
-      box.append(button(confirm+keep,()=>dispatch(r.command),'gold wide payConfirm'))
+      box.append(illustrate(button(confirm+keep,()=>dispatch(r.command),'gold wide payConfirm')))
     }
   }
   if(chosen.length)box.append(button('Cancel',back,'wide'))
@@ -2358,12 +2529,12 @@ function tripDestinations(choices){
     const open=()=>{
       panel(t.label,'After discount · '+cost)
       if(t.image)showPiece(t.image,t.note)
-      box.append(make('p','sub',t.note))
+      box.append(effectText('p','sub',t.note))
       paymentPicker(t,rows,open)
       box.append(button('Back to destinations',()=>menu(),'wide'))
     }
     const b=button(t.label,open,'place payable')
-    b.append(make('span','sub',t.effect==='confused'?'Free placement':cost+' · '+t.note))
+    b.append(effectText('span','sub',t.effect==='confused'?'Free placement':cost+' · '+t.note))
     grid.append(b)
   }
   box.append(grid)
@@ -2396,7 +2567,7 @@ function locationMenu(type,i,boardBack){
   for(const t of list){
     box.append(make('h3','',t.label))
     if(t.image)showPiece(t.image,t.note)
-    box.append(make('p','sub paymentCost',t.note+'\nCost · '+describe(t.cost)))
+    box.append(effectText('p','sub paymentCost',t.note+'\nCost · '+describe(t.cost)))
     const opts=payments(game,t)
     if(!opts.length)box.append(make('p','',t.reason||'Cannot pay with current resources. Check free actions below.'))
     else paymentPicker(t,opts.map((pay,j)=>({pay,cost:t.cost,command:{type:t.type,i,slot:t.slot,payment:j}})),again)

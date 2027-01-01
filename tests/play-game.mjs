@@ -43,10 +43,12 @@ function checkRankings(rows){
  return top.filter(s=>metric(s)===tie).map(s=>s.seat).sort()
 }
 import {allCards as catalogue} from '../engine/catalogue.mjs'
+import {partsFor} from '../engine/modules.mjs'
 function verify(g){
  validate({n:g.players.length,s:g.seed,i:g.active,order:g.players.map(p=>p.colour),view:"Board",game:g})
- const me=!!g.options.me
- const el=g.options.pool==='el'
+ const parts=partsFor(g.options)
+ const total=(key,base,el,me,tp=0)=>base+(parts[key]&1?el:0)+(parts[key]&2?me:0)+(parts[key]&4?tp:0)
+ const cardCount=total('items',40,18,21)+total('artefacts',35,12,13)
  for(const [key,total] of Object.entries({coin:27,compass:27,tablet:16,arrowhead:12,jewel:9})){
    const held=g.players.reduce((sum,p)=>sum+p[key]-(key==='tablet'?p.dark||0:0)+(key==='coin'?p.mine?.length||0:key==='tablet'?p.rubbing||0:0)+(p.suitcase?.[key]||0)+
      [2,3,4,5].filter(r=>r>g.round&&income(p,r)===key).length,0)
@@ -57,13 +59,13 @@ function verify(g){
  const owners=g.players.flatMap(p=>p.hand.concat(p.play,p.deck))
  const all=[...(g.spider?.altars.map(a=>a.id)||[]),g.monkeyArtefact,...g.players.flatMap(p=>p.archive||[]),...g.items,...g.artefacts,...g.market,...g.exile,...owners.map(c=>c.id),...(g.pending?.drawn||[]).map(c=>c.id)]
  const ids=all.filter(x=>catalogue[x])
- assert.equal(ids.length,(el?105:75)+(me?34:0))
- assert.equal(new Set(ids).size,(el?105:75)+(me?34:0))
+ assert.equal(ids.length,cardCount)
+ assert.equal(new Set(ids).size,cardCount)
  assert.equal(g.fear+g.players.reduce((s,p)=>s+(p.ritual?.cards||0),0)+owners.concat(g.pending?.drawn||[]).filter(c=>c.type==='fear').length,19)
- assert.equal(Number(!!g.lizard?.guardian)+(g.spider?.eruptions.filter(e=>e.guardian).length||0)+(g.lizard?.eruptions.filter(e=>e.guardian).length||0)+g.guardians.length+g.players.flatMap(p=>p.won).length+[...g.camps,...g.sites].filter(s=>s.guardian).length,(el?20:15)+(me?3:0)+(g.options.tp?4:0))
+ assert.equal(Number(!!g.lizard?.guardian)+(g.spider?.eruptions.filter(e=>e.guardian).length||0)+(g.lizard?.eruptions.filter(e=>e.guardian).length||0)+g.guardians.length+g.players.flatMap(p=>p.won).length+[...g.camps,...g.sites].filter(s=>s.guardian).length,total('guardians',15,5,3,4))
  const people=[...g.rescue,...g.assistants.flat(),...g.players.flatMap(p=>p.assistants.filter(a=>a.id!=='me-rusty').map(a=>a.id))]
- assert.equal(people.length,(el?15:12)+(me?4:0)+(g.options.tp?8:0))
- assert.equal(new Set(people).size,(el?15:12)+(me?4:0)+(g.options.tp?8:0))
+ assert.equal(people.length,total('assistants',12,3,4,8))
+ assert.equal(new Set(people).size,total('assistants',12,3,4,8))
  assert.ok(g.players.every(p=>p.book<=bookLimit(p)&&p.idols>=0))
  assert.equal(g.sites.reduce((n,s)=>n+(s.face?1+s.hidden.length:0),0)+g.players.reduce((n,p)=>n+p.idols+p.slots.filter(Boolean).length+(p.offered||0)+(p.sacrificed||0),0),g.owl?20+(g.players.length===4?3:2)-g.temple[4].count+g.owl.passages.slice(4).filter(x=>x!==null).length:16+(g.spider?.eruptions.length||0)+(g.lizard?.eruptions.length||0)+(g.tree?2*g.players.length-g.tree[3].hidden.length-g.tree[5].hidden.length:0))
  assert.equal(g.players.flatMap(p=>p.templeTiles).length+g.temple.reduce((n,t)=>n+(t.points?t.count:0),0),g.owl?[21,22,24][g.players.length-2]-g.owl.passages.slice(0,4).filter(x=>x===null).length:6*g.players.length)

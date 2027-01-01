@@ -81,10 +81,10 @@ export function initTwisted({draft,make,button,img,inspect}){
      if(row.childElementCount)panel.append(row)
      panel.append(make('p','','Keep a lantern on each player board. The four middle sites each have two idols and cost two extra coins.'),
        make('p','sub','Owl tiles left in the box · '+[1,5,10].map(v=>deal.tilesLeft[v]+' × '+v+' VP').join(' / ')))
-     if(config.me)panel.append(make('p','sub','Owl excludes the draw and 2-point tile idols from The Missing Expedition.'))
+     if(config.parts.idols&2)panel.append(make('p','sub','Owl excludes the draw and 2-point tile idols from The Missing Expedition.'))
    }else panel.append(make('p','','Place '+n+' dark tablets on each of the seven spaces. Leave all five altars empty.'),
      make('p','sub','The four dark effects require an archaeologist to arrive. Resolve the dark effect before revealing a new guardian.'))
-   panel.append(make('p','sub','With Twisted Paths · '+deal.sites[0]+' level I sites · '+deal.sites[1]+' level II sites · '+deal.guardians+' guardians · '+deal.assistants+' assistants'))
+   panel.append(make('p','sub','Selected supply · '+deal.sites[0]+' level I sites · '+deal.sites[1]+' level II sites · '+deal.guardians+' guardians · '+deal.assistants+' assistants'))
  }
  for(const b of tabs)b.onclick=()=>{side=b.dataset.side;draw()}
  for(const b of views)b.onclick=()=>frame(b.dataset.region)

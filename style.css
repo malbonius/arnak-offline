@@ -841,3 +841,34 @@ button.chamberSlot{border-color:#bd985b}
 .owlPair{display:inline-flex;align-items:center;gap:.3rem;min-height:44px;padding:.3rem .5rem;font-size:.88rem;border:1px solid #ffffff36;border-radius:.6rem}
 button.owlPair{border-color:#e4c384;color:#ffe1a0}
 .owlPair img{width:30px;max-height:34px;object-fit:contain}
+
+#mix{margin:10px 0;border-block:1px solid #ffffff24}
+#mix summary{cursor:pointer;color:var(--gold);padding:12px 0;font-weight:650}
+#mix table{border-collapse:collapse;width:100%;font-size:clamp(12px,2.7vw,14px);table-layout:fixed;margin-bottom:8px}
+#mix th:first-child{width:34%;text-align:left;overflow-wrap:anywhere}
+#mix th{padding:5px 0}
+#mix td{text-align:center;color:#adbfba;font-size:12px}
+#mix tr:nth-child(even){background:#ffffff08}
+#mix label{display:grid;place-items:center;min-height:44px;margin:0;cursor:pointer}
+#mix input{width:20px;height:20px;min-height:0;accent-color:var(--gold);margin:0;cursor:pointer}
+.enlargeBoard{padding:5px 9px;font-size:13px}
+.reserveRow{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:5px 0 12px}
+.reserveRow .matToken{position:relative;inset:auto!important;width:clamp(26px,9%,42px);height:auto;aspect-ratio:1}
+.reserveRow .matToken img{width:100%;object-fit:contain}
+#liveBoard{width:min(97vw,1440px);max-width:98vw;padding:clamp(8px,2vw,18px);max-height:96dvh}
+#liveBoard .bar{top:-1px;padding:4px 0;z-index:10;flex-wrap:nowrap}
+#matTitle{font-size:clamp(18px,3vw,24px);overflow-wrap:anywhere;margin:0}
+#liveBoard .row{justify-content:center;margin:6px auto}
+#matScale{min-width:5ch;text-align:center;font-variant-numeric:tabular-nums}
+#matWindow{overflow:auto;max-height:65dvh;touch-action:pan-x pan-y;overscroll-behavior:contain}
+#matWindow .mat{margin:0}
+#matWindow .mat *,#matContents *{pointer-events:none}
+#matWindow .matToken .badge{font-size:clamp(12px,1.9vw,24px)}
+#matContents .campTray{flex-wrap:wrap}
+#matContents .leaderStatus{min-width:105px}
+#matContents .stats{justify-content:center}
+#moves .symbolWord{display:inline;white-space:nowrap;color:inherit;font:inherit}
+#moves .effectIcon{display:inline-block;width:1.55em;height:1.55em;vertical-align:middle;margin:0 .22em 0 0;background:center/contain no-repeat;pointer-events:none}
+#moves .transportIcon{border-radius:50%;box-shadow:0 1px 3px #0009}
+#moves .payPicture>.effectIcon{width:min(87%,78px);height:auto;aspect-ratio:1;margin:0}
+#moves .payTravel .effectIcon{width:2em;height:2em}
