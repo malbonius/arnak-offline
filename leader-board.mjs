@@ -1,3 +1,5 @@
+import {attachMachine} from './machine-ui.mjs'
+import {installed} from './engine/mechanic.mjs'
 import {attachPapers} from './press-ui.mjs'
 import {unlocked,written} from './engine/journalist.mjs'
 import {snacks,snackArt,snackLabel,slotValues,fearSlot,pileSize} from './engine/paths.mjs'
@@ -5,6 +7,7 @@ import {art,reference} from './artwork.mjs'
 import {roleKey,boardArt,roleArt,blueBenefit,placed,canDeliver} from './engine/leaders.mjs'
 
 const guide={
+ Mechanic:'The wheel turns clockwise before each choice. Use one silver effect, or with a gold gear and an installed widget, choose its effect or both silver effects.',
  Journalist:'Pay one travel icon at an occupied island site to write. Use Investigation for features. Fill each newspaper from the top. Your notebook can lead the glass by one row.',
  Explorer:'Move again by spending a snack and paying for travel. The snack marks the whole site for you alone. The compass snack arrives in round III.',
  Mystic:'Exiled Fear goes to the ritual pile. Exile a starter for its ritual effect or use a blue slot as your main action. Slots 1 and 3 give Fear.',
@@ -14,7 +17,7 @@ const guide={
  Professor:'Buy artefacts from your archive or the card row. The first time you empty the archive, refill it and pack 1 compass. Pack a compass in rounds II and IV and a tablet in III and V.'
 }
 export const roleLabel=p=>({
- Journalist:'Articles · '+(p.press?.ready.length||0),Explorer:'Snacks',Mystic:'Rituals · '+pileSize(p),
+ Mechanic:'Machine · '+(p.machine?installed(p.machine):0)+'/4',Journalist:'Articles · '+(p.press?.ready.length||0),Explorer:'Snacks',Mystic:'Rituals · '+pileSize(p),
  Captain:p.specialist?'Specialist used':'Specialist',Falconer:'Eagle · '+p.eagle+'/4',
  Professor:'Archive · '+p.archive?.length,Baroness:'Special Delivery'
 })[p.role]
@@ -28,9 +31,9 @@ export function leaderBoard(p,game,container,ui){
  const falcon=p.role==='Falconer',prof=!!p.suitcase
  const explorer=!!p.snacks,mystic=!!p.ritual
  const count=explorer?snacks.filter(i=>(i||game.round>=3)&&p.snacks[i]===null).length:0
- const ready=p.press?legal.some(a=>/^(write|publish):/.test(a.id)):explorer?count>0&&!passed:mystic?legal.some(a=>a.id.includes(':ritual')):prof?legal.some(a=>p.archive.includes(a.image)&&a.id.startsWith('buy:')):
+ const ready=p.machine?legal.some(a=>a.id.startsWith('leader:')||a.id==='assist:me-rusty'||a.id.startsWith('chooseWidget:')):p.press?legal.some(a=>/^(write|publish):/.test(a.id)):explorer?count>0&&!passed:mystic?legal.some(a=>a.id.includes(':ritual')):prof?legal.some(a=>p.archive.includes(a.image)&&a.id.startsWith('buy:')):
    captain||falcon?legal.some(a=>a.id.startsWith(captain?'specialist:':'eagle:')):canDeliver(p)&&!passed
- const statusText=p.press?written(p.press)+' written · '+p.press.ready.length+' ready':explorer?count+' unused snack'+(count===1?'':'s')+(game.round<3?' · third in III':''):
+ const statusText=p.machine?installed(p.machine)+' gold fitted · '+(game.round<3?'Rusty in round III':'Rusty on board'):p.press?written(p.press)+' written · '+p.press.ready.length+' ready':explorer?count+' unused snack'+(count===1?'':'s')+(game.round<3?' · third in III':''):
    mystic?pileSize(p)+' Fear in ritual pile':captain?placed(p)+' placed · '+p.archaeologists+' in camp':falcon?rewards[p.eagle]:
    prof?caseText(p):canDeliver(p)?'Special Delivery in hand':game.round===5?'Special Delivery spent':'Delivery returns next round'
  const info=make('div','roleInfo')
@@ -43,7 +46,7 @@ export function leaderBoard(p,game,container,ui){
  use.title=guide[p.role]
  info.append(use)
  container.append(info)
- const mat=make('div','mat leaderMat'+(p.press?' journalistMat':mystic?' mysticMat':explorer?' explorerMat':''))
+ const mat=make('div','mat leaderMat'+(p.machine?' mechanicMat':p.press?' journalistMat':mystic?' mysticMat':explorer?' explorerMat':''))
  mat.style.setProperty('--colour',hues[p.colour])
  const note=statusText+' · Blue slots · '+blueBenefit(p)
  if(art[key]){
@@ -56,7 +59,8 @@ export function leaderBoard(p,game,container,ui){
      const slot=!filled&&canSlot&&unlocked(p,j)?button('',()=>idolMenu(j),'roleSlot open'):make('span','roleSlot')
      slot.setAttribute('aria-label',label)
      slot.title=label
-     if(p.press){
+     if(p.machine)slot.style.left=(25.65+j*5.45)+'%'
+     else if(p.press){
        slot.style.left=[25.3,30.9,36.5,94.7,94.7][j]+'%'
        if(j>=3)slot.style.top=(j===3?25:51)+'%'
        if(!unlocked(p,j))slot.classList.add('notOpen')
@@ -91,9 +95,10 @@ export function leaderBoard(p,game,container,ui){
        bird.style.left=x+'%';bird.style.top=y+'%'
        mat.append(bird)
      }
-   }else if(p.press)attachPapers(mat,p.press,ui)
+   }else if(p.machine)attachMachine(mat,p,ui)
+   else if(p.press)attachPapers(mat,p.press,ui)
    else hot.classList.add(prof?'archiveHit':'deliveryHit')
-   if(!p.press)mat.append(hot)
+   if(!p.press&&!p.machine)mat.append(hot)
    container.append(mat)
  }
  const tray=make('div','campTray')

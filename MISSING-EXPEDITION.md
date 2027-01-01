@@ -2,7 +2,24 @@
 
 [Release roadmap](ROADMAP.md) · [Installation](README.md)
 
-**1.12.0 delivered.** The Journalist is playable with the six Expedition Leaders. Select **Encounter sites** in **New setup** to use the five new sites. The shared supply still has its own switch. See the [installation guide](README.md) for the v2 artwork and the single-sheet repair. The five original ZIPs contain 114 source files. The app uses 82 for standard play.
+**1.13.0 delivered.** Both full leaders are playable together or alongside the six Expedition Leaders. The standalone setup also supports the two simple leaders. Select **Encounter sites** in **New setup** to use the five new sites. The shared supply still has its own switch. See the [installation guide](README.md) for the v2 artwork and the single-sheet repair. The five original ZIPs contain 114 source files. The app uses 82 for standard play.
+
+## Mechanic
+
+See [how to play](README.md#play-as-the-mechanic) for the controls. The machine follows the rulebook on pages 8–9, both sides of the player aid and the scanned starting cards. The car and coin start at the top. Each rotation moves the top gold space to the right, with its adjacent silver effects.
+
+| Widget in scan order | Gold effect |
+| --- | --- |
+| 1 | Gain a coin and use a face-up idol |
+| 2 | Exile a card and gain a tablet |
+| 3 | Gain a tablet and a plane |
+| 4 | Draw from the bottom |
+| 5 | Gain a compass and upgrade a resource |
+| 6 | Gain an arrowhead |
+| 7 | Gain a compass and a tablet |
+| 8 | Draw and gain a boot |
+
+The deal seed fixes four pairs. The round I, III and V pair choices appear after drawing, even when the Mechanic is not the starting player. The fourth pair belongs to Teamwork. A backup keeps the selected widget until placement and records a completed rotation before asking for the effect, so reopening the choice cannot rotate twice. Rusty starts silver in round III, occupies his own space and never enters a supply stack.
 
 ## Journalist
 
@@ -93,8 +110,8 @@ For future large scan sets, open **tools/split-artwork.html** in a browser. Sele
 | 1.10.0 · Delivered | Common supply | All 34 market cards, both sides of four assistants, three guardians and four idol effects. |
 | 1.11.0 · Delivered | Encounter sites and cards | Shuffle a chapter deck when first needed. Resolve the left choice now or keep the right choice for its printed timing. Discard once. Preserve unplayed encounters, deck order and pending choices on restore. |
 | 1.12.0 · Delivered | Journalist | Test the notebook’s one-row lead, site travel, feature articles, two random newspapers, publishing order, reporting thresholds and blue slot unlocks. |
-| 1.13.0 · Next | Mechanic and complete leader setups | Check the four widget pairs, round I, III and V choices, Teamwork, wheel rotation and effect order. Rusty joins in round III and cannot be exchanged. Enable eligible three- and four-seat simple leader line-ups. |
-| 1.14.0 | Waterfall Temple | Test both island sides, moving cataract costs, the hidden level I sites, notebook detour, unused idol shortcut and bottom draws. Save during the hidden selection. |
+| 1.13.0 · Delivered | Mechanic and complete leader setups | Check the four widget pairs, round I, III and V choices, Teamwork, wheel rotation and effect order. Rusty joins in round III and cannot be exchanged. Enable eligible three- and four-seat simple leader line-ups. |
+| 1.14.0 · Next | Waterfall Temple | Test both island sides, moving cataract costs, the hidden level I sites, notebook detour, unused idol shortcut and bottom draws. Save during the hidden selection. |
 | 1.15.0 | Tree Temple | Reserve two hidden idol stacks of one per player before dealing sites. Test chamber claims, occupied slots, notebook choices, the artefact gate and early temple tiles. |
 | 1.16.0 | Combined release review | Recheck previous games, every supported module combination, legal leader line-ups, final scores, hidden information, backups, upgrades and touch controls. Record actual physical devices tested separately. |
 
@@ -109,7 +126,7 @@ Pages 3–5 and 10 describe the simple leaders as extra seats alongside the Jour
 | Prospector | Ship | Car | Gold Pan and Hat | 2 |
 | Traveller (printed “Traveler”) | Car | Ship | Sturdy Boots and Watch | 2 |
 
-The preparation module checks all 36 seat orders and returns the ordinary cards and remaining item supply. The running game does not load it yet. The future setup must also test random assignments, item scoring and exile, choice of ordinary slot, mixed travel payment and recovery after an interrupted effect.
+**The Missing Expedition with roles** uses the base supply plus this expansion. Random selection draws from legal arrangements only. All 36 three- and four-seat orders are tested through the game engine. The combined Expedition Leaders roster offers the two full leaders and excludes the simple leaders.
 
 ## Scope after standard play
 

@@ -1,16 +1,35 @@
-# Arnak Offline · 1.12.0
+# Arnak Offline · 1.13.0
 
 Play two to four expeditions on the same device. The app runs locally after the first online visit.
 
-## Update from 1.11.0
+## Update from 1.12.0
 
-1. Extract **Arnak-Offline-1.12.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
-2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.12.0** and **Offline ready**. Existing games retain their original settings and components.
+1. Extract **Arnak-Offline-1.13.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
+2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.13.0** and **Offline ready**. Existing games retain their original settings and components.
 3. If **Artwork → The Missing Expedition** shows **162 / 162 images**, your existing v2 pack is complete. There is no new artwork to install. If you have v1, add **encounters6.png**, **missing-expedition-04-of-05.zip** or the full v2 pack to complete Chapter Four.
+
+## Choose a leader game
+
+In **New setup → Game content**, choose one of the following. Both support two to four seats. You can assign each seat or select **Randomise**. **Encounter sites** remains optional. Export a save before dealing if you want to keep your current game.
+
+| Game content | Available leaders |
+| --- | --- |
+| The Missing Expedition with roles | Journalist and Mechanic. At three seats, choose either Prospector or Traveller. At four, use both. This uses the base supply plus The Missing Expedition and the printed island track. |
+| Expedition Leaders with roles | Select any of the original six leaders. Tick **The Missing Expedition** to add the Journalist and Mechanic to the selection. Both expansion supplies are used when ticked. |
+
+The Prospector starts with Gold Pan and Hat. The Traveller starts with Sturdy Boots and Watch. These are real items removed from the supply before shuffling. They score while owned and can be exiled. Both leaders use the ordinary player board and may fill any open idol slot. Neither has a blue benefit.
+
+## Play as the Mechanic
+
+- **Fit a widget.** After drawing in rounds I, III and V, choose one of the two widgets shown. Tap an empty space on the wheel to commit. Use **Change widget** before placement to reconsider. The unused widget leaves the game. The scheduled starting player takes the first turn.
+- **Turn the wheel.** Tap the machine on the player board to inspect it. Each gear action turns the wheel a quarter-turn clockwise. The top space becomes the right space. A silver gear lets you choose one of the two silver effects on the right. A gold gear with an empty right space works the same way. If the space is filled, take its gold effect or both adjacent silver effects in either order.
+- **Play your cards.** Marine Mechanics and Auto Mechanics give a gold rotation. Tinkering offers a coin, adds a silver rotation as an alternative at two widgets, and adds a gold rotation at three. Teamwork gives a free silver rotation. With three assistants, you can instead exile Teamwork as your main action to fit a widget from the fourth pair.
+- **Use Rusty.** He arrives in round III with his own space. Tap him to use his silver rotation. Upgrading him gives a gold rotation. He can be refreshed and cannot be exchanged or discarded.
+- **Use a blue slot.** Its special benefit gives one coin, one compass and a silver rotation. Ordinary idol effects are also available.
 
 ## Play as the Journalist
 
-In **New setup**, select **Expedition Leaders with roles** under **Game content**, tick **The Missing Expedition**, assign **Journalist** to one seat and select **Deal**. Encounter sites are optional. Export a save before dealing if you want to keep your current game.
+Choose the Journalist in either setup above and select **Deal**.
 
 - **Write at a site.** Tap its article marker while one of your archaeologists is there. Pay one printed travel symbol as a free action. You can spend spare travel from the dig before ending your turn. Camps have no articles.
 - **Write a feature.** Play Investigation to gain a compass. You may then pay one plane for a feature. You have three features in a two-player game and two otherwise.
@@ -26,7 +45,7 @@ Open **New setup**, tick **Encounter sites** and select **Deal**. The switch wor
 - Four level I sites and one level II site join the shuffled stacks. Their appearance depends on the deal. Each has a separate deck. The number on a revealed site shows how many cards remain.
 - Tap the encounter picture to inspect it. Choose **Left · Now** to take the immediate effect or **Right · Keep** to save only the right-hand effect. A lightning symbol means a free action, available immediately if its cost can be paid. Other kept encounters take a later main action.
 - Tap a kept card on the player board or open **Actions** or **Free actions**. Kept encounters stay outside the hand, survive round changes and score no points. The game discards each resolved card once. Empty decks stay empty.
-- See the [standard play roadmap](MISSING-EXPEDITION.md) for the corrected inventory, card rulings and future releases. The Mechanic and the two new temples are still available only in the artwork viewer. Campaign, solo play and strategy tools remain deferred.
+- See the [standard play roadmap](MISSING-EXPEDITION.md) for the corrected inventory, card rulings and future releases. Waterfall Temple and Tree Temple are available in the artwork viewer pending their releases. Campaign, solo play and strategy tools remain deferred.
 
 ### Lizard Temple reference
 
@@ -72,14 +91,15 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 ## Release checks
 
-Run `node --test` in the merged folder with Node 22 or later. The 563 tests include 50 focused Journalist checks and 36 Journalist configurations with three seeds each. These 108 five-round games cover two to four seats, both islands, both staffs, the printed tracks, Monkey Temple and Lizard Temple. The suite also checks previous leaders, encounter choices, the shared supply, save recovery, offline file coverage and final scoring.
+Run `node --test` in the merged folder with Node 22 or later. The 629 tests include the eight gold widget effects, quarter-turns, silver effect order, Teamwork, Rusty, all 36 simple leader seat orders, score calculation and save recovery. The Mechanic completed 144 five-round games across the two setup modes. The suite also covers previous leaders, encounter choices, the shared supply and offline file coverage.
 
-Chromium checks covered the upgrade from 1.11.0 with a choice pending, all three artwork packs, an offline reload during Investigation, payment, publishing, site articles and the player aid. The newspaper panel was checked at 320 × 640, 360 × 800, 800 × 360, 768 × 1024 and 1366 × 800. Physical Android Brave and Windows Firefox checks remain outstanding.
+Chromium checks covered a 1.12.0 upgrade with an unfinished choice, all three packs, random and manual assignments, offline reloads during placement and after rotation, Rusty and a four-seat game. The widget picker was checked at 320 × 640, 360 × 800, 800 × 360, 768 × 1024 and 1366 × 800. Physical Android Brave and Windows Firefox checks remain outstanding.
 
 ## Release history
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
+| 1.12.0 | Journalist, site and feature articles, two newspapers, extra blue slots and notebook movement | Required baseline for 1.13.0 |
 | 1.11.0 | Five encounter sites, 48 standard encounters and the corrected private artwork pack | Required baseline for 1.12.0 |
 | 1.10.0 | The Missing Expedition shared supply, including 34 cards, four assistants, three guardians and eight idols | Required baseline for 1.11.0 |
 | 1.9.0 | The Missing Expedition artwork import, repairs and offline gallery | Required baseline for 1.10.0 |

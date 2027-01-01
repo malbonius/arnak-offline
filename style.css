@@ -658,3 +658,26 @@ html{scroll-padding-top:62px}
  #moves:has(.pressFace) .place,#moves:has(.pressFace) .pressFace+.wide{width:53%}
  #moves:has(.pressFace) .flag{clear:both}
 }
+
+/* The Mechanic's four socket positions follow the visible wheel. */
+.mechanicMat{aspect-ratio:1270/328}
+.mechanicMat .pile{left:1.55%;width:13.45%;top:5%}
+.mechanicMat .roleSlot{width:5%}
+.mechanicMat .matAssistant{width:9%;left:62.6%}
+.wheelTap{position:absolute;left:74.35%;top:4%;width:23.8%;aspect-ratio:1;border:none;background:transparent;padding:0;min-height:0;border-radius:50%}
+.machineWheel{position:relative;display:grid;place-items:center;aspect-ratio:1;isolation:isolate;width:100%;container-type:inline-size;overflow:clip}
+.machineWheel .wheelFace{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 1px 3px #000b)}
+.wheelSpace{display:grid;place-items:center;position:absolute;left:50%;top:50%;width:27%;aspect-ratio:1.24;transform:translate(-50%,-50%) rotate(calc(var(--pos)*90deg)) translateY(-165%);font-size:5cqw;color:#ffe1a3}
+.machineWheel .wheelSpace img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 3px #000b)}
+.wheelSpace.vacant{border:1px dashed #dfcf9e80;border-radius:35%;background:#10241e77}
+.wheelSpace.fitHere{min-height:0;padding:0;transform:translate(-50%,-50%) rotate(calc(var(--pos)*90deg)) translateY(-165%) rotate(calc(var(--pos)*-90deg));background:#143932;color:#ffe8b1;border:2px solid var(--gold);font-weight:bold;box-shadow:0 2px 6px #000a}
+.workshop .machineWheel{width:min(100%,290px);margin:7px auto 10px;background:radial-gradient(circle,#38251a 0%,#132520 64%,transparent 71%)}
+.workshop{display:grid;align-items:center;grid-template-columns:1fr;gap:4px}
+.wheelActions{min-width:0}
+.widgetPair,.fitGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:8px}
+.widgetChoice{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:7px;padding:8px;border-color:#bc9556;overflow-wrap:anywhere}
+.widgetChoice img{width:min(100%,112px);margin:auto}
+.widgetPreview{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.widgetPreview img{width:62px}
+@media(min-width:570px){.workshop{grid-template-columns:46% minmax(0,1fr);gap:14px}}
+@media(max-height:500px) and (min-width:520px){.workshop .machineWheel{max-width:210px}}

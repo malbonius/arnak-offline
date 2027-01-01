@@ -1,3 +1,5 @@
+import {checkMachine,rusty} from './engine/mechanic.mjs'
+import {simple} from './engine/simple-leaders.mjs'
 import {checkPress} from './engine/journalist.mjs'
 import {events,chapterDeck,chapterOf,validEncounterPayment} from './engine/encounters.mjs'
 import {occupants} from './engine/paths.mjs'
@@ -20,14 +22,14 @@ const sameBag=(a,b)=>a.length===b.length&&JSON.stringify([...a].sort())===JSON.s
 const bonus=x=>typeof x==='string'&&/^bonus[0-5]$/.test(x)
 const resource=['coin','compass','jewel','tablet','arrowhead']
 function pending(q,n){
- check(['effect','keep','returnFear','draw','choice','exile','upgrade','idolRefresh','discard'].includes(q.kind))
+ check(['effect','widget','keep','returnFear','draw','choice','exile','upgrade','idolRefresh','discard'].includes(q.kind))
  if(q.kind==='returnFear')check(list(q.needs,n)&&q.needs.every(x=>int(x,5)))
  else if(q.kind==='effect'){
    check(typeof q.op==='string'&&typeof q.title==='string')
    if(q.op==='darkPick')check(list(q.drawn)&&q.drawn.length>0&&[1,2].includes(q.left)&&q.drawn.every(c=>c.type!=='fear'&&c.id!=='el-starter-10'))
    if(['aidPick','aidReturn'].includes(q.op))check(list(q.drawn)&&q.drawn.length>0&&q.drawn.length<=4)
    if(['keepOne','putBack'].includes(q.op))check(list(q.drawn)&&q.drawn.length>0&&q.drawn.length<=3)
- }else if(!['keep','discard'].includes(q.kind))check(int(q.i,11))
+ }else if(!['widget','keep','discard'].includes(q.kind))check(int(q.i,11))
 }
 
 // Each open deck is the untouched suffix of its deterministic shuffle.
@@ -178,6 +180,7 @@ export function validate({n,s,i,order,view,game:g}){
  }
  for(const q of [g.pending,...g.effects.map(e=>e.value)].filter(Boolean)){
    const current=g.players[g.active]
+   if(['machineIdol','goldGear','silverGear'].includes(q.op))check(current.role==='Mechanic')
    if(['interview','feature','pressItem','pressArtefact','pressIdol'].includes(q.op))check(current.role==='Journalist')
    if(['ritual','ritualBuy','blindsight'].includes(q.op))check(current.role==='Mystic')
    if(['scoutOffer','scoutPick','snackMap','snackHike','copyIdol'].includes(q.op))check(current.role==='Explorer')
@@ -210,6 +213,7 @@ export function validate({n,s,i,order,view,game:g}){
    if(p.glass!==8)check(p.templeScore==null)
    check(list(p.slots)&&p.slots.length<=slotValues(p).length&&list(p.won)&&list(p.assistants)&&list(p.templeTiles)&&list(p.travelPool))
    check((p.role??null)===g.options.leaders[seat])
+   checkMachine(g,p,base.players[seat].machine,check)
    checkPress(p,base.players[seat].press,check)
    check(int(p.archaeologists,capacity(p))&&p.archaeologists+workers.filter(w=>w===seat).length+Number(!!p.specialist)===capacity(p))
    if(p.role==='Explorer'){
@@ -248,7 +252,7 @@ export function validate({n,s,i,order,view,game:g}){
    }else check(p.archive===undefined&&p.refilled===undefined&&p.suitcase===undefined)
    if(p.role==='Baroness')check(!p.deck.some(c=>c.id===delivery)&&!g.pending?.drawn?.some(c=>c.id===delivery))
    if(p.role){
-     check(list(p.slots,slotValues(p).length)&&p.slots.every((v,j)=>v===null||['pair','tablet','arrowhead','jewel','draw'].includes(v)||v==='blue'&&j>=2||v==='ritual'&&j>=2&&p.role==='Mystic'))
+     check(list(p.slots,slotValues(p).length)&&p.slots.every((v,j)=>v===null||['pair','tablet','arrowhead','jewel','draw'].includes(v)||v==='blue'&&j>=2&&!simple(p.role)||v==='ritual'&&j>=2&&p.role==='Mystic'))
      const ownedHere=[...p.hand,...p.deck,...p.play,...(g.active===seat?g.pending?.drawn||[]:[])]
      check(ownedHere.every(c=>c.type!=='leader'||leaderCards[c.id]?.role===p.role))
    }
@@ -257,7 +261,7 @@ export function validate({n,s,i,order,view,game:g}){
    for(const zone of [p.hand,p.deck,p.play]){check(list(zone));owned.push(...zone)}
  }
  check(idols===16+removed.length&&sameBag(tiles,g.temple.flatMap(t=>Array(n-t.count).fill(t.points))))
- check(sameBag([...g.assistants.flat(),...g.rescue,...g.players.flatMap(p=>p.assistants.map(a=>a.id))],[...base.assistants.flat(),...base.rescue]))
+ check(sameBag([...g.assistants.flat(),...g.rescue,...g.players.flatMap(p=>p.assistants.map(a=>a.id).filter(id=>id!==rusty))],[...base.assistants.flat(),...base.rescue]))
  check(sameBag([...g.guardians,...locations.map(l=>l.guardian).filter(Boolean),...g.players.flatMap(p=>p.won.map(w=>w.id))],[...base.guardians,...(base.lizard?[base.lizard.guardian]:[])]))
  check(list(g.market,6)&&list(g.exile)&&list(g.items)&&list(g.artefacts))
  check(g.items.every(id=>catalogue[id]?.type==='item')&&g.artefacts.every(id=>catalogue[id]?.type==='artefact'))
@@ -269,7 +273,7 @@ export function validate({n,s,i,order,view,game:g}){
  }
  const ids=[...g.players.flatMap(p=>p.archive||[]),...g.items,...g.artefacts,...g.market.filter(Boolean),...g.exile,...owned.map(c=>c.id)]
  const unique=new Set(ids)
- check(unique.size===ids.length&&sameBag(ids.filter(id=>catalogue[id]),[...base.players.flatMap(p=>p.archive||[]),...base.items,...base.artefacts,...base.market]))
+ check(unique.size===ids.length&&sameBag(ids.filter(id=>catalogue[id]),[...[...starters.keys()].filter(id=>catalogue[id]),...base.players.flatMap(p=>p.archive||[]),...base.items,...base.artefacts,...base.market]))
  check(g.exile.every(id=>catalogue[id]||starters.has(id)))
  for(const [id,type] of starters)if(type!=='fear')check(unique.has(id))
  check(g.fear+g.players.reduce((sum,p)=>sum+(p.ritual?.cards||0),0)+owned.filter(c=>c.type==='fear').length===19)
