@@ -1,12 +1,18 @@
-# Arnak Offline · 1.15.0
+# Arnak Offline · 1.16.0
 
 Play two to four expeditions on the same device. The app runs locally after the first online visit.
 
-## Update from 1.14.0
+## Update from 1.15.0
 
-1. Extract **Arnak-Offline-1.15.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
-2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.15.0** and **Offline ready**. Existing games retain their original settings and components.
+1. Extract **Arnak-Offline-1.16.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
+2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.16.0** and **Offline ready**. Existing games retain their original settings and components.
 3. If **Artwork → The Missing Expedition** shows **162 / 162 images**, your existing v2 pack is complete. There is no new artwork to install. If you have v1, add **encounters6.png**, **missing-expedition-04-of-05.zip** or the full v2 pack to complete Chapter Four.
+
+## Changes in 1.16.0
+
+- Backups now check the number of hidden bonuses against actual arrivals at the Lost Temple and on Monkey Temple rows 3 and 5. Saving during a choice, including a free action that interrupts it, keeps the tile available until you choose.
+- Bird and Snake saves reject markers on impossible spaces. Older saves that omit the column still use the leftmost space.
+- When the red moon staff is selected without its artwork, a red marker shows the current round. Tap it to check the red staff rule. Importing the Expedition Leaders pack restores the picture.
 
 ## Tree Temple
 
@@ -68,7 +74,7 @@ Open **New setup**, tick **Encounter sites** and select **Deal**. The switch wor
 - Four level I sites and one level II site join the shuffled stacks. Their appearance depends on the deal. Each has a separate deck. The number on a revealed site shows how many cards remain.
 - Tap the encounter picture to inspect it. Choose **Left · Now** to take the immediate effect or **Right · Keep** to save only the right-hand effect. A lightning symbol means a free action, available immediately if its cost can be paid. Other kept encounters take a later main action.
 - Tap a kept card on the player board or open **Actions** or **Free actions**. Kept encounters stay outside the hand, survive round changes and score no points. The game discards each resolved card once. Empty decks stay empty.
-- See the [standard play roadmap](MISSING-EXPEDITION.md) for the corrected inventory, card rulings and future releases. The combined release review is next. Campaign, solo play and strategy tools remain deferred.
+- See the [standard play roadmap](MISSING-EXPEDITION.md) for the corrected inventory, card rulings and future releases. The combined release review is complete. The interface review comes next. Campaign, solo play and strategy tools remain deferred.
 
 ### Lizard Temple reference
 
@@ -114,14 +120,13 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 ## Release checks
 
-Run `node --test` in the merged folder with Node 22 or later. The 747 tests include 144 five-round Tree Temple games across 48 configurations. The checks cover two to four seats, both islands and moon staffs, both supplies, ordinary expeditions, leader line-ups and optional encounters. Targeted tests cover all eight pedestals, all eleven idol effects, the separate Pedestal card, the gate, early tile purchases, arrival scores and backup validation.
-
-Chromium checks covered a 1.14.0 upgrade with an unfinished turn and all three artwork packs, an offline reload during each type of chamber choice, guardian and artefact payments, and standalone leader setup. The lower chamber was checked at 320 × 640, 360 × 800, 800 × 360, 768 × 1024 and 1366 × 800. Physical Android Brave and Windows Firefox checks remain outstanding.
+Run `node --test` in the merged folder with Node 22 or later. The 1,313 tests include 552 combinations of content and settings. The new review plays 598 five-round games and restores their final positions. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
 
 ## Release history
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
+| 1.15.0 | Tree Temple, eight pedestals, hidden idols and the artefact gate | Required baseline for 1.16.0 |
 | 1.14.0 | Waterfall Temple, moving waterfalls, hidden sites and the glass shortcut | Required baseline for 1.15.0 |
 | 1.13.0 | Mechanic, machine wheel, Rusty and standalone leader line-ups with the Prospector and Traveller | Required baseline for 1.14.0 |
 | 1.12.0 | Journalist, site and feature articles, two newspapers, extra blue slots and notebook movement | Required baseline for 1.13.0 |

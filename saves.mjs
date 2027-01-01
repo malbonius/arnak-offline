@@ -170,9 +170,18 @@ export function validate({n,s,i,order,view,game:g}){
      next=index+1
    }
  }
+ // Research moves the marker before the player takes a hidden tile. A free
+ // action can temporarily suspend that choice, leaving it in the queue.
+ const queue=[g.pending,...g.effects.map(e=>e.op==='resume'?e.value:e)].filter(Boolean)
+ const claims=queue.filter(q=>['templeBonus','monkeyBonus'].includes(q.op))
+ check(claims.length<=1)
+ const claim=claims[0],player=g.players[g.active]
+ const arriving=claim?.op==='templeBonus'
  remaining(g.templeBonuses,base.templeBonuses)
- for(const q of [g.pending,...g.effects.map(e=>e.op==='resume'?e.value:e)].filter(Boolean)){
-   if(q.op==='templeBonus')check(g.templeBonuses.length)
+ check(g.templeBonuses.length===n-scores.length+Number(arriving))
+ if(arriving)check(player.glass===8)
+ if(claim?.op==='monkeyBonus')check(base.monkeyArtefact&&[3,5].includes(claim.stack))
+ for(const q of queue){
    if(q.op==='tales'){
      const track=trackFor(g)
      check(list(q.indices)&&q.indices.length&&track.shared?.some(row=>
@@ -183,9 +192,16 @@ export function validate({n,s,i,order,view,game:g}){
  check(g.monkeyArtefact===base.monkeyArtefact)
  if(base.monkeyArtefact){
    check(g.rescue.length===0&&g.monkeyBonuses&&Object.keys(g.monkeyBonuses).length===2)
-   for(const row of [3,5])remaining(g.monkeyBonuses[row],base.monkeyBonuses[row])
-   for(const q of [g.pending,...g.effects.map(e=>e.value)].filter(Boolean)){
-     if(q.op==='monkeyBonus')check([3,5].includes(q.stack)&&g.monkeyBonuses[q.stack].length>0)
+   for(const row of [3,5]){
+     const stack=g.monkeyBonuses[row]
+     remaining(stack,base.monkeyBonuses[row])
+     const choosing=claim?.op==='monkeyBonus'&&claim.stack===row
+     const visits=g.players.reduce((count,p)=>count+Number(p.glass>=row)+Number(tokenRow(p,'book')>=row),0)
+     check(stack.length===Math.max(0,n-visits+Number(choosing)))
+     if(choosing)check(stack.length>0&&['glass','book'].some(token=>
+       tokenRow(player,token)===row&&trackFor(g).rows[token][player[token]-1]===claim.row))
+   }
+   for(const q of queue){
      if(q.op==='fixedArtefact')check(q.id===g.monkeyArtefact)
    }
  }else check(g.monkeyBonuses===undefined)
@@ -229,8 +245,13 @@ export function validate({n,s,i,order,view,game:g}){
      if(row===4)check(col===(token==='glass'?0:p.book-3))
      else if(row)check(int(col,[1,7].includes(row)?1:0))
    }
-   if(base.lizard)for(const token of ['glass','book']){
-     if(p[token])check(int(p[token+'Col'],trackFor(g).bridges[p[token]-1].length-1))
+   for(const token of ['glass','book']){
+     const col=p[token+'Col']
+     if(!p[token])check(col===undefined||col===0)
+     else if(base.lizard||g.options.track===g.board){
+       // Older printed-board saves used the leftmost space by default.
+       if(base.lizard||col!==undefined)check(int(col,trackFor(g).bridges[p[token]-1].length-1))
+     }
    }
    if(p.glass!==8)check(p.templeScore==null)
    check(list(p.slots)&&p.slots.length<=slotValues(p).length&&list(p.won)&&list(p.assistants)&&list(p.templeTiles)&&list(p.travelPool))

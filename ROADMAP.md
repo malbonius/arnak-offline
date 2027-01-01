@@ -1,6 +1,6 @@
 # Arnak Offline · Expansion roadmap
 
-**Current version — 1.15.0.** Tree Temple, Waterfall Temple, Monkey Temple and Lizard Temple work over either island with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist and Mechanic to the original six. It also has a standalone setup with the Prospector and Traveller for extra seats. The printed tracks and base-only setup remain available.
+**Current version — 1.16.0.** Tree Temple, Waterfall Temple, Monkey Temple and Lizard Temple work over either island with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist and Mechanic to the original six. It also has a standalone setup with the Prospector and Traveller for extra seats. The printed tracks and base-only setup remain available.
 
 **Expedition Leaders review — delivered.** All 72 expanded configurations completed five rounds. See the [release review](EXPEDITION-LEADERS.md#180--release-review) for test coverage, device limitations and two provisional Lizard Temple interpretations.
 
@@ -22,7 +22,9 @@
 
 **1.15.0 delivered.** Tree Temple adds hidden idol stacks, eight pedestals and an artefact gate. All standard components in The Missing Expedition are now available.
 
-**Next up is 1.16.0.** Check both expansions together, including setup combinations, scoring, saves, offline upgrades and touch controls. The wider interface review will follow this milestone.
+**1.16.0 delivered.** The [combined review](MISSING-EXPEDITION.md#combined-review) covers 552 setups across the six research tracks, both islands and both staffs. It includes score checks, older backups and an offline upgrade with all three artwork packs.
+
+**Next up is the interface review.** Start with the accumulated feedback for phones, tablets and desktop. Check how quickly a player can return to an interrupted choice, compare payments and inspect another expedition without losing the active seat or board position. Physical device checks remain open. Campaign, solo play and strategy tools stay deferred until the other expansions are in place.
 
 ## Expedition Leaders release history
 

@@ -552,7 +552,14 @@ function renderSurface(){
     if(game.round<3&&game.players.some(p=>p.snacks)&&art[snackArt(0)])
       piece(snackArt(0),'Explorer · round III',350,136,18,'The Explorer receives the compass snack at the start of round III.')
     game.market.forEach((id,i)=>{if(id)piece(id,labels[id],market[i],236,87).onclick=()=>marketCard(id)})
-    piece(game.options.staff==='red'&&art['el-staff']?'el-staff':'staff',staffName(game),110+(game.staff-1)*120,223,31,'Round '+roman[game.round]+' · '+staffRule(game.options.staff))
+    const staffId=game.options.staff==='red'?'el-staff':'staff'
+    const marker=piece(art[staffId]?staffId:'',staffName(game),110+(game.staff-1)*120,223,31,'Round '+roman[game.round]+' · '+staffRule(game.options.staff))
+    if(!art[staffId]){
+      marker.classList.remove('hot')
+      marker.classList.add('staffMarker',game.options.staff)
+      marker.style.height=''
+      marker.textContent=roman[game.round]
+    }
   }
   if(view==='Board'||view==='Island'){
     function mark(seat,x,y,fn,where){

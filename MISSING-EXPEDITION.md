@@ -2,7 +2,7 @@
 
 [Release roadmap](ROADMAP.md) · [Installation](README.md)
 
-**1.15.0 delivered.** Tree Temple and Waterfall Temple are available on either island with either staff. Both full leaders are playable together or alongside the six Expedition Leaders. The standalone setup also supports the two simple leaders. Select **Encounter sites** in **New setup** to use the five new sites. The shared supply still has its own switch. See the [installation guide](README.md) for the v2 artwork and the single-sheet repair. The five original ZIPs contain 114 source files. The app uses 82 for standard play.
+**1.16.0 delivered.** The [combined review](#combined-review) completes the standard game milestones. Tree Temple and Waterfall Temple are available on either island with either staff. Both full leaders are playable together or alongside the six Expedition Leaders. The standalone setup also supports the two simple leaders. Select **Encounter sites** in **New setup** to use the five new sites. The shared supply still has its own switch. See the [installation guide](README.md) for the v2 artwork and the single-sheet repair. The five original ZIPs contain 114 source files. The app uses 82 for standard play.
 
 ## Tree Temple
 
@@ -153,9 +153,28 @@ For future large scan sets, open **tools/split-artwork.html** in a browser. Sele
 | 1.13.0 · Delivered | Mechanic and complete leader setups | Check the four widget pairs, round I, III and V choices, Teamwork, wheel rotation and effect order. Rusty joins in round III and cannot be exchanged. Enable eligible three- and four-seat simple leader line-ups. |
 | 1.14.0 · Delivered | Waterfall Temple | Test both island sides, moving cataract costs, the hidden level I sites, notebook detour, unused idol shortcut and bottom draws. Save during the hidden selection. |
 | 1.15.0 · Delivered | Tree Temple | Reserve two hidden idol stacks of one per player before dealing sites. Test chamber claims, occupied slots, notebook choices, the artefact gate and early temple tiles. |
-| 1.16.0 · Next | Combined release review | Recheck previous games, every supported module combination, legal leader line-ups, final scores, hidden information, backups, upgrades and touch controls. Record actual physical devices tested separately. |
+| 1.16.0 · Delivered | Combined release review | Recheck previous games, every supported module combination, legal leader line-ups, final scores, hidden information, backups, upgrades and touch controls. Record actual physical devices tested separately. |
 
 Future milestones are provisional. Keep optional content unavailable until each rule and asset check passes. Preserve names, colours, active games and previous artwork across updates. Use the existing choice of island for travel and the chosen track for research. Keep the two expansions independently selectable wherever the rules allow.
+
+## Combined review
+
+The new tests vary the island, moon staff, encounter switch and seat count independently. For each of those 24 combinations, the table gives the available tracks and leader choices. The printed track matches the island.
+
+| Supply | Research tracks | Seat choices | Setups per combination |
+| --- | --- | --- | ---: |
+| Base | Printed | Ordinary | 1 |
+| Base and The Missing Expedition | Printed, Waterfall, Tree | Ordinary or standalone leaders | 6 |
+| Base and Expedition Leaders | Printed, Monkey, Lizard | Ordinary or six-leader pool | 6 |
+| Both expansions with the base game | Printed, Monkey, Lizard, Waterfall, Tree | Ordinary or eight-leader pool | 10 |
+
+- **Games.** All 552 setups finished. Another 46 deals cover the remaining groups of three and four leaders. Across 598 games the review includes all 154 groups of two to four full leaders. It checks inventory, turn order, score components, winners, tie-breaks and final results after a backup round trip.
+- **Leader order.** Setup tests cover 510 orders from the original six, 2,072 from the full eight and 38 standalone orders. They also reject ineligible teams. These are separate from the five-round games.
+- **Save checks.** The app checks outstanding hidden bonuses against marker positions, including the notebook detour at Monkey Temple. It rejects missing rewards and out-of-range printed board columns. The review restored 180 test backups made with 1.0.4 and 1.8.0 through 1.15.0, including unfinished upkeep, widget choices where available and final results.
+- **Offline play.** Chromium upgraded from 1.15.0 with 476 images and an outstanding keep-or-discard choice. Checks covered export and restore, two windows editing a save, the hidden Lizard guardian, hidden Tree idols, player aids, board pinch and pan, and the red moon staff with only base artwork.
+- **Displays.** Chromium emulated 320 × 640, 360 × 800, 800 × 360, 768 × 1024, 1024 × 768 and 1366 × 768. Physical Android Brave, tablet and Windows Firefox checks remain open.
+
+These checks exercise the implemented rules. The provisional Tree routes and the Waterfall empty-stack ruling above remain unchanged.
 
 ## Simple leaders
 
