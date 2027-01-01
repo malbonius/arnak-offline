@@ -1,8 +1,7 @@
 // Initial public layout only. A preview never enters the live game or its save.
 import {setup,distribution,shuffled} from './setup.mjs'
 import {missingIdols} from '../missing-art.mjs'
-import {tpBonusBag} from './twisted.mjs'
-import {twistedIdols,owlStock} from '../twisted-art.mjs'
+import {twistedIdols,twistedBonuses,owlStock} from '../twisted-art.mjs'
 
 const repeat=(id,n)=>Array(n).fill(id)
 const bag=(prefix,counts)=>counts.flatMap((n,i)=>repeat(prefix+i,n))
@@ -14,7 +13,7 @@ export function twistedSupply(side,{pool='base',me=false}={}){
    // Owl p. 6 excludes draw and take a 2-point tile.
    if(side!=='owl'||i>1)idols.push(...repeat('me-idol-'+i,count))
  })
- return {idols,bonuses:[...bag('bonus',distribution.bonuses),...tpBonusBag]}
+ return {idols,bonuses:[...bag('bonus',distribution.bonuses),...bag('tp-bonus-',twistedBonuses.map(()=>2))]}
 }
 
 // Centre positions on a square 1110-unit rendering of each supplied board.
