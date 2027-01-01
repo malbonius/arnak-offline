@@ -50,10 +50,10 @@ test('Review coverage · distinct settings and all 154 groups of full leaders',(
  assert.equal(groups.size,154)
 })
 matrix.forEach(({n,board,staff,encounters,pool,me,track,roles,teams},index)=>{
- test(['Combined',board,n,track,staff,pool,me?'ME':'ordinary',roles?'roles':'no roles',encounters?'encounters':'standard'].join(' · '),async()=>{
+ for(const tp of [false,true])test([tp?'Twisted':'Combined',board,n,track,staff,pool,me?'ME':'ordinary',roles?'roles':'no roles',encounters?'encounters':'standard'].join(' · '),async()=>{
    for(const [i,leaders] of teams.entries()){
-     const seed=160000+2*index+i
-     const options={pool,staff,encounters,me,track,leaders}
+     const seed=(tp?200000:160000)+2*index+i
+     const options={...(tp?{tp:true}:{}),pool,staff,encounters,me,track,leaders}
      assert.ok(validOptions({...options,island:board},board,n))
      await playGame({n,board,seed,options,variant:index%4,series:'combined'})
    }

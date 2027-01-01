@@ -1,3 +1,4 @@
+import {reviewStep,turnHistory} from '../turn-review.mjs'
 import {occupants} from '../engine/paths.mjs'
 import {bookLimit} from '../engine/temples.mjs'
 import {income} from '../engine/leaders.mjs'
@@ -57,10 +58,10 @@ function verify(g){
  assert.equal(ids.length,(el?105:75)+(me?34:0))
  assert.equal(new Set(ids).size,(el?105:75)+(me?34:0))
  assert.equal(g.fear+g.players.reduce((s,p)=>s+(p.ritual?.cards||0),0)+owners.concat(g.pending?.drawn||[]).filter(c=>c.type==='fear').length,19)
- assert.equal(Number(!!g.lizard?.guardian)+(g.lizard?.eruptions.filter(e=>e.guardian).length||0)+g.guardians.length+g.players.flatMap(p=>p.won).length+[...g.camps,...g.sites].filter(s=>s.guardian).length,(el?20:15)+(me?3:0))
+ assert.equal(Number(!!g.lizard?.guardian)+(g.lizard?.eruptions.filter(e=>e.guardian).length||0)+g.guardians.length+g.players.flatMap(p=>p.won).length+[...g.camps,...g.sites].filter(s=>s.guardian).length,(el?20:15)+(me?3:0)+(g.options.tp?4:0))
  const people=[...g.rescue,...g.assistants.flat(),...g.players.flatMap(p=>p.assistants.filter(a=>a.id!=='me-rusty').map(a=>a.id))]
- assert.equal(people.length,(el?15:12)+(me?4:0))
- assert.equal(new Set(people).size,(el?15:12)+(me?4:0))
+ assert.equal(people.length,(el?15:12)+(me?4:0)+(g.options.tp?8:0))
+ assert.equal(new Set(people).size,(el?15:12)+(me?4:0)+(g.options.tp?8:0))
  assert.ok(g.players.every(p=>p.book<=bookLimit(p)&&p.idols>=0))
  assert.equal(g.sites.reduce((n,s)=>n+(s.face?s.level:0),0)+g.players.reduce((n,p)=>n+p.idols+p.slots.filter(Boolean).length+(p.offered||0)+(p.sacrificed||0),0),16+(g.lizard?.eruptions.length||0)+(g.tree?2*g.players.length-g.tree[3].hidden.length-g.tree[5].hidden.length:0))
  assert.equal(g.players.flatMap(p=>p.templeTiles).length+g.temple.reduce((n,t)=>n+t.count,0),6*g.players.length)
@@ -86,6 +87,7 @@ export async function playGame({n,seed,board,options,variant,series}){
  assert.deepEqual(g.players.map(p=>p.colour),order)
  const next=()=>((x=Math.imul(x,1664525)+1013904223>>>0)/4294967296)
  const pick=list=>list[Math.floor(next()*list.length)]
+ const history=turnHistory()
  for(let i=0;i<200*n&&!g.done;i++){
    const opts=actions(g)
    const free=opts.filter(a=>a.free)
@@ -107,6 +109,20 @@ export async function playGame({n,seed,board,options,variant,series}){
    }
    const before=g
    g=step(g,command,{staged:series==='combined'})
+   if(series==='combined'){
+     const review=reviewStep(before,g,command)
+     history.record(before,review)
+     if(command==='end'||command==='pass'||g.active!==before.active||g.round!==before.round||
+        g.done||g.players[before.active].deck.length<before.players[before.active].deck.length&&before.pending?.op!=='netTop'||
+        (g.sites.some((s,j)=>s.tile&&!before.sites[j].tile)&&before.pending?.op!=='scoutPick')||
+        (g.guardians.length<before.guardians.length&&!['trackPick','peekGuard'].includes(before.pending?.op))){
+       assert.equal(history.options().step,false,'Undo must stop at a reveal or handover '+JSON.stringify([command,before.pending,g.pending]))
+     }
+     if(!review.lock){
+       assert.equal(history.undo(),before)
+       history.record(before,review)
+     }
+   }
    orderAfter(before,command,g)
    if(g.pending){
      const key=String(series)+g.options.track+'/'+(g.pending.op||g.pending.stage||g.pending.kind)
