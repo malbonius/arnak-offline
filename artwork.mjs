@@ -72,6 +72,7 @@ async function update(key,images){
 }
 
 export function reverse(id){
+  if(id.startsWith('tp-'))return sets.tp.parts[id]?.reverse
   if(id.startsWith('me-widget-')&&id!=='me-widget-back')return 'me-widget-back'
   if(id.startsWith('me-'))return sets.me.parts[id]?.reverse
   if(/^(el-)?(gold-)?assistant\d+$/.test(id))
@@ -125,6 +126,11 @@ function gallery(key){
     const rows=parts.filter(p=>p.group===filter.value)
     const covered=rows.some(p=>p.cover)
     list.classList.toggle('encounters',covered)
+    if(key==='tp'&&filter.value==='Idols and bonuses'){
+      const note=el('p','sub','Five other idols use familiar faces from the base game, one each of coin, compass, tablet, exile and upgrade.')
+      note.style.gridColumn='1/-1'
+      list.append(note)
+    }
     if(covered)list.append(el('p','sub','Select a card to inspect it. Encounter faces may reveal campaign details.'))
     for(const p of rows){
       const b=button('',()=>preview(key,p.id),'artTile')
@@ -167,7 +173,7 @@ export function initArt(key,render){
     list.hidden=!groups.length
     if(!groups.length)return
     list.append(el('summary','',have?'Missing artwork · '+(total-have)+' images':'Which files do I need?'))
-    list.append(el('p','sub',k==='me'?'Choose Arnak-Artwork-Missing-Expedition-v2.zip or select all five source ZIPs together. To repair v1, add encounters6.png or source ZIP 04 of 05.':k==='base'?'Choose Arnak-Artwork-Base-v3.zip, or add the missing originals below.':'Choose Arnak-Artwork-Expedition-Leaders-v1.zip, or add the missing originals below. The extra idols come from the original base sheet.'))
+    list.append(el('p','sub',k==='tp'?'Use Arnak-Artwork-Twisted-Paths-v1.zip or the original Twisted Paths.zip. The solo sheets are kept separate.':k==='me'?'Choose Arnak-Artwork-Missing-Expedition-v2.zip or select all five source ZIPs together. To repair v1, add encounters6.png or source ZIP 04 of 05.':k==='base'?'Choose Arnak-Artwork-Base-v3.zip, or add the missing originals below.':'Choose Arnak-Artwork-Expedition-Leaders-v1.zip, or add the missing originals below. The extra idols come from the original base sheet.'))
     for(const group of groups){
       const row=el('div','missingRow')
       const text=el('div')
@@ -219,7 +225,7 @@ export function initArt(key,render){
     title.append(el('h3','',set.name),count)
     const row=el('div','artActions'),input=el('input')
     input.hidden=true
-    input.id=k==='base'?'basePack':k==='el'?'leaderPack':'missingPack'
+    input.id={base:'basePack',el:'leaderPack',me:'missingPack',tp:'twistedPack'}[k]
     input.type='file'
     input.multiple=true
     input.accept='.zip,.json,.png,.jpg,.jpeg,.webp,application/zip,application/json,image/jpeg,image/png,image/webp'
@@ -231,13 +237,14 @@ export function initArt(key,render){
     const choose=button('Import pack',()=>input.click(),'gold'),browse=button('Browse',()=>gallery(k))
     const status=el('p','artStatus'),list=el('details','artMissing')
     status.setAttribute('role','status')
-    status.id=k==='base'?'status':k==='el'?'leaderStatus':'missingStatus'
+    status.id={base:'status',el:'leaderStatus',me:'missingStatus',tp:'twistedStatus'}[k]
     choose.setAttribute('aria-label','Import '+set.name+' artwork')
     browse.setAttribute('aria-label','Browse '+set.name+' artwork')
     row.append(choose,browse,input)
     inputs.push(input,choose)
     card.append(title,meter)
-    if(k==='me')card.append(el('p','sub','Enable the shared components and encounter sites separately in New setup. Choose The Missing Expedition with roles, or combine both expansions for all eight full leaders. Select Waterfall Temple or Tree Temple on either island.'))
+    if(k==='me')card.append(el('p','sub','Enable the shared components and encounter sites separately in New setup. Choose Leaders under Player boards, or combine both supplies for all eight full leaders. Select Waterfall Temple or Tree Temple on either island.'))
+    if(k==='tp')card.append(el('p','sub','Preview Spider Temple and Owl Temple in New setup. Gameplay follows in later releases.'))
     card.append(row,status,list)
     $('#artSets').append(card)
     controls[k]={key:k,count,meter,status,list,browse,choose}

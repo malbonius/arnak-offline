@@ -1,3 +1,4 @@
+import {registerTwisted} from './twisted-art.mjs'
 import {registerMissing} from './missing-art.mjs'
 import {baseSheets} from './base-sheets.mjs'
 import {sizes} from './sizes.mjs'
@@ -9,7 +10,8 @@ export const expansionIdols={tablet:1,exile:1,fearArrowhead:2}
 export const sets={
  base:{name:'Base game',parts:{},sources:{}},
  el:{name:'Expedition Leaders',parts:{},sources:{}},
- me:{name:'The Missing Expedition',parts:{},sources:{}}
+ me:{name:'The Missing Expedition',parts:{},sources:{}},
+ tp:{name:'Twisted Paths',parts:{},sources:{}}
 }
 const range=n=>Array.from({length:n},(_,i)=>i)
 function file(set,name,dim){
@@ -100,3 +102,4 @@ for(const [i,label] of [[2,'Tablet × '+expansionIdols.tablet],[3,'Exile × '+ex
  idols('el-idol-'+i,label,'Additional idols',[222,271],[i%6*222,Math.floor(i/6)*271,222,271])
 
 registerMissing(sets.me,file)
+registerTwisted(sets.tp,file)

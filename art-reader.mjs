@@ -67,13 +67,13 @@ export async function readArtwork(key,files,onProgress=()=>{}){
       for(const id of src.ids){
         const p=set.parts[id]
         const unchanged=!p.rect&&p.output[0]===bitmap.width&&p.output[1]===bitmap.height
-        put(id,unchanged&&key!=='me'?blob:await renderPart(bitmap,p))
+        put(id,unchanged&&key!=='me'&&key!=='tp'?blob:await renderPart(bitmap,p))
       }
     })
   }
   async function json(data){
     const pack=JSON.parse(await data.text())
-    const formats={base:['arnak-bird-v2','arnak-base-v3'],el:['arnak-leaders-v1'],me:['arnak-missing-expedition-v1']}
+    const formats={base:['arnak-bird-v2','arnak-base-v3'],el:['arnak-leaders-v1'],me:['arnak-missing-expedition-v1'],tp:['arnak-twisted-paths-v1']}
     if(!formats[key].includes(pack.pack)||!Array.isArray(pack.images))return
     if(pack.pack==='arnak-bird-v2'&&pack.images.length===Object.keys(sizes).length){
       for(const [id,blob] of Object.entries(await decode(pack)))put(id,blob)

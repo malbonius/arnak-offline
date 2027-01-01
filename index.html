@@ -10,7 +10,7 @@
 <title>Arnak Offline · Bird Temple</title>
 </head>
 <body>
-<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 1.17.0</small><h1>Bird Temple</h1></div></div><span id="network" role="status">Connecting…</span>
+<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 1.19.0</small><h1>Bird Temple</h1></div></div><span id="network" role="status">Connecting…</span>
 <button id="toolsToggle" aria-expanded="false" aria-controls="tools">Menu</button>
 <div class="tools" id="tools"><button id="saveMenu">Saves</button><button id="art">Artwork</button><button class="gold" id="new">New setup</button></div></header>
 <div id="saveNotice" role="alert" hidden></div>
@@ -18,7 +18,7 @@
 <div class="bar"><div class="turnLabel"><span id="active"></span><span id="meta"></span></div>
 <div id="stock" role="group"></div>
 <button id="quickFree" aria-label="Free actions" hidden>Free<span> actions</span></button><button id="turn" class="gold">Actions</button><button id="finish" class="gold" hidden>End turn</button><button id="log">Log</button></div>
-<div id="latest" role="status"></div><main>
+<div class="recent"><div id="latest" role="status"></div><button id="undoStep" hidden>Undo</button></div><main>
 <div class="table">
 <nav id="views" aria-label="Board view"></nav>
 <div id="surface"></div>
@@ -31,9 +31,16 @@
 </main>
 <footer id="modules">Base game &nbsp; · &nbsp; Bird and Snake Temples &nbsp; · &nbsp; Five rounds and final scoring</footer>
 <dialog id="results" aria-labelledby="outcome"><section></section><button class="gold wide" data-close>Return to board</button></dialog>
-<dialog id="move" aria-labelledby="moveTitle"><div class="panelTop"><small id="movePlayer"></small><button data-close>Close</button></div><div id="moves"></div></dialog>
+<dialog id="move" aria-labelledby="moveTitle"><div class="panelTop"><small id="movePlayer"></small><button id="undoChoice" hidden>Undo step</button><button id="cancelAction" hidden>Cancel action</button><button data-close>Close</button></div><div id="moves"></div></dialog>
+<dialog id="revealCheck" aria-labelledby="checkTitle" aria-describedby="checkReason">
+<small>BEFORE YOU REVEAL</small>
+<h2 id="checkTitle"></h2>
+<p id="checkChoice"></p>
+<p id="checkReason">Once you see this, you cannot undo this choice or earlier steps. Cancel returns to the current position.</p>
+<div class="checkButtons"><button id="cancelReveal" autofocus>Cancel</button><button id="acceptReveal" class="gold">Reveal</button></div>
+</dialog>
 <dialog id="saves" aria-labelledby="saveTitle">
-<small>ARNAK OFFLINE &nbsp; / &nbsp; 1.17.0</small><h2 id="saveTitle">Saves</h2>
+<small>ARNAK OFFLINE &nbsp; / &nbsp; 1.19.0</small><h2 id="saveTitle">Saves</h2>
 <p id="updateHint" hidden>Update ready. Close all Arnak windows and reopen the app to finish updating.</p>
 <div class="saveBlock">
 <strong id="currentGame"></strong>
@@ -63,6 +70,7 @@
 
 <label>Moon staff<select id="staffChoice"><option value="standard">Standard</option><option value="red">Red</option></select></label>
 </div><p class="sub" id="boardInfo"></p><p class="sub" id="staffInfo"></p>
+<button type="button" class="wide" id="showTwisted">Preview Twisted Paths setup</button>
 </fieldset>
 <fieldset class="setupSection"><legend>Seats</legend>
 <p>Choose colours in clockwise order. Leave names blank to use the colours. Dealing replaces the current game.</p>
@@ -76,6 +84,15 @@
 <output id="dealPreview" aria-label="Deal summary"></output>
 <div class="row setupActions"><button type="button" id="random">Random seed</button><button type="button" data-close>Cancel</button><button class="gold">Deal</button></div>
 </form>
+</dialog>
+<dialog id="tpPreview" aria-labelledby="tpTitle">
+<div class="artTop"><h2 id="tpTitle">Twisted Paths</h2><button data-close>Back</button></div>
+<div class="tpTabs"><button data-side="spider">Spider Temple</button><button data-side="owl">Owl Temple</button></div>
+<p class="sub" id="tpMeta"></p>
+<div id="tpTools"><button data-region="fit">Fit</button><button data-region="island">Island</button><button data-region="research">Research</button><button data-region="zoom">Zoom</button><button id="tpPieces">Hide pieces</button></div>
+<div id="tpSurface"></div>
+<div id="tpFacts"></div>
+<p class="sub">Back returns to your setup. These boards are available for inspection only. Your current game stays in place.</p>
 </dialog>
 <dialog id="import" aria-labelledby="importTitle">
 <div class="artTop"><h2 id="importTitle">Artwork</h2><button data-close>Close</button></div>

@@ -21,6 +21,8 @@ import {assistantText,researchRoutes,researchPoints,arrivalsFor,rewardName,space
 import {sites as sitesText,start,active,discoveryChanges,guardianReturns,artId,cardName,travel,guardian,actions,step,targets,target,payments,describe,roman} from './engine/field.mjs'
 import {colours,idolNames,idolIndex,bonusNames,playerLabel} from './engine/setup.mjs'
 import {sets} from './art-index.mjs'
+import {initTwisted} from './twisted-view.mjs'
+import {reviewStep,turnHistory} from './turn-review.mjs'
 import {content,supplyKey,withTrack,deckGroups,boardChoices} from './interface.mjs'
 import {initArt,art,reference} from './artwork.mjs'
 import {branches,falls,views,regions,market,sites,camps,temple,research,resources,researchAreas,footprints,snakeAreas,snakeBonuses,monkeyAreas,monkeyTiles,monkeyFeet,monkeySecrets,lizardAreas,lizardGuard,lizardIdols,lizardBonuses} from './layout.mjs'
@@ -117,6 +119,7 @@ function tile(id,label,note='',caption=false){
 }
 let state={n:2,s:42,i:0,order:colours.slice(0,2),view:'Board'},game,zoom=false,whole=false
 const places=new Map()
+const historySteps=turnHistory()
 const store=openStore(key)
 let recovered=store.position?store.notice:''
 function usePosition({game:restored,...settings}){
@@ -284,7 +287,11 @@ function stockBar(){
   if(game.main&&!game.done&&!game.pending&&!free&&!game.forcePass)$('#meta').textContent='Main action complete'
 }
 function render(replace=false){
+  if(replace)historySteps.reset()
   save(replace)
+  const undo=historySteps.options()
+  $('#undoStep').hidden=!undo.step
+  $('#undoStep').textContent=game.pending&&undo.action?'Cancel action':'Undo step'
   const snake=game.board==='snake',name=trackFor(game).name
   document.title='Arnak Offline · '+name
   $('h1').textContent=name
@@ -991,6 +998,12 @@ $('#art').onclick=$('#load').onclick=()=>{
 }
 render()
 initArt(key,()=>{render();focusView()})
+initTwisted({make,button,img,inspect,draft:()=>{
+  const n=+$('#count').value
+  const config={...modules(),staff:$('#staffChoice').value,encounters:$('#encounterChoice').value==='on'}
+  if(playingLeaders())config.leaders=roster.slice(0,n)
+  return {n,seed:+$('#seed').value,order:draft.slice(0,n),config}
+}})
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').then(async registration=>{
     const report=()=>{
@@ -1015,6 +1028,11 @@ function panel(title,subtitle=''){
   const p=active(game)
   move.classList.remove('selectBoard')
   move.querySelector('[data-close]').textContent='Close'
+  const undo=historySteps.options()
+  $('#cancelAction').hidden=!undo.action||(!game.pending&&!game.main)
+  $('#cancelAction').textContent=game.pending?'Cancel action':'Undo action'
+  $('#undoChoice').hidden=!undo.step||(!$('#cancelAction').hidden&&undo.span===1)
+  move.classList.toggle('hasUndo',!$('#cancelAction').hidden||!$('#undoChoice').hidden)
   $('#movePlayer').textContent=(game.done?trackFor(game).name.toUpperCase():game.pending?.kind==='returnFear'?'ALL EXPEDITIONS':playerLabel(p).toUpperCase())+'  /  ROUND '+roman[game.round]
   box.replaceChildren(Object.assign(make('h2','',title),{id:'moveTitle',tabIndex:-1}))
   if(subtitle)box.append(make('p','sub',subtitle))
@@ -1445,9 +1463,55 @@ function option(a,back){
     box.append(pair)
   }else box.append(b)
 }
+function takeBack(whole){
+  if(store.changed()){
+    notice('Another window changed the game. Reload before undoing a step.')
+    move.close()
+    return
+  }
+  const restored=historySteps.undo(whole)
+  if(!restored)return
+  game=restored
+  state.i=game.active
+  $('#detail').close()
+  const surface=$('#surface'),x=surface.scrollLeft,y=surface.scrollTop
+  render()
+  surface.scrollTo(x,y)
+  if(game.pending)menu()
+  else move.close()
+}
+$('#undoStep').onclick=()=>takeBack(!!game.pending&&historySteps.options().action)
+$('#undoChoice').onclick=()=>takeBack(false)
+$('#cancelAction').onclick=()=>takeBack(true)
+const checkReveal=$('#revealCheck')
+$('#cancelReveal').onclick=()=>checkReveal.close()
+checkReveal.onclose=()=>{if(!checkReveal.open)$('#acceptReveal').onclick=null}
 function dispatch(cmd,back){
-  const before=game,old=before.active
-  game=step(game,cmd,{staged:true})
+  if(checkReveal.open)return
+  const before=game,next=step(before,cmd,{staged:true}),review=reviewStep(before,next,cmd)
+  const commit=()=>{
+    if(before!==game)return
+    historySteps.record(before,review)
+    applyStep(before,next,cmd,back)
+  }
+  if(!review.ask)return commit()
+  // Only describe the public command here. The candidate log, images and
+  // auto-save must wait until the player accepts the reveal.
+  const choice=typeof cmd==='string'?actions(before).find(a=>a.id===cmd)?.label:
+    target(before,cmd.type,cmd.i,cmd.slot).label
+  $('#checkTitle').textContent='Reveal '+review.ask+'?'
+  $('#checkChoice').textContent=nice(choice||'Continue')
+  $('#acceptReveal').textContent=cmd==='end'?'End turn & reveal':'Reveal'
+  $('#acceptReveal').onclick=()=>{
+    if(!checkReveal.open)return
+    checkReveal.close()
+    commit()
+  }
+  checkReveal.showModal()
+}
+function applyStep(before,next,cmd,back){
+  const old=before.active
+  game=next
   state.i=game.active
   $('#detail').close()
   const surface=$('#surface'),x=surface.scrollLeft,y=surface.scrollTop
@@ -1504,6 +1568,10 @@ function discoveryPanel(q){
   box.append(images,make('p','gainText',idol?label+(site.level===2?' · Only the face-up idol gives a reward.':''):label))
   if(!idol&&!discoveryChanges(game).length)box.append(make('p','sub','Site effect resolved. No change to your resource totals.'))
   const next=actions(game)[0]
+  if(historySteps.options().step&&(idol||game.guardians.length)){
+    const choosing=idol?active(game).scouting&&game.siteDecks[site.level-1].length>=2:active(game).tracking&&game.guardians.length>=2
+    if(!choosing)box.append(make('p','sub revealNote','Revealing the '+(idol?'site':'guardian')+' locks in your choices so far.'))
+  }
   box.append(button(!idol&&!game.guardians.length?'Finish discovery':next.label,()=>dispatch(next.id),'gold wide revealNext'))
 }
 function guardianResult(i,queued=false){
@@ -1989,7 +2057,7 @@ function paymentPicker(t,rows,back,chosen=[],snack=null){
   for(const id of next.sort((a,b)=>order(a)-order(b)))grid.append(paymentSource(id,()=>draw([...chosen,id]),discard))
   if(grid.childElementCount)box.append(grid)
   if(review){
-    if(t.type==='site'&&!game.sites[t.i].tile)box.append(make('p','sub','Confirm to take the idols and reveal the site.'))
+    if(t.type==='site'&&!game.sites[t.i].tile)box.append(make('p','sub','Collect the idols first. The site stays hidden until you reveal it.'))
     const pay=ready[0].pay,spent=[...pay.fixed,...pay.ids.filter(id=>id.startsWith('pilot')).flatMap(()=>['coin','coin'])]
     if(spent.length)box.append(make('p','payTotal','Spend '+resourceList(spent)))
     if(ready.length>1)box.append(make('p','payPrompt','Choose which travel to keep.'))
@@ -2054,7 +2122,7 @@ function focusChoices(q,choices,list=()=>menu('list')){
   if(!live.length)return false
   panel(q.title||'Choose a space')
   move.classList.add('selectBoard')
-  move.querySelector('[data-close]').textContent='Cancel'
+  move.querySelector('[data-close]').textContent='Close'
   if(q.op==='peekGuard'&&game.guardians.length)showPiece(game.guardians[0],'Next guardian')
   if(q.op==='volcano')box.append(make('p','flag','Activate a site, then remove it and its guardian and reveal a replacement idol.'))
   if(q.op==='confused')box.append(make('p','flag','The bottom level I tile replaces the camp reward.'))
@@ -2068,7 +2136,7 @@ function focusChoices(q,choices,list=()=>menu('list')){
   }))
   const other=choices.filter(a=>!a.where&&!a.trip&&(!research||a.id.endsWith(':skip')||/^(Skip|Continue)/.test(a.label)))
   for(const a of other)tools.append(button(a.label,()=>dispatch(a.id)))
-  box.append(tools,make('p','sub','Select a highlighted space. Cancel closes this view without choosing.'),map)
+  box.append(tools,make('p','sub','Select a highlighted space or close without choosing.'),map)
   const first=live[0]
   map.scrollTop=first.offsetTop-map.clientHeight/2
   return true

@@ -768,3 +768,58 @@ button.chamberSlot{border-color:#bd985b}
 .uprightFall,.piece.cataractCover img{transform:rotate(180deg)}
 .journalistMat .paperMini{top:30.3%;width:11.75%;height:51.3%;aspect-ratio:auto}
 .paperMini>img{height:100%;width:100%;position:absolute;inset:0}
+
+/* Keep reversible choices reachable even when the action list scrolls. */
+.recent{display:flex;align-items:center;gap:8px}
+.recent #latest{flex:1;min-width:0}
+#undoStep,#undoChoice,#cancelAction{flex:none;color:#ffda9a;background:#123832;border-color:#967950;min-height:42px;font-size:14px;padding:6px 10px}
+#undoStep{margin:4px 0}
+#movePlayer{flex:1;min-width:0;overflow-wrap:anywhere}
+#move.hasUndo .panelTop{flex-wrap:wrap;gap:6px}
+#revealCheck{width:min(92vw,400px);max-height:92dvh;overflow:auto}
+#revealCheck small{letter-spacing:.1em;color:var(--gold)}
+#revealCheck h2{margin:10px 0}
+#checkReason,.revealNote{color:#f2d6a5}
+#checkChoice{overflow-wrap:anywhere}
+.checkButtons{display:flex;gap:10px}
+.checkButtons button{flex:1;min-height:46px}
+.revealNote{text-align:center}
+@media(max-width:480px){
+ #move.hasUndo .panelTop{padding:5px 9px}
+ #move.hasUndo .panelTop:has(#undoChoice:not([hidden])):has(#cancelAction:not([hidden])) #movePlayer{display:none}
+ #move.hasUndo .panelTop button,#move.hasUndo .panelTop #undoChoice,#move.hasUndo .panelTop #cancelAction{padding:5px 7px;font-size:13px;min-height:44px}
+ #undoStep{font-size:13px;min-height:40px}
+}
+
+/* Twisted Paths uses square board scans rather than the original tall board. */
+#showTwisted{display:block;color:#ffda9a;border-color:#967950;margin:12px 0 4px;min-height:44px}
+#tpPreview{width:min(96vw,920px);max-height:94dvh;padding:0 15px 12px;overflow:auto}
+.tpTabs,#tpTools,.tpSummary,.tpLanterns{display:flex;align-items:center;gap:7px;margin:10px 0}
+.tpTabs button,#tpTools button{flex:1;min-height:44px}
+#tpTools[hidden]{display:none}
+#tpTools button{font-size:14px;padding:5px 8px;white-space:nowrap}
+#tpMeta{margin:0;text-align:center}
+#tpSurface{overflow:auto;max-height:61dvh;overscroll-behavior:contain;border-radius:10px;background:#051b1a;touch-action:pan-x pan-y}
+#tpSurface .scene{aspect-ratio:1;container-type:inline-size}
+.tpBase{display:block;width:100%;height:auto}
+.tpPiece{padding:0;min-height:0;min-width:0;background:transparent;border:none}
+.tpPiece img{width:100%;height:100%;object-fit:fill}
+.tpPiece .badge{font-size:clamp(8px,1.55cqw,17px);min-width:1.35em;line-height:1.2;padding:0 .2em;left:-4%;right:auto}
+.tpPiece.unavailable{background:#153c39;color:#ffde9e;border:1px solid #ffde9e;font-size:2cqw;line-height:1}
+.tpSummary{display:grid;grid-template-columns:repeat(4,1fr);align-items:stretch}
+.tpSummary div{display:flex;gap:8px;align-items:center;background:#153b35;padding:9px;border-radius:8px;font-size:13px}
+.tpSummary strong{font:23px Georgia,serif;color:#ffda9a}
+.tpLanterns{float:right;margin:0 0 6px 10px;gap:3px}
+.tpLanterns img{height:38px}
+#tpFacts p{margin:8px 0}
+@media(max-width:640px){
+ #tpPreview{padding:0 9px 10px}
+ #tpTools{gap:4px;flex-wrap:wrap}
+ #tpTools button{padding:4px 6px;font-size:13px}
+ .tpSummary{grid-template-columns:1fr 1fr;gap:5px}
+ .tpSummary div{padding:6px 9px}
+ .tpTabs button{padding-inline:3px}
+}
+@media(max-height:500px){
+ #tpSurface{max-height:72dvh}
+}
