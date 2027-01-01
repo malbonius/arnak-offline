@@ -20,10 +20,10 @@ function orderAfter(g,command,h){
  assert.equal(h.first,(h.round-1)%n)
  if(h.round!==g.round){
    assert.equal(h.round,g.round+1)
-   assert.equal(h.active,h.first)
+   assert.equal(h.active,h.pending?.kind==='widget'?h.players.findIndex(p=>p.machine):h.first)
    assert.deepEqual(h.passed,[])
  }else if(!h.done&&!['keep','returnFear'].includes(h.pending?.kind)){
-   let expected=g.active
+   let expected=command?.startsWith?.('fitWidget:')&&g.pending.pair!==3?g.first:g.active
    if(command==='pass'||command==='end'){
      do{expected=(expected+1)%n}while(h.passed.includes(expected))
    }
@@ -57,7 +57,7 @@ function verify(g){
  assert.equal(new Set(ids).size,(el?105:75)+(me?34:0))
  assert.equal(g.fear+g.players.reduce((s,p)=>s+(p.ritual?.cards||0),0)+owners.concat(g.pending?.drawn||[]).filter(c=>c.type==='fear').length,19)
  assert.equal(Number(!!g.lizard?.guardian)+(g.lizard?.eruptions.filter(e=>e.guardian).length||0)+g.guardians.length+g.players.flatMap(p=>p.won).length+[...g.camps,...g.sites].filter(s=>s.guardian).length,(el?20:15)+(me?3:0))
- const people=[...g.rescue,...g.assistants.flat(),...g.players.flatMap(p=>p.assistants.map(a=>a.id))]
+ const people=[...g.rescue,...g.assistants.flat(),...g.players.flatMap(p=>p.assistants.filter(a=>a.id!=='me-rusty').map(a=>a.id))]
  assert.equal(people.length,(el?15:12)+(me?4:0))
  assert.equal(new Set(people).size,(el?15:12)+(me?4:0))
  assert.ok(g.players.every(p=>p.book<=bookLimit(p)&&p.idols>=0))
@@ -72,9 +72,9 @@ const roster=['Captain','Falconer','Baroness','Professor','Explorer','Mystic']
 function orders(n,available=roster){
  return n?available.flatMap(r=>orders(n-1,available.filter(x=>x!==r)).map(rest=>[r,...rest])):[[]]
 }
-for(const me of [false,true,'journalist'])
+for(const me of [false,true,'journalist','mechanic','standalone'])
 for(const [pool,staff,seeds,roles,track] of [['base','standard',12],['base','red',2],['el','standard',5],['el','red',5],['el','standard',null,true],['el','red',null,true],...['monkey','lizard'].flatMap(track=>['red','standard'].flatMap(staff=>[false,true].map(roles=>['el',staff,3,roles,track])))])
-if(me!=='journalist'||roles)for(const board of ['bird','snake'])for(const n of [2,3,4])test((me==='journalist'?'Journalist · ':me?'ME · ':'')+(track||'Printed')+' · '+(roles?'Leaders · ':'')+pool+' · '+staff+' · '+board+' · Market and field actions over five rounds · '+n+' players',async()=>{
+if(me==='standalone'?pool==='base':typeof me!=='string'||roles)for(const board of ['bird','snake'])for(const n of [2,3,4])test((me==='standalone'?'Standalone · ':me==='mechanic'?'Mechanic · ':me==='journalist'?'Journalist · ':me?'ME · ':'')+(track||'Printed')+' · '+(roles?'Leaders · ':'')+pool+' · '+staff+' · '+board+' · Market and field actions over five rounds · '+n+' players',async()=>{
  // Every ordered pair plus every 3- and 4-leader group, rotating first seat.
  const selections=orders(n).filter(row=>n===2||row.every(r=>roster.indexOf(r)<4)||row.every((r,i)=>!i||roster.indexOf(row[i-1])<roster.indexOf(r)))
  if(n>2)selections.forEach((row,i)=>{
@@ -85,7 +85,7 @@ if(me!=='journalist'||roles)for(const board of ['bird','snake'])for(const n of [
  // Spread all larger groups across the four combinations, retaining the original seeds.
  const variant=Number(board==='snake')+2*Number(staff==='red')
  const extra=roles&&track&&n>2?orders(n).filter(row=>row.every((r,i)=>!i||roster.indexOf(row[i-1])<roster.indexOf(r))).filter((_,i)=>i%4===variant):[]
- const count=me==='journalist'?3:me?2:roles&&track&&n===2?30:(seeds??selections.length)+extra.length
+ const count=typeof me==='string'?3:me?2:roles&&track&&n===2?30:(seeds??selections.length)+extra.length
  for(let seed=0;seed<count;seed++){
    const options={pool,staff}
    if(me){options.me=true;options.encounters=true}
@@ -100,9 +100,14 @@ if(me!=='journalist'||roles)for(const board of ['bird','snake'])for(const n of [
      }
    }
    if(me==='journalist')options.leaders[(seed+variant)%n]='Journalist'
+   if(me==='mechanic')options.leaders[(seed+variant)%n]='Mechanic'
+   if(me==='standalone'){
+     options.leaders=['Journalist','Mechanic',...(seed%2?['Traveller','Prospector']:['Prospector','Traveller'])].slice(0,n)
+     options.leaders.push(...options.leaders.splice(0,(seed+variant)%n))
+   }
    const order=Array.from({length:n},(_,i)=>colours[(i+seed+variant)%4])
    let x=seed+1234,g=start(n,seed,order,board,options)
-   assert.equal(g.active,0)
+   assert.equal(g.active,g.pending?.kind==='widget'?options.leaders.indexOf('Mechanic'):0)
    assert.deepEqual(g.players.map(p=>p.colour),order)
    const next=()=>((x=Math.imul(x,1664525)+1013904223>>>0)/4294967296)
    const pick=list=>list[Math.floor(next()*list.length)]

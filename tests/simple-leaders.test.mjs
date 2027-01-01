@@ -37,7 +37,26 @@ test('No simple leader pair, duplicate role, substituted opponent or missing ite
    assert.throws(()=>simpleLeaderPlan(bad,supply))
  for(const bad of [[...supply,'item-3-15'],supply.filter(id=>id!=='item-3-15')])
    assert.throws(()=>simpleLeaderPlan([...core,'Prospector'],bad))
- // No premature selectable setup with either new role.
+ // Simple leaders are never part of the mixed Expedition Leaders roster.
  for(const leaders of [simple,[...core,...simple],['Captain','Traveller']])
    assert.throws(()=>start(leaders.length,42,undefined,'bird',{pool:'el',leaders}))
+})
+
+test('Playable seats · all 36 arrangements reserve the starting items before the first market',()=>{
+ for(const team of [[...core,...simple],...simple.map(r=>[...core,r])]){
+   for(const leaders of permutations(team)){
+     const g=start(leaders.length,42,undefined,'snake',{me:true,leaders})
+     assert.equal(g.active,leaders.indexOf('Mechanic'))
+     assert.deepEqual(g.players.map(p=>p.role),leaders)
+     const plan=simpleLeaderPlan(leaders,supply)
+     for(const [seat,deck] of plan.starters.entries())if(deck){
+       const p=g.players[seat]
+       assert.deepEqual([...p.hand,...p.deck].map(c=>c.id).sort(),deck.map(c=>c.id).sort())
+       for(const c of deck.filter(c=>c.type==='item'))assert.ok(![...g.market,...g.items].includes(c.id))
+     }
+     assert.throws(()=>start(leaders.length,42,undefined,'snake',{me:true,pool:'el',leaders}))
+   }
+ }
+ for(const leaders of [simple,['Mechanic','Traveller'],['Journalist','Prospector','Traveller'],['Mechanic','Captain','Journalist']])
+   assert.throws(()=>start(leaders.length,42,undefined,'bird',{me:true,leaders}))
 })
