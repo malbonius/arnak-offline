@@ -106,10 +106,10 @@ export async function playGame({n,seed,board,options,variant,series}){
      else command='pass'
    }
    const before=g
-   g=step(g,command)
+   g=step(g,command,{staged:series==='combined'})
    orderAfter(before,command,g)
    if(g.pending){
-     const key=String(series)+g.options.track+'/'+(g.pending.op||g.pending.kind)
+     const key=String(series)+g.options.track+'/'+(g.pending.op||g.pending.stage||g.pending.kind)
      if(!restored.has(key)){
        const record={n,s:seed,order,i:g.active,view:'Research',game:g}
        const reloaded=await readSave(new Blob([await exportSave(record)]))
