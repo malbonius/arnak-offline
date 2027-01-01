@@ -1,14 +1,21 @@
-# Arnak Offline · 1.18.0
+# Arnak Offline · 1.19.0
 
 Play two to four expeditions on the same device. The app runs locally after the first online visit.
 
-## Update from 1.17.0
+## Update from 1.18.0
 
-1. Extract **Arnak-Offline-1.18.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
-2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.18.0** and **Offline ready**. Existing games retain their original settings and components.
-3. If **Artwork → The Missing Expedition** shows **162 / 162 images**, your existing v2 pack is complete. There is no new artwork to install. If you have v1, add **encounters6.png**, **missing-expedition-04-of-05.zip** or the full v2 pack to complete Chapter Four.
+1. Extract **Arnak-Offline-1.19.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
+2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.19.0** and **Offline ready**. Existing games retain their original settings and components.
+3. To preview the new boards, open **Artwork → Twisted Paths → Add files** and select **Arnak-Artwork-Twisted-Paths-v1.zip**. Check for **40 / 40 images**. Keep the ZIP private. All earlier artwork packs continue to work.
 
-## Changes in 1.18.0
+## Changes in 1.19.0
+
+- **Preview both temples.** In **New setup**, choose the number of expeditions, colours, supply and seed, then select **Preview Twisted Paths setup**. Switch between Spider Temple and Owl Temple. Each preview uses its own printed track. The preview leaves your current game and saved position alone.
+- **Inspect the starting pieces.** Jump to **Island** or **Research**, pinch to zoom, tap a piece to inspect it or hide the pieces to see the printed board. Numbers indicate stack sizes. Face-down stacks show only their backs. **Fit** restores the whole board.
+- **Check the supply.** The preview adds the Twisted Paths pieces to the selected supply. See the [component counts](ROADMAP.md#twisted-paths). In **Artwork**, browse the new board and assistant images and flip them to inspect the other side.
+- **Play remains unchanged.** Spider Temple and Owl Temple are previews. **Back** returns to the setup picker. **Deal** starts a game with the playable island and research track shown in the setup summary. Twisted Paths components will enter play in later updates.
+
+## Cancelling a move
 
 - **Cancel action** restores the position before you started the current action, including its payments, worker placement, resources, cards and log. It also reverses any free actions used during that choice. Earlier standalone free actions stay in place. After completing a reversible action, use **Undo action** in the result panel.
 - **Undo step** takes back just the last reversible choice. You can use it repeatedly within the current turn. After a reveal, you can still change subsequent choices up to the point where you saw the new information.
@@ -110,13 +117,14 @@ Bow and Arrows counts the temple guardian only after you defeat it. A spent Expl
 
 ## Private artwork packs
 
-Only publish the app update on GitHub. Keep the following three files private. Select each ZIP directly in the app, without extracting it. Import once per browser profile and device. Closing and reopening the app offline should show the same counts.
+Only publish the app update on GitHub. Keep the following four files private. Select each ZIP directly in the app, without extracting it. Import once per browser profile and device. Closing and reopening the app offline should show the same counts.
 
 | Artwork section | File | Complete |
 | --- | --- | ---: |
 | Base game | Arnak-Artwork-Base-v3.zip | 191 images |
 | Expedition Leaders | Arnak-Artwork-Expedition-Leaders-v1.zip | 123 images |
 | The Missing Expedition | Arnak-Artwork-Missing-Expedition-v2.zip | 162 images |
+| Twisted Paths | Arnak-Artwork-Twisted-Paths-v1.zip | 40 images |
 
 These are image counts. A two-sided tile has two images. Identical repeated components can use the same picture. The Expedition Leaders pack includes the new day tents, the extra idol faces and the six portraits. No extra import is needed.
 
@@ -125,6 +133,7 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 - Choose **Add files** to merge a pack, an artwork JSON or several named images. Open **Missing artwork** to see the outstanding source files. The **Add** button beside a source accepts it even if it has been renamed. Use the complete sheet when the entry covers multiple tiles. A recognised damaged file cancels that import before artwork is written.
 - The original **Arnak-Artwork-Base-v2.json** still supplies the 177 shared images. The remaining files are **snake temple.jpg**, **researchTokenBack.jpg** and **assistantsGold.webp**. The token back and gold sheet accept JPEG and WebP. The original **base.zip** includes the Snake board and the shared sheets. Existing artwork can also be completed by selecting the full v3 ZIP.
 - For manual reconstruction of Expedition Leaders, select **Expedition Leaders.zip**, **missing EL art.zip** and the original **idols.png** from the base scans together in the Expedition Leaders section. The prepared expansion pack avoids decoding the very large leader sheet on a phone.
+- Under **Twisted Paths**, you can also select the original **Twisted Paths.zip**. The importer takes 38 standard scans, splits the idol sheet into three faces and skips the solo files. Five other idol faces reuse base artwork. A question mark on a preview indicates a missing image. Check the base pack and any other packs selected for the setup as well.
 - The app reads standard unencrypted ZIPs with stored or deflated entries, recognised artwork JSON files and named component images. Add the source files directly or in folders within a ZIP. A game backup belongs under **Saves**. Clearing site data removes local artwork.
 
 ## Back up and restore
@@ -137,12 +146,15 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 ## Release checks
 
-Run `node --test` in the merged folder with Node 22 or later. The 1,329 tests include 552 combinations of content and settings. The combined review plays 598 five-round games with staged discoveries, checks the undo limits and restores their final positions. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
+Run `node --test` in the merged folder with Node 22 or later. The 1,338 tests include 552 combinations of content and settings. The combined review plays 598 five-round games with staged discoveries, checks the undo limits and restores their final positions. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
+
+Nine Twisted Paths tests cover the artwork manifest, component quantities, hidden information, both previews and offline files. The browser checks use Chromium with emulated touch and screen sizes. They do not cover physical devices.
 
 ## Release history
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
+| 1.18.0 | Action cancellation, step-by-step undo and confirmation before revealing information | Required baseline for 1.19.0 |
 | 1.17.0 | Staged discoveries, setup picker, deck viewer, board targeting and artwork alignment | Required baseline for 1.18.0 |
 | 1.16.0 | Combined expansion review, bonus and save checks, and red staff fallback | Required baseline for 1.17.0 |
 | 1.15.0 | Tree Temple, eight pedestals, hidden idols and the artefact gate | Required baseline for 1.16.0 |

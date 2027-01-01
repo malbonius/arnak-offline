@@ -1,6 +1,6 @@
 # Arnak Offline · Expansion roadmap
 
-**Current version — 1.18.0.** Tree Temple, Waterfall Temple, Monkey Temple and Lizard Temple work over either island with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist and Mechanic to the original six. It also has a standalone setup with the Prospector and Traveller for extra seats. The printed tracks and base-only setup remain available.
+**Current version — 1.19.0.** Twisted Paths artwork and both setup previews are available. Tree Temple, Waterfall Temple, Monkey Temple and Lizard Temple work over either island with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist and Mechanic to the original six. It also has a standalone setup with the Prospector and Traveller for extra seats. The printed tracks and base-only setup remain available.
 
 **Expedition Leaders review — delivered.** All 72 expanded configurations completed five rounds. See the [release review](EXPEDITION-LEADERS.md#180--release-review) for test coverage, device limitations and two provisional Lizard Temple interpretations.
 
@@ -30,15 +30,31 @@
 
 The browser checks covered 552 setup combinations at 320 pixels wide. Tests also cover restoring a discovery and comparing its result with the same uninterrupted action. Phone, tablet and desktop layouts were checked in Chromium emulation. Physical device checks remain open.
 
-**1.18.0 delivered.** [Cancel action and Undo step](README.md#changes-in-1180) restore public choices and payments within a turn. Drawing cards, exposing hidden information and finishing a turn set limits on what can be taken back. A reveal prompt leaves the current save untouched until confirmed.
+**1.18.0 delivered.** [Cancel action and Undo step](README.md#cancelling-a-move) restore public choices and payments within a turn. Drawing cards, exposing hidden information and finishing a turn set limits on what can be taken back. A reveal prompt leaves the current save untouched until confirmed.
 
-## Next up · Twisted Paths
+## Twisted Paths
 
-Proposed sequence based on the supplied Twisted Paths rulebook. These are planning milestones. The artwork inventory will determine whether a stage needs more than one release.
+**1.19.0 delivered.** The [setup previews](README.md#changes-in-1190) show each side of the board for two, three or four expeditions. A single import provides 40 images for standard play. The preview uses the draft seat order, seed and supply. No Twisted Paths pieces enter a live game yet.
+
+The inventory follows the supplied rulebook, pages 3–7, and the confirmed physical tile counts.
+
+| Component | Quantity | Setup detail |
+| --- | ---: | --- |
+| Double-sided board | 1 | Spider Temple and Owl Temple each have a printed research track |
+| Sites and guardians | 4 of each | Two sites at each level |
+| Assistants | 8 | Eight silver faces paired with eight gold faces |
+| Idols | 10 | Three coin-or-compass and one each of coin, compass, tablet, exile, upgrade, refresh a guardian boon, and Fear with an arrowhead |
+| Research bonuses | 6 | Two each of coin or compass, refresh a guardian boon, and use an available silver supply assistant |
+| Dark tablets | 28 | Spider starts with one per expedition in each of seven stacks |
+| Lanterns | 4 | Owl gives each expedition its own colour |
+| Owl Temple tiles | 24 | Twelve worth 1 point, eight worth 5 points and four worth 10 points |
+
+Owl Temple excludes the draw and 2-point tile idols from The Missing Expedition. Its four middle sites each have a visible idol and a hidden idol. The preview counts the secret passages and the summit separately from those sites. At two seats, two 1-point tiles and one 10-point tile stay in the box. At three seats, two 1-point tiles stay in the box. At four seats the board uses all 24.
+
+### Planned releases
 
 | Proposed version | Scope | Checks before release |
 | --- | --- | --- |
-| 1.19.0 | Artwork and setup | Compare both board faces and all component scans with the component list. Confirm face counts where the sheets leave them unclear. Prepare one private pack with individual repairs. Keep each new board paired with its own research track by default. |
 | 1.20.0 | Shared components | Integrate the four sites, four guardians, eight assistants, ten idols and six research bonuses. Check the applicable setup restrictions, both assistant faces, effect choices and artwork on small screens. |
 | 1.21.0 | Spider Temple | Add the dark tablet supply, extra site effects and five altars. Test the Professor’s archive, repeated invocations, payment choices and temple scoring. |
 | 1.22.0 | Owl Temple | Add lanterns, six secret passages, temple tiles and extra idol slots. Check the Journalist, restricted idols, hidden information, research scoring and tie-breaks. |

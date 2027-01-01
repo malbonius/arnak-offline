@@ -21,6 +21,7 @@ import {assistantText,researchRoutes,researchPoints,arrivalsFor,rewardName,space
 import {sites as sitesText,start,active,discoveryChanges,guardianReturns,artId,cardName,travel,guardian,actions,step,targets,target,payments,describe,roman} from './engine/field.mjs'
 import {colours,idolNames,idolIndex,bonusNames,playerLabel} from './engine/setup.mjs'
 import {sets} from './art-index.mjs'
+import {initTwisted} from './twisted-view.mjs'
 import {reviewStep,turnHistory} from './turn-review.mjs'
 import {content,supplyKey,withTrack,deckGroups,boardChoices} from './interface.mjs'
 import {initArt,art,reference} from './artwork.mjs'
@@ -997,6 +998,12 @@ $('#art').onclick=$('#load').onclick=()=>{
 }
 render()
 initArt(key,()=>{render();focusView()})
+initTwisted({make,button,img,inspect,draft:()=>{
+  const n=+$('#count').value
+  const config={...modules(),staff:$('#staffChoice').value,encounters:$('#encounterChoice').value==='on'}
+  if(playingLeaders())config.leaders=roster.slice(0,n)
+  return {n,seed:+$('#seed').value,order:draft.slice(0,n),config}
+}})
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').then(async registration=>{
     const report=()=>{
