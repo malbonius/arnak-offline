@@ -294,7 +294,8 @@ function payCost(g,pay){
  const p=active(g)
  for(const k of pay.fixed)change(g,k,-1)
  for(const id of pay.ids){
-   if(id.startsWith('pilot'))change(g,'coin',-2)
+   if(pay.gate==='exileArtefact')exileCard(g,p,take(p[pay.zone],id),api)
+   else if(id.startsWith('pilot'))change(g,'coin',-2)
    else if(id.startsWith('pool'))p.travelPool[Number(id.slice(4))]=null
    else if(/^((el|me)-)?guardian/.test(id))p.won.find(w=>w.id===id).used=true
    else p.play.push(take(p.hand,id))

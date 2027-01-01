@@ -1,6 +1,7 @@
 import {waterfallMoves,waterfallSpace} from './waterfall.mjs'
 import {rusty} from './mechanic.mjs'
-import {payments} from './payments.mjs'
+import {treeBonuses,gatePayments,gateNames} from './tree.mjs'
+import {payments,guardian,cardName,reservedCards} from './payments.mjs'
 import {trackFor,bookLimit} from './temples.mjs'
 const bonus=['exile','compass','draw','upgrade','coin','tablet']
 function discounted(cost,op){
@@ -24,6 +25,8 @@ export function researchBreakdown(p){
 }
 export const researchPoints=p=>Object.values(researchBreakdown(p)).reduce((a,b)=>a+b,0)
 export const rewardName=op=>({
+ treeOffer:'Offer an unused idol for a pedestal reward',treeIdol:'Choose an idol and gain its effect',
+ treeCopy:'Use a face-up idol on an undiscovered site',restoreBoon:'Refresh a guardian boon',
  hiddenSite:'Choose and activate a hidden level I site',gear:'Buy an item for 2 coins less',
  'exile exile':'Exile up to two cards',lantern:'Activate a camp',bottom:'Draw from the bottom',
  coinOrCompass:'Choose a coin or compass',templeBuy:'Buy an artefact for 2 compasses less',
@@ -55,7 +58,7 @@ export function spaceInfo(g,row,col){
      bookVP:book?scores.book[bookStep]:null}
  }
  const shared=trackFor(g).shared?.includes(row)
- const pool=indices[row-1].filter(i=>g.research[i])
+ const pool=(g.tree?treeBonuses(row,col):indices[row-1]).filter(i=>g.research[i])
  const index=indices[row-1][col]
  const face=shared?null:g.research[index]?.face
  const points=arrivalsFor(g)[g.players.filter(x=>x.templeScore).length]
@@ -78,7 +81,9 @@ export function researchRoutes(g,op='standard'){
      if(op==='journal'&&routes.some(r=>r.token===token&&r.row===info.row&&r.col===info.col))continue
      const missing=due.filter((key,i)=>due.slice(0,i).filter(k=>k===key).length>=p[key==='idol'?'idols':key])
      const icon=due.find(k=>['boot','car','ship','plane','discard'].includes(k))
-     const fares=icon?payments(g,{type:'research',cost:due.join(' ')}):null
+     const gate=due.find(k=>gateNames[k])
+     const fares=gate?gatePayments(p,due,gate,reservedCards(g),guardian,cardName):icon?payments(g,{type:'research',cost:due.join(' ')}):null
+     if(gate&&!fares.length)missing.push(gate)
      if(icon&&!fares.length&&(!missing.length||!payments(g,{type:'research',cost:icon}).length))missing.push(icon)
      routes.push({...info,token,level,cost,due,missing,id,fares})
    }
@@ -92,12 +97,12 @@ export function researchRoutes(g,op='standard'){
    else if(row<=8)bridges[row-1].forEach((cost,i)=>{
      if(links[row]&&!links[row][column].includes(i))return
      if(monkey&&row===4&&i!==(token==='glass'?0:level-3))return
-     const shared=monkey&&row===3
+     const shared=(monkey||g.tree)&&row===3
      offer(spaceInfo(g,row,shared?0:i),token,level,cost,shared?i:undefined)
    })
    // Waterfall p. 13 allows either research token to unlock the lower stacks.
    // Buying a tile counts as glass research even when the notebook leads.
-   const reached=g.waterfall?Math.max(p.glass,p.book-Number(p.book>=5)):p.glass
+   const reached=g.tree?Math.max(p.glass,p.book):g.waterfall?Math.max(p.glass,p.book-Number(p.book>=5)):p.glass
    if(token==='glass'&&(reached===8||p.track&&reached>=6)){
      const max=reached===8?11:reached===7?6:2
      stacks.forEach((cost,col)=>{
@@ -147,6 +152,10 @@ export function researchChoices(g,op,api,option,enqueue){
          api.log(g,'Discovered the Lost Temple · '+p.templeScore+' points')
        }
        const effect=r[r.token]
+       if(effect==='treeOffer'||effect==='treeIdol'){
+         enqueue({op:effect,row:r.row})
+         return
+       }
        // Expedition Leaders p. 21 makes this Fear immediate, before the bonus.
        if(effect==='fear fear'){
          enqueue(effect,...(r.choices.length?[{op:'tales',indices:r.choices}]:[]))

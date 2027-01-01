@@ -1,3 +1,4 @@
+import {pedestals,pedestalIndices} from './tree.mjs'
 import {gearChoices,turnWheel,rusty,ordinaryTeam} from './mechanic.mjs'
 import {pressActions,pressChoice} from './journalist.mjs'
 import {encounterTitles,encounterNow,encounterChoice,heldActions,collectMine,revealDeck} from './encounters.mjs'
@@ -45,6 +46,7 @@ const titles={...encounterTitles,
  refresh:'Refresh an assistant',horn:'Exchange an assistant',coconut:'Copy a silver effect',wine:'Copy a gold effect',
  hook:'Discard to draw and exile',rope:'Discard to draw twice',parrot:'Discard for a jewel',drum:'Discard to refresh two assistants',
  trowel:'Trade for a jewel',pickaxe:'Trade for a tablet and arrowhead',drawDiscard:'Draw, then discard',mustDiscard:'Discard one card',
+ treeCopy:'Use a face-up idol',treeIdol:'Choose a hidden idol',treeOffer:'Offer an unused idol?',
  hiddenSite:'Choose a hidden level I site',fromStack:'Activate the revealed tile',drawPile:'Choose an item or two compasses',campTrade:'Discard for a jewel'
 }
 const push=(g,...ops)=>g.effects.unshift(...ops.flatMap(x=>typeof x==='string'?x.split(' ').map(op=>({op})):x))
@@ -286,7 +288,7 @@ export function effectChoices(g,api,add){
      more(hike?'lantern':'tablet copyIdol')
    },snackArt(i))
    required=true
- }else if(op==='machineIdol'||op==='copyIdol'||op==='swimIdol'||op==='pressIdol'){
+ }else if(op==='treeCopy'||op==='machineIdol'||op==='copyIdol'||op==='swimIdol'||op==='pressIdol'){
    g.sites.forEach((s,i)=>{
      if(!s.face)return
      const n=idolIndex(s.face)
@@ -475,6 +477,34 @@ export function effectChoices(g,api,add){
      p.assistants.push({id,gold:false,used:true})
    },id))
    required=true
+ }else if(op==='treeIdol'){
+   const stack=g.tree[q.row].hidden
+   stack.forEach((face,i)=>{
+     const n=idolIndex(face)
+     option('Take idol · '+api.idolNames[n],()=>{
+       stack.splice(i,1)
+       p.idols++
+       more(idolEffects[n])
+     },face)
+   })
+   required=true
+ }else if(op==='treeOffer'){
+   const chamber=g.tree[q.row]
+   let available=false
+   for(const i of pedestalIndices(q.row,p.glassCol)){
+     if(!p.idols||chamber.slots[i]!==null)continue
+     const [label,effect]=pedestals[q.row][i]
+     available=true
+     add('resolve:treeOffer:slot'+i,'Pedestal '+(i+1)+' · '+label,()=>{
+       g.pending=null
+       p.idols--
+       p.offered=(p.offered||0)+1
+       chamber.slots[i]=g.active
+       more(effect)
+     })
+   }
+   add('resolve:treeOffer:skip',available?'Skip offer · keep my idol':'Continue · no eligible pedestal or idol',()=>{g.pending=null})
+   return
  }else if(op==='hiddenSite'){
    g.waterfall.hidden.forEach((tile,i)=>{
      option('Activate · '+api.describe(siteText(p,api.sites[tile])),()=>{

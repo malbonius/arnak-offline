@@ -1,3 +1,4 @@
+import {dealTree} from './tree.mjs'
 import {prepareMachine} from './mechanic.mjs'
 import {simple,simpleLeaderPlan} from './simple-leaders.mjs'
 import {preparePress} from './journalist.mjs'
@@ -93,6 +94,7 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   const meIdols=options.me?missingIdols.flatMap(([,n],i)=>Array(n).fill(idolArt(i+7))):[]
   const idols=mix([...bag(counts.idols,6,16,'idol'),...(el?['el-idol-2','el-idol-3','el-idol-6','el-idol-6']:[]),...meIdols],14)
   const guardians=mix([...range(15).map(i=>'guardian'+i),...extra(5,'guardian-'),...more(3,'guardian-')],18)
+  if(options.track==='tree')overlay.tree=dealTree(idols,n)
   if(options.track==='lizard'){
     overlay.lizard={guardian:guardians.shift(),revealed:false,spares:mix(idols.splice(16,4),20),eruptions:[]}
   }

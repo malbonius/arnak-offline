@@ -1,4 +1,5 @@
 // Travel sources and payments are shared by sites, guardians and research.
+import {gateNames} from './tree.mjs'
 import {snackCost,snackLabel,availableSnacks,marked,location} from './paths.mjs'
 import {leaderCards} from './leaders.mjs'
 import {travelOptions,transport} from './travel.mjs'
@@ -37,6 +38,7 @@ export function describe(text){
  const words=text.split(' ')
  return [...new Set(words)].map(w=>{
    const n=words.filter(x=>x===w).length
+   if(gateNames[w])return gateNames[w]
    if(/^encounter[1-5]$/.test(w))return 'Encounter '+w.at(-1)
    if(n>1)return n+' '+w+(w==='compass'?'es':'s')
    return ({helmet:'ignore site Fear this round',motorcycle:'extra compass at a car site',dinghy:'extra compass at a ship site',exile:'exile a card',upgrade:'upgrade a resource',lantern:'activate a camp',net:'optional top placement this round',little:'optional item exile',fear:'Fear',discard:'discard a card',draw:'optional draw'})[w]||w
