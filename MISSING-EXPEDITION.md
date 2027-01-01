@@ -2,7 +2,30 @@
 
 [Release roadmap](ROADMAP.md) · [Installation](README.md)
 
-**1.13.0 delivered.** Both full leaders are playable together or alongside the six Expedition Leaders. The standalone setup also supports the two simple leaders. Select **Encounter sites** in **New setup** to use the five new sites. The shared supply still has its own switch. See the [installation guide](README.md) for the v2 artwork and the single-sheet repair. The five original ZIPs contain 114 source files. The app uses 82 for standard play.
+**1.14.0 delivered.** Waterfall Temple is available on either island with either staff. Both full leaders are playable together or alongside the six Expedition Leaders. The standalone setup also supports the two simple leaders. Select **Encounter sites** in **New setup** to use the five new sites. The shared supply still has its own switch. See the [installation guide](README.md) for the v2 artwork and the single-sheet repair. The five original ZIPs contain 114 source files. The app uses 82 for standard play.
+
+## Waterfall Temple
+
+See the [Waterfall Temple controls](README.md#waterfall-temple). The implementation follows pages 11, 13 and 14 and the supplied research track. The owner confirmed that the two starting ledges each use only the cost directly above, and that both waterfall tiles start covering the left cost.
+
+| Row | Magnifying glass | Notebook |
+| --- | --- | --- |
+| 1 | Coin · 1 point | Recruit · 0 points |
+| 2 | Compass · 3 points | Buy an item for two coins less · 3 points |
+| 3 | Recruit · 3 points | Upgrade and refresh · 5 points |
+| 4 | Choose a hidden site · 5 points | Refresh · 7 points, then exile up to two cards · 9 points |
+| 5 | Compass · 8 points | Activate a camp · 11 points |
+| 6 | Upgrade and refresh · 10 points | Two compasses · 14 points |
+| 7 | Draw from the top · 13 points | Draw from the bottom · 18 points |
+| Temple | Choose a face-down bonus · 20, 18, 17 or 16 points | Stops on row 7 |
+
+Rows 3 and 5 each start with one shared bonus per seat. Each row 7 space has its own first-arrival bonus. The two notebook steps on row 4 count separately for Prof. Kutil’s Diary. The Journalist measures the lead in printed rows.
+
+**Provisional ruling for an empty level I stack.** With only the base site tiles, reserving one per seat leaves seven regular tiles for three players or six for four. If the stack runs out, a new level I discovery waits until a glass returns a tile. No payment, worker or idol is taken in the meantime. You can still dig at existing sites and discover level II sites.
+
+The [base rules, page 10](https://filemanager.czechgames.com/storage/files/lost-ruins-of-arnak/rules/lost-ruins-of-arnak-rules-en.pdf#page=10) describe placing the new tile and putting a guardian on it. [The Missing Expedition, page 11](https://filemanager.czechgames.com/storage/files/lost-ruins-of-arnak-the-missing-expedition/rules/lost-ruins-of-arnak-the-missing-expedition-rules-en.pdf#page=11) explains how a hidden site returns. Neither gives a procedure for an empty stack during discovery. This interpretation keeps the space available for a later discovery without taking a reserved tile.
+
+The hidden sites retain their order when a player chooses one. Saves keep a chosen site out of the regular stack until its effects finish. A missing tile, a duplicate or a reordered hidden stack invalidates a backup.
 
 ## Mechanic
 
@@ -111,8 +134,8 @@ For future large scan sets, open **tools/split-artwork.html** in a browser. Sele
 | 1.11.0 · Delivered | Encounter sites and cards | Shuffle a chapter deck when first needed. Resolve the left choice now or keep the right choice for its printed timing. Discard once. Preserve unplayed encounters, deck order and pending choices on restore. |
 | 1.12.0 · Delivered | Journalist | Test the notebook’s one-row lead, site travel, feature articles, two random newspapers, publishing order, reporting thresholds and blue slot unlocks. |
 | 1.13.0 · Delivered | Mechanic and complete leader setups | Check the four widget pairs, round I, III and V choices, Teamwork, wheel rotation and effect order. Rusty joins in round III and cannot be exchanged. Enable eligible three- and four-seat simple leader line-ups. |
-| 1.14.0 · Next | Waterfall Temple | Test both island sides, moving cataract costs, the hidden level I sites, notebook detour, unused idol shortcut and bottom draws. Save during the hidden selection. |
-| 1.15.0 | Tree Temple | Reserve two hidden idol stacks of one per player before dealing sites. Test chamber claims, occupied slots, notebook choices, the artefact gate and early temple tiles. |
+| 1.14.0 · Delivered | Waterfall Temple | Test both island sides, moving cataract costs, the hidden level I sites, notebook detour, unused idol shortcut and bottom draws. Save during the hidden selection. |
+| 1.15.0 · Next | Tree Temple | Reserve two hidden idol stacks of one per player before dealing sites. Test chamber claims, occupied slots, notebook choices, the artefact gate and early temple tiles. |
 | 1.16.0 | Combined release review | Recheck previous games, every supported module combination, legal leader line-ups, final scores, hidden information, backups, upgrades and touch controls. Record actual physical devices tested separately. |
 
 Future milestones are provisional. Keep optional content unavailable until each rule and asset check passes. Preserve names, colours, active games and previous artwork across updates. Use the existing choice of island for travel and the chosen track for research. Keep the two expansions independently selectable wherever the rules allow.

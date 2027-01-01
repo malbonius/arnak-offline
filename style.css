@@ -681,3 +681,11 @@ html{scroll-padding-top:62px}
 .widgetPreview img{width:62px}
 @media(min-width:570px){.workshop{grid-template-columns:46% minmax(0,1fr);gap:14px}}
 @media(max-height:500px) and (min-width:520px){.workshop .machineWheel{max-width:210px}}
+
+/* Waterfall Temple */
+.piece.cataractCover{filter:drop-shadow(0 1px 2px #122e31)}
+.piece.cataractCover.hot{background:linear-gradient(#609785,#def1ed)}
+.hiddenSites{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-block:10px}
+.hiddenSites>div{display:flex;flex-direction:column;align-items:center;gap:7px}
+.hiddenSites .tile{width:min(100%,156px)}
+.hiddenSites .place{flex:1;text-align:center;overflow-wrap:anywhere;line-height:1.32}

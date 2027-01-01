@@ -1,3 +1,4 @@
+import {checkFalls} from './engine/waterfall.mjs'
 import {checkMachine,rusty} from './engine/mechanic.mjs'
 import {simple} from './engine/simple-leaders.mjs'
 import {checkPress} from './engine/journalist.mjs'
@@ -98,6 +99,7 @@ export function validate({n,s,i,order,view,game:g}){
  if(g.pending?.kind==='returnFear')check(g.pending.needs.every((v,i)=>v<=capacity(base.players[i])+(g.lizard?.guardian?Number(g.players[i].glass===4)+Number(g.players[i].book===4):0)))
  check(list(g.sites,12)&&list(g.camps,5)&&list(g.siteDecks,2)&&list(g.guardians))
  validateEncounters(g)
+ checkFalls(g,base,check)
  const locations=[...g.sites,...g.camps],workers=[]
  const removed=[],expectedFaces=base.sites.map(s=>s.face)
  if(base.lizard){
@@ -139,7 +141,18 @@ export function validate({n,s,i,order,view,game:g}){
    workers.push(...occupants(t))
  }
  check(workers.every(w=>w===null||int(w,n-1)))
- g.siteDecks.forEach((deck,k)=>check(list(deck)&&sameBag([...deck,...g.effects.filter(q=>q.op==='underTile'&&q.level===k+1).map(q=>q.tile),...(k===0?removed:[]),...g.sites.filter(t=>t.level===k+1&&t.tile).map(t=>t.tile)],base.siteDecks[k])))
+ g.siteDecks.forEach((deck,k)=>{
+   const level=k+1
+   const inPlay=g.sites.filter(t=>t.level===level&&t.tile).map(t=>t.tile)
+   const inUse=g.effects.filter(q=>q.op==='underTile'&&q.level===level).map(q=>q.tile)
+   const expected=[...base.siteDecks[k]]
+   if(level===1){
+     expected.push(...(base.waterfall?.hidden||[]))
+     inPlay.push(...removed,...(g.waterfall?.hidden||[]))
+     inUse.push(...g.effects.filter(q=>q.op==='returnHidden').map(q=>q.tile))
+   }
+   check(list(deck)&&sameBag([...deck,...inPlay,...inUse],expected))
+ })
  check(list(g.assistants,3)&&g.assistants.every(a=>list(a))&&list(g.rescue))
  check(list(g.research,base.research.length)&&g.research.every(x=>x===null||bonus(x.face)))
  check(list(g.templeBonuses)&&g.templeBonuses.every(bonus))
@@ -206,6 +219,11 @@ export function validate({n,s,i,order,view,game:g}){
      const row=tokenRow(p,token),col=p[token+'Col']
      if(row===4)check(col===(token==='glass'?0:p.book-3))
      else if(row)check(int(col,row===3?0:trackFor(g).bridges[row-1].length-1))
+   }
+   if(base.waterfall)for(const token of ['glass','book']){
+     const row=tokenRow(p,token),col=p[token+'Col']
+     if(row===4)check(col===(token==='glass'?0:p.book-3))
+     else if(row)check(int(col,[1,7].includes(row)?1:0))
    }
    if(base.lizard)for(const token of ['glass','book']){
      if(p[token])check(int(p[token+'Col'],trackFor(g).bridges[p[token]-1].length-1))

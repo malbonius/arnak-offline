@@ -1,12 +1,23 @@
-# Arnak Offline · 1.13.0
+# Arnak Offline · 1.14.0
 
 Play two to four expeditions on the same device. The app runs locally after the first online visit.
 
-## Update from 1.12.0
+## Update from 1.13.0
 
-1. Extract **Arnak-Offline-1.13.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
-2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.13.0** and **Offline ready**. Existing games retain their original settings and components.
+1. Extract **Arnak-Offline-1.14.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
+2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.14.0** and **Offline ready**. Existing games retain their original settings and components.
 3. If **Artwork → The Missing Expedition** shows **162 / 162 images**, your existing v2 pack is complete. There is no new artwork to install. If you have v1, add **encounters6.png**, **missing-expedition-04-of-05.zip** or the full v2 pack to complete Chapter Four.
+
+## Waterfall Temple
+
+Select **New setup → Research track → Waterfall Temple**. Choose either island and either moon staff. This enables The Missing Expedition supply. Encounter sites and Expedition Leaders remain optional. The island still determines travel costs. If you have a game in progress, export it before dealing.
+
+- **Starting ledges.** Each token uses the cost directly above its own ledge to reach row 2. Both routes meet on that row.
+- **Moving waterfalls.** Tap either waterfall to check the current cost and what comes next. Both start on the left. The first lower crossing costs a boot, a tablet and an arrowhead. The first upper crossing costs a boot and a jewel. Each crossing changes only that waterfall, even on a free advance.
+- **Hidden sites.** One level I site per seat starts face down on row 4. Move your glass there to see those left. Choose one and finish its effects, including any encounter. The site goes under the regular level I stack. You spend no archaeologist and draw no guardian. You can reopen an unfinished choice with **Resolve**.
+- **Notebook.** Use the two steps to the right of the sites. Both are available with your glass on the site. The first refreshes an assistant and the second lets you exile up to two cards. The Journalist can continue to row 5. On row 7 the notebook draws from the bottom of the deck and the glass draws from the top.
+- **Shortcut.** From row 6, tap the shortcut to give up an unused idol and pay an arrowhead and a jewel. The glass reaches the temple without taking a row 7 bonus or drawing a card. The idol no longer scores.
+- **Temple tiles.** Either token on row 6 unlocks 2-point tiles. Row 7 adds 6-point tiles. Reaching the temple with the glass unlocks 11-point tiles and awards 20, 18, 17 or 16 points in arrival order. Tap a stack to buy a tile as a separate research action.
 
 ## Choose a leader game
 
@@ -14,7 +25,7 @@ In **New setup → Game content**, choose one of the following. Both support two
 
 | Game content | Available leaders |
 | --- | --- |
-| The Missing Expedition with roles | Journalist and Mechanic. At three seats, choose either Prospector or Traveller. At four, use both. This uses the base supply plus The Missing Expedition and the printed island track. |
+| The Missing Expedition with roles | Journalist and Mechanic. At three seats, choose either Prospector or Traveller. At four, use both. This uses the base supply plus The Missing Expedition and either the printed track or Waterfall Temple. |
 | Expedition Leaders with roles | Select any of the original six leaders. Tick **The Missing Expedition** to add the Journalist and Mechanic to the selection. Both expansion supplies are used when ticked. |
 
 The Prospector starts with Gold Pan and Hat. The Traveller starts with Sturdy Boots and Watch. These are real items removed from the supply before shuffling. They score while owned and can be exiled. Both leaders use the ordinary player board and may fill any open idol slot. Neither has a blue benefit.
@@ -36,7 +47,7 @@ Choose the Journalist in either setup above and select **Deal**.
 - **Publish.** Tap either newspaper on your board or open **Articles**. Select a space to review the cost and confirm. Use each space once. Fill each paper from the top down. The two papers progress independently. Lightning actions are free. Other spaces take your main action.
 - **Unlock blue slots.** The third idol slot is blue and available immediately. Publish all four top spaces to unlock the fourth slot and all four middle spaces to unlock the fifth. The special effect grants a tablet and a plane for the current turn. You can also use an ordinary idol effect.
 - **Play Reporting.** Count every article written, including published ones. With zero or one, take a coin. With two to four, choose a coin or a tablet. With five or more, gain both. Interview gives a coin and lets you move one top supply assistant to the bottom without using it. Exploration gives a compass.
-- **Research.** Your notebook may move one printed row ahead of your glass. Both steps on Monkey Temple row 4 count as one row. On Lizard Temple, a notebook arriving first stops on row 4 and risks Fear at round end. The guardian stays face down until a glass arrives. Once revealed, you may challenge it from that notebook space.
+- **Research.** Your notebook may move one printed row ahead of your glass. On Monkey Temple and Waterfall Temple, the two steps on row 4 count as one row for this limit. On Lizard Temple, a notebook arriving first stops on row 4 and risks Fear at round end. The guardian stays face down until a glass arrives. Once revealed, you may challenge it from that notebook space.
 
 ## Play with encounters
 
@@ -45,7 +56,7 @@ Open **New setup**, tick **Encounter sites** and select **Deal**. The switch wor
 - Four level I sites and one level II site join the shuffled stacks. Their appearance depends on the deal. Each has a separate deck. The number on a revealed site shows how many cards remain.
 - Tap the encounter picture to inspect it. Choose **Left · Now** to take the immediate effect or **Right · Keep** to save only the right-hand effect. A lightning symbol means a free action, available immediately if its cost can be paid. Other kept encounters take a later main action.
 - Tap a kept card on the player board or open **Actions** or **Free actions**. Kept encounters stay outside the hand, survive round changes and score no points. The game discards each resolved card once. Empty decks stay empty.
-- See the [standard play roadmap](MISSING-EXPEDITION.md) for the corrected inventory, card rulings and future releases. Waterfall Temple and Tree Temple are available in the artwork viewer pending their releases. Campaign, solo play and strategy tools remain deferred.
+- See the [standard play roadmap](MISSING-EXPEDITION.md) for the corrected inventory, card rulings and future releases. Tree Temple is next. Its scan is already in the artwork viewer. Campaign, solo play and strategy tools remain deferred.
 
 ### Lizard Temple reference
 
@@ -91,14 +102,15 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 ## Release checks
 
-Run `node --test` in the merged folder with Node 22 or later. The 629 tests include the eight gold widget effects, quarter-turns, silver effect order, Teamwork, Rusty, all 36 simple leader seat orders, score calculation and save recovery. The Mechanic completed 144 five-round games across the two setup modes. The suite also covers previous leaders, encounter choices, the shared supply and offline file coverage.
+Run `node --test` in the merged folder with Node 22 or later. The 687 tests include 144 five-round Waterfall Temple games in 48 configurations across both islands, both staffs, two to four seats, with and without leaders. Separate tests cover all 19 possible hidden sites, unfinished encounters, both starting ledges, free crossings, the notebook detour, early tile purchases, the shortcut, arrival order and save validation.
 
-Chromium checks covered a 1.12.0 upgrade with an unfinished choice, all three packs, random and manual assignments, offline reloads during placement and after rotation, Rusty and a four-seat game. The widget picker was checked at 320 × 640, 360 × 800, 800 × 360, 768 × 1024 and 1366 × 800. Physical Android Brave and Windows Firefox checks remain outstanding.
+Chromium checks covered a 1.13.0 upgrade with an unfinished choice and all three artwork packs, an offline reload during site selection, the lower waterfall, the shortcut and standalone leader setup. The hidden-site picker was checked at 320 × 640, 360 × 800, 800 × 360, 768 × 1024 and 1366 × 800. Physical Android Brave and Windows Firefox checks remain outstanding.
 
 ## Release history
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
+| 1.13.0 | Mechanic, machine wheel, Rusty and standalone leader line-ups with the Prospector and Traveller | Required baseline for 1.14.0 |
 | 1.12.0 | Journalist, site and feature articles, two newspapers, extra blue slots and notebook movement | Required baseline for 1.13.0 |
 | 1.11.0 | Five encounter sites, 48 standard encounters and the corrected private artwork pack | Required baseline for 1.12.0 |
 | 1.10.0 | The Missing Expedition shared supply, including 34 cards, four assistants, three guardians and eight idols | Required baseline for 1.11.0 |

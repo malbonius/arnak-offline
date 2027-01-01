@@ -75,3 +75,26 @@ export const lizardAreas=[
  [[289,584,491,119]],
  [[281,424,398,90]]
 ].map(row=>row.map(([x,y,w,h])=>[...monkeyPoint([x,y]),w*235/660,h*679/1879]))
+
+// Waterfall Temple, in the coordinates of the supplied 650 × 1812 preview.
+const fallPoint=([x,y])=>[465+x*235/650,306+y*679/1812]
+export const falls={
+ tiles:[[286,69],[211,181],[372,181],[126,279],[287,279],[449,279]].map(fallPoint),
+ feet:[123,223,322,421].map(x=>fallPoint([x,423])),
+ secret:fallPoint([569,430]),
+ bonuses:[...[1415,872].flatMap(y=>[134,232,330,430].map(x=>fallPoint([x,y]))),fallPoint([207,566]),fallPoint([439,566])],
+ covers:{3:[194,355].map(x=>fallPoint([x,1510])),6:[202,363].map(x=>fallPoint([x,781]))},
+ shortcut:fallPoint([55,602]),
+ hidden:fallPoint([161,1143]),
+ areas:[
+   [],
+   [[128,1716,124,64],[365,1716,242,64]],
+   [[300,1577,392,55]],
+   [[282,1414,393,92]],
+   [[161,1150,223,247],[448,1248,143,78],[446,1058,151,87]],
+   [[282,871,393,92]],
+   [[263,713,463,56]],
+   [[206,568,99,97],[438,568,99,97]],
+   [[278,429,403,84]]
+ ].map(row=>row.map(([x,y,w,h])=>[...fallPoint([x,y]),w*235/650,h*679/1812]))
+}
