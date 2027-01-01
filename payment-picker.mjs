@@ -1,5 +1,5 @@
 // Keep the original engine choice for dispatch. A pick is only a filter.
-// Show the second pilot only after the first has been selected.
+// Identical pilots are picked in sequence, including on three-icon routes.
 export function paymentStep(rows,chosen=[]){
   const next=new Set(),ready=[]
   for(const row of rows){
@@ -8,7 +8,7 @@ export function paymentStep(rows,chosen=[]){
     const left=ids.filter(id=>!chosen.includes(id))
     if(!left.length)ready.push(row)
     for(const id of left){
-      if(id==='pilot1'&&left.includes('pilot0'))continue
+      if(/^pilot[1-9]/.test(id)&&left.includes('pilot'+(Number(id.slice(5))-1)))continue
       next.add(id)
     }
   }

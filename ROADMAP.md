@@ -1,6 +1,6 @@
 # Arnak Offline · Expansion roadmap
 
-**Current version — 1.20.0.** The shared Twisted Paths components are playable on all six existing tracks. Spider Temple and Owl Temple are previews. Tree Temple, Waterfall Temple, Monkey Temple and Lizard Temple work over either island with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist and Mechanic to the original six. It also has a standalone setup with the Prospector and Traveller for extra seats. The printed tracks and base-only setup remain available.
+**Current version — 1.21.0.** Spider Temple is playable. Owl Temple is next and can be previewed now. The shared Twisted Paths components also work on the six earlier tracks. Tree Temple, Waterfall Temple, Monkey Temple and Lizard Temple work over either island with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist and Mechanic to the original six. It also has a standalone setup with the Prospector and Traveller for extra seats. The printed tracks and base-only setup remain available.
 
 **Expedition Leaders review — delivered.** All 72 expanded configurations completed five rounds. See the [release review](EXPEDITION-LEADERS.md#180--release-review) for test coverage, device limitations and two provisional Lizard Temple interpretations.
 
@@ -51,15 +51,18 @@ The inventory follows the supplied rulebook, pages 3–7, and the confirmed phys
 
 Owl Temple excludes the draw and 2-point tile idols from The Missing Expedition. Its four middle sites each have a visible idol and a hidden idol. The preview counts the secret passages and the summit separately from those sites. At two seats, two 1-point tiles and one 10-point tile stay in the box. At three seats, two 1-point tiles stay in the box. At four seats the board uses all 24.
 
-**1.20.0 delivered.** The [shared supply](README.md#changes-in-1200) can be added independently. All four sites, four guardians, eight two-sided assistants, ten idols and six research bonuses are available. The switch defaults to off for older games. It does not unlock additional leaders or change eligibility for the Prospector and Traveller.
+**1.20.0 delivered.** The [shared supply](README.md#shared-twisted-paths-components) can be added independently. All four sites, four guardians, eight two-sided assistants, ten idols and six research bonuses are available. The switch defaults to off for older games. It does not unlock additional leaders or change eligibility for the Prospector and Traveller.
 
 The combined tests cover the same 552 setups twice, with separate seeds for games with and without Twisted Paths. These include the six existing tracks, both islands and staffs, two to four seats, encounter sites and eligible leader combinations. The browser review included a saved game during round upkeep, a four-pack offline upgrade, an assistant selected from the player board and a guardian with two travel icons. Physical device verification remains open.
+
+**1.21.0 delivered.** [Spider Temple](README.md#changes-in-1210) adds the printed research track, dark tablet payments, four optional dark effects and five shared altars. See the [bridge guide](README.md#reading-the-spider-temple-track) for the routes used by both tokens.
+
+All 84 Spider Temple simulations completed five rounds with two to four seats. Targeted tests cover the scoring example on page 5, tied majorities, the Professor’s archive, the Falconer’s guardian choice, the Journalist’s early tiles and all printed bridges. Chromium checks covered offline play, resuming an altar decision, split payments and upgrading from 1.20.0 with four artwork packs. Physical devices remain untested.
 
 ### Planned releases
 
 | Proposed version | Scope | Checks before release |
 | --- | --- | --- |
-| 1.21.0 | Spider Temple | Add the dark tablet supply, extra site effects and five altars. Test the Professor’s archive, repeated invocations, payment choices and temple scoring. |
 | 1.22.0 | Owl Temple | Add lanterns, six secret passages, temple tiles and extra idol slots. Check the Journalist, restricted idols, hidden information, research scoring and tie-breaks. |
 | 1.23.0 | Combined review | Play through two to four seats with standard boards and eligible leaders, test saves and cancellation at reveals, and verify offline upgrades. |
 

@@ -823,3 +823,17 @@ button.chamberSlot{border-color:#bd985b}
 @media(max-height:500px){
  #tpSurface{max-height:72dvh}
 }
+
+/* Spider Temple */
+.spRow{display:flex;align-items:center;text-align:left;gap:12px;padding:10px 12px}
+.spRow img{width:50px;border-radius:4px}
+.spRow span{display:block;line-height:1.45}
+.spRow span span{font-size:.9em}
+.spPiles{display:grid;grid-template-columns:repeat(7,1fr);margin:12px 0;gap:4px}
+.spPiles span{display:grid;justify-items:center;gap:3px;background:#082524;border-radius:7px;padding:5px 0}
+.spPiles img{height:30px}
+.spPiles .empty img{opacity:.22}
+.spPiles small{color:#ffb6a4}
+.piece.altarReady{outline:2px solid #ffd78a;box-shadow:0 0 9px #f8b840}
+.spExits{border-block:1px solid #ffffff24;padding:.2rem 0}
+.spExits summary{padding:.65rem .15rem;cursor:pointer;color:#f5d8a1}

@@ -12,6 +12,7 @@ const windows={
 function reveal(before,after){
  const prior=before.pending,q=after.pending
  if(!before.lizard?.revealed&&after.lizard?.revealed)return 'the temple guardian'
+ if(after.spider&&after.spider.eruptions.length>before.spider.eruptions.length)return 'a replacement idol'
  if(after.lizard?.spares.length<before.lizard?.spares.length)return 'a replacement idol'
  // A choice from two already displayed tiles is safe until a further reveal.
  if(prior?.op!=='scoutPick'&&after.siteDecks.some((d,i)=>d.length<before.siteDecks[i].length))return 'a site tile'

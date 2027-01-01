@@ -35,7 +35,8 @@ function comparison(ranked,hues){
  }
  const body=table.createTBody()
  const lines=ranked.some(s=>s.role==='Captain')?[...categories,['hidden','Hidden Fear']]:categories
- for(const [key,name] of lines){
+ const scoring=ranked[0].spider?[...lines,['dark','Dark tablets'],['altars','Altars']]:lines
+ for(const [key,name] of scoring){
    const row=body.insertRow(),label=node('th',name)
    label.scope='row'
    row.append(label)
@@ -76,6 +77,11 @@ function breakdown(g,s,hues,inspect){
    details.append(b)
  }
  const points=s.points
+ if(s.spider){
+   const {used,rate,won}=s.spider
+   part('Dark tablets',used+' placed × '+(rate?'−'+rate:'0')+' VP after returning unused tablets',points.dark)
+   part('Altar majorities',won.length?'Won or tied on '+won.join(', '):'No majorities',points.altars)
+ }
  part('Magnifying glass',s.arrival?'Lost Temple · arrival '+(arrivalsFor(p).indexOf(s.arrival)+1):'Row '+p.glass,points.glass)
  part('Notebook','Row '+bookPosition(p),points.book)
  if(p.templeTiles.length)part('Temple tiles',p.templeTiles.join(' + '),points.temple)

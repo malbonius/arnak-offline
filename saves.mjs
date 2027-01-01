@@ -1,3 +1,4 @@
+import {altarRows,darkLeft,spiderTrack} from './engine/spider.mjs'
 import {checkTree,treeBonuses} from './engine/tree.mjs'
 import {checkFalls} from './engine/waterfall.mjs'
 import {checkMachine,rusty} from './engine/mechanic.mjs'
@@ -78,7 +79,7 @@ function validateEncounters(g){
 // Read into a detached object. The seed supplies the expected physical inventory.
 export function validate({n,s,i,order,view,game:g}){
  check(list(order,n)&&int(i,n-1)&&views.includes(view)&&g.version===8&&g.seed===s)
- check(['snake','bird'].includes(g.board))
+ check(['snake','bird','spider'].includes(g.board))
  if(g.options===undefined)g.options=standardOptions(g.board,n)
  check(validOptions(g.options,g.board,n))
  const base=start(n,s,order,g.board,g.options)
@@ -105,6 +106,29 @@ export function validate({n,s,i,order,view,game:g}){
  const treeTaken=checkTree(g,base,check)
  const locations=[...g.sites,...g.camps],workers=[]
  const removed=[],expectedFaces=base.sites.map(s=>s.face)
+ const altarCards=[]
+ if(base.spider){
+   const sp=g.spider
+   check(sp&&list(sp.altars,5)&&list(sp.eruptions)&&sp.eruptions.length<=n)
+   check(list(sp.spares)&&sameBag(sp.spares,base.spider.spares.slice(sp.eruptions.length))&&sp.spares.every((id,i)=>id===base.spider.spares[i+sp.eruptions.length]))
+   sp.altars.forEach(({id,counts},i)=>{
+     check(list(counts,n)&&counts.every((v,j)=>int(v,3)&&(!v||Math.max(g.players[j].glass,g.players[j].book)>=altarRows[i])))
+     if(counts.some(Boolean)){check(catalogue[id]?.type==='artefact');altarCards.push(id)}
+     else check(id===null)
+   })
+   check(g.players.every(p=>int(p.dark,p.tablet)&&(!g.done||!p.dark))&&darkLeft(g)>=0)
+   for(const [i,t] of sp.eruptions.entries()){
+     check(int(t.i,7)&&typeof t.tile==='string'&&(t.guardian===null||typeof t.guardian==='string'))
+     expectedFaces[t.i]=base.spider.spares[i]
+     removed.push(t.tile);locations.push(t)
+   }
+ }else check(!g.spider&&g.players.every(p=>p.dark===undefined))
+ for(const q of [g.pending,...g.effects.map(q=>q.op==='resume'?q.value:q)].filter(Boolean)){
+   if(q.op==='invoke')check(g.spider&&g.main&&int(q.altar,4)&&g.spider.altars[q.altar].id===q.id&&g.spider.altars[q.altar].counts[g.active]>0)
+   if(q.op==='afterDark')check(g.spider&&[3,7,11].includes(q.i)&&g.sites[q.i].tile&&typeof q.discover==='boolean')
+   if(q.op==='darkSite')check(g.spider&&['coin','fear','free','discard'].includes(q.cost))
+   if(q.op==='eruption'&&g.spider)check(int(q.i,7)&&q.tile&&q.tile===g.sites[q.i].tile&&g.sites[q.i].worker===null&&g.spider.spares.length)
+ }
  if(base.lizard){
    const l=g.lizard
    check(l&&list(l.eruptions)&&l.eruptions.length<=n&&list(l.spares,4-l.eruptions.length))
@@ -247,7 +271,7 @@ export function validate({n,s,i,order,view,game:g}){
    check(p.seat===seat+1&&p.colour===order[seat]&&p.board===g.board)
    for(const flag of ['origin','helmet','spectacles','calendar'])if(p[flag]!==undefined)check(g.options.me&&p[flag]===true)
    for(const k of ['glassJewels','bookTablets'])if(p[k]!==undefined)check(g.options.me&&int(p[k])&&p[k]>0)
-   check(resource.every(k=>int(p[k]))&&int(p.fearTiles)&&int(p.idols,base.lizard?20:16+treeTaken)&&int(p.sacrificed??0,base.lizard?20:16+treeTaken))
+   check(resource.every(k=>int(p[k]))&&int(p.fearTiles)&&int(p.idols,base.lizard||g.spider?20:16+treeTaken)&&int(p.sacrificed??0,base.lizard||g.spider?20:16+treeTaken))
    check(p.track===base.players[seat].track&&int(p.glass,8)&&int(p.book,bookLimit(p)))
    if(base.monkeyArtefact)for(const token of ['glass','book']){
      const row=tokenRow(p,token),col=p[token+'Col']
@@ -262,6 +286,7 @@ export function validate({n,s,i,order,view,game:g}){
    for(const token of ['glass','book']){
      const col=p[token+'Col']
      if(!p[token])check(col===undefined||col===0)
+     else if(g.spider)check(spiderTrack.paths[p[token]-1].some(([,destination])=>destination===col))
      else if(base.lizard||g.options.track===g.board){
        // Older printed-board saves used the leftmost space by default.
        if(base.lizard||col!==undefined)check(int(col,trackFor(g).bridges[p[token]-1].length-1))
@@ -328,7 +353,7 @@ export function validate({n,s,i,order,view,game:g}){
    const type=catalogue[c.id]?.type||starters.get(c.id)||(/^fear-\d+$/.test(c.id)?'fear':null)
    check(typeof c.id==='string'&&type&&c.type===type)
  }
- const ids=[...g.players.flatMap(p=>p.archive||[]),...g.items,...g.artefacts,...g.market.filter(Boolean),...g.exile,...owned.map(c=>c.id)]
+ const ids=[...altarCards,...g.players.flatMap(p=>p.archive||[]),...g.items,...g.artefacts,...g.market.filter(Boolean),...g.exile,...owned.map(c=>c.id)]
  const unique=new Set(ids)
  check(unique.size===ids.length&&sameBag(ids.filter(id=>catalogue[id]),[...[...starters.keys()].filter(id=>catalogue[id]),...base.players.flatMap(p=>p.archive||[]),...base.items,...base.artefacts,...base.market]))
  check(g.exile.every(id=>catalogue[id]||starters.has(id)))

@@ -1,14 +1,41 @@
-# Arnak Offline · 1.20.0
+# Arnak Offline · 1.21.0
 
 Play two to four expeditions on the same device. The app runs locally after the first online visit.
 
-## Update from 1.19.0
+## Update from 1.20.0
 
-1. Extract **Arnak-Offline-1.20.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
-2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.20.0** and **Offline ready**. Existing games retain their original settings and components.
+1. Extract **Arnak-Offline-1.21.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
+2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.21.0** and **Offline ready**. Existing games retain their original settings and components.
 3. If **Artwork → Twisted Paths** already shows **40 / 40 images**, your artwork is ready. Otherwise add **Arnak-Artwork-Twisted-Paths-v1.zip** or the original **Twisted Paths.zip** once on this device. The other packs are unchanged.
 
-## Changes in 1.20.0
+## Changes in 1.21.0
+
+Choose **New setup → Board and expeditions → Island → Spider Temple**. This turns on the Twisted Paths supply and selects the printed track. You can still choose either staff, encounter sites and eligible player boards. The expansion recommends leaders. Standard expeditions are also available. Dealing replaces the current game, so export it first if you want to keep it.
+
+- **Read the bridges.** In **Research**, select **View routes** to see where each token can go, including costs you cannot currently afford. Tap a ledge and expand **Next bridge from here** or **Next bridges from here** to plan a later move. Pay only the bridge you cross.
+- **Collect dark tablets.** Four spaces offer an extra effect after digging, relocating or discovering with an archaeologist. On discovery, settle it before revealing the guardian. Copying a site without moving an archaeologist gives only its usual benefit. Some research spaces also award dark tablets.
+- **Choose a payment.** Dark tablets can substitute for ordinary tablets. If more than one mix works, choose the split before paying. Spent substitutes return to the dark supply. An empty dark supply awards a regular tablet instead.
+- **Invoke an altar.** Reach rows 2, 3, 4, 6 and 7 with either token to unlock the five altars in order. Tap an altar or use **Actions → Altars**. Spend one dark tablet and your main action. Choose a visible artefact for an empty altar, including one from your archive as the Professor. The artefact stays there for everyone. Its use is optional and costs no further tablet. Each expedition may place up to three tablets on each altar.
+- **Check scoring.** Tap a dark tablet pile for the current penalty and your projected altar score. At game end, unused dark tablets return first. The rightmost empty pile sets the penalty for each placed tablet. Every player tied for the most tablets on an occupied altar earns its full value.
+
+### Reading the Spider Temple track
+
+The base rules on pages 14–15 require a connecting bridge. Twisted Paths pages 4–5 explain altar access separately. An altar only checks height. It does not need to be directly below your token. The routes below follow the bridges visible on the supplied board.
+
+| From | To the next row |
+| --- | --- |
+| Camp | Both entry prices lead to the same ledge on row 1. Choose one. |
+| Row 1 | Either ledge on row 2 |
+| Row 2 | Stay on the same side. |
+| Row 3 | Left goes left. Right can go either way. |
+| Row 4 | Left reaches the left or centre. Right reaches only the right. |
+| Row 5 | Left goes left. Centre and right both reach the wide right ledge, each via its own cost. |
+| Row 6 | Both sides reach the shared row 7. |
+| Row 7 | The magnifying glass pays three jewels to reach the summit. |
+
+Either token unlocks 2-point tiles at row 6 and 6-point tiles at row 7. This includes a Journalist’s notebook ahead of the glass. Only the glass can reach the summit and unlock the 11-point tiles.
+
+## Shared Twisted Paths components
 
 Choose **New setup → Game content → Twisted Paths → On · Shared components**. Select your other supply, player boards and encounter sites independently. Check the summary, then select **Deal**. Export a backup first if you want to keep your current game. Existing saves keep their original supply.
 
@@ -17,14 +44,14 @@ Choose **New setup → Game content → Twisted Paths → On · Shared component
 - **Four guardians.** Two grant double travel. Select the guardian when paying and use any spare icon before ending your turn. The other two give a coin or a draw. A spent guardian still scores five points.
 - **Ten idols and six research bonuses.** The new choices include taking a coin or compass, refreshing a spent guardian boon and copying a silver assistant. See the [component counts](ROADMAP.md#twisted-paths).
 
-This switch works on either island with any of the six playable tracks. It does not change which leaders are eligible. Spider Temple and Owl Temple remain available as previews.
+The switch is optional on Bird and Snake with any compatible track. Spider Temple includes these components automatically. Owl Temple is still a preview.
 
 ## Twisted Paths previews
 
 - **Preview both temples.** In **New setup**, choose the number of expeditions, colours, supply and seed, then select **Preview Spider and Owl Temples**. Switch between Spider Temple and Owl Temple. Each preview uses its own printed track. The preview leaves your current game and saved position alone.
 - **Inspect the starting pieces.** Jump to **Island** or **Research**, pinch to zoom, tap a piece to inspect it or hide the pieces to see the printed board. Numbers indicate stack sizes. Face-down stacks show only their backs. **Fit** restores the whole board.
 - **Check the supply.** The preview adds the Twisted Paths pieces to the selected supply. See the [component counts](ROADMAP.md#twisted-paths). In **Artwork**, browse the new board and assistant images and flip them to inspect the other side.
-- **Back** returns to the setup picker without dealing. The preview always includes the new supply. The Twisted Paths switch controls the next playable game.
+- **Back** returns to the setup picker without dealing. The preview always includes the new supply. The switch remains optional on Bird and Snake.
 
 ## Cancelling a move
 
@@ -157,7 +184,7 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 ## Release checks
 
-Run `node --test` in the merged folder with Node 22 or later. The 1,904 tests include 552 combinations of content and settings with Twisted Paths off and the same 552 with it on. The combined review plays 1,196 five-round games with staged discoveries, checks the undo limits and restores their final positions. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
+Run `node --test` in the merged folder with Node 22 or later. The 2,000 tests include 552 combinations of content and settings with Twisted Paths off, the same 552 with it on and 84 Spider Temple games. The combined review covers 1,280 five-round games including additional scenarios. It checks staged discoveries, undo limits and final saves. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
 
 The Twisted Paths tests cover component quantities, assistant faces, payments, discoveries, saves, hidden information, setup previews and offline files. The browser checks use Chromium with emulated touch and screen sizes. They do not cover physical devices.
 
@@ -165,6 +192,7 @@ The Twisted Paths tests cover component quantities, assistant faces, payments, d
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
+| 1.20.0 | Shared Twisted Paths sites, guardians, assistants, idols and research bonuses | Required baseline for 1.21.0 |
 | 1.19.0 | Twisted Paths private artwork pack and setup previews | Required baseline for 1.20.0 |
 | 1.18.0 | Action cancellation, step-by-step undo and confirmation before revealing information | Required baseline for 1.19.0 |
 | 1.17.0 | Staged discoveries, setup picker, deck viewer, board targeting and artwork alignment | Required baseline for 1.18.0 |
