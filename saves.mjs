@@ -1,3 +1,4 @@
+import {checkTree,treeBonuses} from './engine/tree.mjs'
 import {checkFalls} from './engine/waterfall.mjs'
 import {checkMachine,rusty} from './engine/mechanic.mjs'
 import {simple} from './engine/simple-leaders.mjs'
@@ -100,6 +101,7 @@ export function validate({n,s,i,order,view,game:g}){
  check(list(g.sites,12)&&list(g.camps,5)&&list(g.siteDecks,2)&&list(g.guardians))
  validateEncounters(g)
  checkFalls(g,base,check)
+ const treeTaken=checkTree(g,base,check)
  const locations=[...g.sites,...g.camps],workers=[]
  const removed=[],expectedFaces=base.sites.map(s=>s.face)
  if(base.lizard){
@@ -174,7 +176,8 @@ export function validate({n,s,i,order,view,game:g}){
    if(q.op==='tales'){
      const track=trackFor(g)
      check(list(q.indices)&&q.indices.length&&track.shared?.some(row=>
-       sameBag(q.indices,track.indices[row-1].filter(i=>g.research[i]))))
+       (g.tree?[0,1].some(col=>sameBag(q.indices,treeBonuses(row,col).filter(i=>g.research[i]))):
+         sameBag(q.indices,track.indices[row-1].filter(i=>g.research[i])))))
    }
  }
  check(g.monkeyArtefact===base.monkeyArtefact)
@@ -193,6 +196,7 @@ export function validate({n,s,i,order,view,game:g}){
  }
  for(const q of [g.pending,...g.effects.map(e=>e.value)].filter(Boolean)){
    const current=g.players[g.active]
+   if(q.op==='treeCopy')check(g.tree&&current.glass===2)
    if(['machineIdol','goldGear','silverGear'].includes(q.op))check(current.role==='Mechanic')
    if(['interview','feature','pressItem','pressArtefact','pressIdol'].includes(q.op))check(current.role==='Journalist')
    if(['ritual','ritualBuy','blindsight'].includes(q.op))check(current.role==='Mystic')
@@ -213,7 +217,7 @@ export function validate({n,s,i,order,view,game:g}){
    check(p.seat===seat+1&&p.colour===order[seat]&&p.board===g.board)
    for(const flag of ['origin','helmet','spectacles','calendar'])if(p[flag]!==undefined)check(g.options.me&&p[flag]===true)
    for(const k of ['glassJewels','bookTablets'])if(p[k]!==undefined)check(g.options.me&&int(p[k])&&p[k]>0)
-   check(resource.every(k=>int(p[k]))&&int(p.fearTiles)&&int(p.idols,base.lizard?20:16)&&int(p.sacrificed??0,base.lizard?20:16))
+   check(resource.every(k=>int(p[k]))&&int(p.fearTiles)&&int(p.idols,base.lizard?20:16+treeTaken)&&int(p.sacrificed??0,base.lizard?20:16+treeTaken))
    check(p.track===base.players[seat].track&&int(p.glass,8)&&int(p.book,bookLimit(p)))
    if(base.monkeyArtefact)for(const token of ['glass','book']){
      const row=tokenRow(p,token),col=p[token+'Col']
@@ -274,11 +278,11 @@ export function validate({n,s,i,order,view,game:g}){
      const ownedHere=[...p.hand,...p.deck,...p.play,...(g.active===seat?g.pending?.drawn||[]:[])]
      check(ownedHere.every(c=>c.type!=='leader'||leaderCards[c.id]?.role===p.role))
    }
-   idols+=p.idols+p.slots.filter(Boolean).length+(p.sacrificed||0)
+   idols+=p.idols+p.slots.filter(Boolean).length+(p.offered||0)+(p.sacrificed||0)
    tiles.push(...p.templeTiles)
    for(const zone of [p.hand,p.deck,p.play]){check(list(zone));owned.push(...zone)}
  }
- check(idols===16+removed.length&&sameBag(tiles,g.temple.flatMap(t=>Array(n-t.count).fill(t.points))))
+ check(idols===16+removed.length+treeTaken&&sameBag(tiles,g.temple.flatMap(t=>Array(n-t.count).fill(t.points))))
  check(sameBag([...g.assistants.flat(),...g.rescue,...g.players.flatMap(p=>p.assistants.map(a=>a.id).filter(id=>id!==rusty))],[...base.assistants.flat(),...base.rescue]))
  check(sameBag([...g.guardians,...locations.map(l=>l.guardian).filter(Boolean),...g.players.flatMap(p=>p.won.map(w=>w.id))],[...base.guardians,...(base.lizard?[base.lizard.guardian]:[])]))
  check(list(g.market,6)&&list(g.exile)&&list(g.items)&&list(g.artefacts))

@@ -689,3 +689,12 @@ html{scroll-padding-top:62px}
 .hiddenSites>div{display:flex;flex-direction:column;align-items:center;gap:7px}
 .hiddenSites .tile{width:min(100%,156px)}
 .hiddenSites .place{flex:1;text-align:center;overflow-wrap:anywhere;line-height:1.32}
+.chamberGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}
+.chamberSlot{display:flex;flex-direction:column;align-items:center;padding:9px 5px;gap:5px;font-size:14px;line-height:1.28;overflow-wrap:anywhere;min-width:0;text-align:center;border:1px solid var(--line);border-radius:11px}
+.chamberSlot strong{color:var(--gold)}
+button.chamberSlot{border-color:#bd985b}
+.chamberSlot.claimed{opacity:.68}
+.pedestalArt{width:min(95%,88px);aspect-ratio:1;background-size:666.667% auto;display:grid;place-items:center;border-radius:20%}
+.pedestalArt img{width:77%;max-height:88%}
+.takeIdol img{width:min(90%,86px)}
+@media(max-height:500px){.pedestalArt,.takeIdol img{width:58px}}

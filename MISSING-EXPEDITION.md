@@ -2,7 +2,24 @@
 
 [Release roadmap](ROADMAP.md) · [Installation](README.md)
 
-**1.14.0 delivered.** Waterfall Temple is available on either island with either staff. Both full leaders are playable together or alongside the six Expedition Leaders. The standalone setup also supports the two simple leaders. Select **Encounter sites** in **New setup** to use the five new sites. The shared supply still has its own switch. See the [installation guide](README.md) for the v2 artwork and the single-sheet repair. The five original ZIPs contain 114 source files. The app uses 82 for standard play.
+**1.15.0 delivered.** Tree Temple and Waterfall Temple are available on either island with either staff. Both full leaders are playable together or alongside the six Expedition Leaders. The standalone setup also supports the two simple leaders. Select **Encounter sites** in **New setup** to use the five new sites. The shared supply still has its own switch. See the [installation guide](README.md) for the v2 artwork and the single-sheet repair. The five original ZIPs contain 114 source files. The app uses 82 for standard play.
+
+## Tree Temple
+
+See the [Tree Temple controls](README.md#tree-temple). The track follows the supplied board and The Missing Expedition pages 12, 13 and 16. The two hidden stacks are dealt before the sixteen island idols. Notebook arrivals take one idol from the relevant stack and gain its effect. The others stay face down. Duplicates are separate physical idols.
+
+| Pedestal from the left | Lower chamber, row 3 | Upper chamber, row 5 |
+| --- | --- | --- |
+| 1 | Overcome a guardian at your site for free | Activate a camp, then exile a card |
+| 2 | Activate a discovered level I site | Draw two cards |
+| 3 | Buy an item for two coins less, then draw from the bottom | Gain a compass and an arrowhead |
+| 4 | Gain an artefact for free | Gain a jewel |
+
+In the lower chamber, the purchase and bottom draw are individually optional. An item bought and placed on the bottom can be drawn immediately. Pedestals can only take loose idols. The Expedition Leaders card named Pedestal removes a slotted idol from your own board and leaves the shared chambers alone.
+
+**Route interpretations.** Each opening ledge uses the bridge directly above it. Row 2 has a separate bonus pool on each side. Both entrances to row 3 lead to the same four pedestals. Row 5 has a divided chamber, with pedestals 1 and 2 reached by discarding a card and 3 and 4 by turning a guardian face down. Both approaches use the same notebook stack. These readings follow the scan and are provisional.
+
+Row 2 lets the glass copy a face-up island idol without taking it. The glass draws from the bottom on row 6 and can refresh a spent guardian boon on row 7. The notebook recruits assistants on rows 1 and 2, promotes one on rows 4 and 6, and gains an artefact on row 7. The Journalist can reach a tile threshold with the notebook first.
 
 ## Waterfall Temple
 
@@ -135,8 +152,8 @@ For future large scan sets, open **tools/split-artwork.html** in a browser. Sele
 | 1.12.0 · Delivered | Journalist | Test the notebook’s one-row lead, site travel, feature articles, two random newspapers, publishing order, reporting thresholds and blue slot unlocks. |
 | 1.13.0 · Delivered | Mechanic and complete leader setups | Check the four widget pairs, round I, III and V choices, Teamwork, wheel rotation and effect order. Rusty joins in round III and cannot be exchanged. Enable eligible three- and four-seat simple leader line-ups. |
 | 1.14.0 · Delivered | Waterfall Temple | Test both island sides, moving cataract costs, the hidden level I sites, notebook detour, unused idol shortcut and bottom draws. Save during the hidden selection. |
-| 1.15.0 · Next | Tree Temple | Reserve two hidden idol stacks of one per player before dealing sites. Test chamber claims, occupied slots, notebook choices, the artefact gate and early temple tiles. |
-| 1.16.0 | Combined release review | Recheck previous games, every supported module combination, legal leader line-ups, final scores, hidden information, backups, upgrades and touch controls. Record actual physical devices tested separately. |
+| 1.15.0 · Delivered | Tree Temple | Reserve two hidden idol stacks of one per player before dealing sites. Test chamber claims, occupied slots, notebook choices, the artefact gate and early temple tiles. |
+| 1.16.0 · Next | Combined release review | Recheck previous games, every supported module combination, legal leader line-ups, final scores, hidden information, backups, upgrades and touch controls. Record actual physical devices tested separately. |
 
 Future milestones are provisional. Keep optional content unavailable until each rule and asset check passes. Preserve names, colours, active games and previous artwork across updates. Use the existing choice of island for travel and the chosen track for research. Keep the two expansions independently selectable wherever the rules allow.
 

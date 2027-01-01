@@ -80,6 +80,7 @@ function breakdown(g,s,hues,inspect){
  part('Notebook','Row '+bookPosition(p),points.book)
  if(p.templeTiles.length)part('Temple tiles',p.templeTiles.join(' + '),points.temple)
  part('Idols',p.idols+' in reserve · '+s.slotted+' slotted · 3 VP each',points.idols)
+ if(p.offered)details.append(node('p','Idols on pedestals · '+p.offered+' excluded from scoring','sub'))
  if(p.sacrificed)details.append(node('p','Idols removed · '+p.sacrificed+' excluded from scoring','sub'))
  part('Empty slots',s.empty.join(' + ')||'All slots filled',points.empty)
  for(const w of p.won)component(w.id,(w.id.startsWith('me-')?'Missing Expedition guardian '+(Number(w.id.at(-1))+1):w.id.startsWith('el-')?'Expansion guardian '+(Number(w.id.at(-1))+1):'Guardian '+(Number(w.id.slice(8))+1)),w.used?'Boon used':'Boon unused',5)

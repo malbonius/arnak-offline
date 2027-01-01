@@ -235,7 +235,7 @@ export function initArt(key,render){
     row.append(choose,browse,input)
     inputs.push(input,choose)
     card.append(title,meter)
-    if(k==='me')card.append(el('p','sub','Enable the shared components and encounter sites separately in New setup. Choose The Missing Expedition with roles, or combine both expansions for all eight full leaders. Select Waterfall Temple on either island. Tree Temple is available to browse only.'))
+    if(k==='me')card.append(el('p','sub','Enable the shared components and encounter sites separately in New setup. Choose The Missing Expedition with roles, or combine both expansions for all eight full leaders. Select Waterfall Temple or Tree Temple on either island.'))
     card.append(row,status,list)
     $('#artSets').append(card)
     controls[k]={key:k,count,meter,status,list,browse,choose}

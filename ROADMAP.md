@@ -1,6 +1,6 @@
 # Arnak Offline · Expansion roadmap
 
-**Current version — 1.14.0.** Waterfall Temple, Monkey Temple and Lizard Temple work over either island with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist and Mechanic to the original six. It also has a standalone setup with the Prospector and Traveller for extra seats. The printed tracks and base-only setup remain available.
+**Current version — 1.15.0.** Tree Temple, Waterfall Temple, Monkey Temple and Lizard Temple work over either island with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist and Mechanic to the original six. It also has a standalone setup with the Prospector and Traveller for extra seats. The printed tracks and base-only setup remain available.
 
 **Expedition Leaders review — delivered.** All 72 expanded configurations completed five rounds. See the [release review](EXPEDITION-LEADERS.md#180--release-review) for test coverage, device limitations and two provisional Lizard Temple interpretations.
 
@@ -20,7 +20,9 @@
 
 **1.14.0 delivered.** Waterfall Temple adds moving cataracts, hidden level I sites, a two-step notebook detour and a shortcut for the glass. The game preserves unfinished site choices offline.
 
-**Next up is 1.15.0.** Tree Temple adds hidden idol stacks, chambers and an artefact gate. The combined release review follows in 1.16.0. The wider interface review will follow the standard expansion content.
+**1.15.0 delivered.** Tree Temple adds hidden idol stacks, eight pedestals and an artefact gate. All standard components in The Missing Expedition are now available.
+
+**Next up is 1.16.0.** Check both expansions together, including setup combinations, scoring, saves, offline upgrades and touch controls. The wider interface review will follow this milestone.
 
 ## Expedition Leaders release history
 

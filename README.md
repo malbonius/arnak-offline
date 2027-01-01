@@ -1,12 +1,24 @@
-# Arnak Offline · 1.14.0
+# Arnak Offline · 1.15.0
 
 Play two to four expeditions on the same device. The app runs locally after the first online visit.
 
-## Update from 1.13.0
+## Update from 1.14.0
 
-1. Extract **Arnak-Offline-1.14.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
-2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.14.0** and **Offline ready**. Existing games retain their original settings and components.
+1. Extract **Arnak-Offline-1.15.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
+2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.15.0** and **Offline ready**. Existing games retain their original settings and components.
 3. If **Artwork → The Missing Expedition** shows **162 / 162 images**, your existing v2 pack is complete. There is no new artwork to install. If you have v1, add **encounters6.png**, **missing-expedition-04-of-05.zip** or the full v2 pack to complete Chapter Four.
+
+## Tree Temple
+
+Choose **New setup → Research track → Tree Temple**. This switches on The Missing Expedition supply. Either island and either moon staff work. The rules recommend Snake for its varied travel costs. Encounter sites and Expedition Leaders remain optional. Export a save before dealing if you want to keep your current game.
+
+- **Visit the chambers on rows 3 and 5.** Tap the chamber to see which pedestals are free and how to get there. The glass can give up one unslotted idol on arrival. Choose a reward or keep your idol. An offered idol stays on the pedestal for the rest of the game and no longer scores. You cannot offer one later.
+- **Collect hidden idols.** Each chamber starts with one face-down idol per seat. Tap the stack to inspect the notebook routes. The faces appear only when your notebook arrives. Choose one, resolve its effect and keep the idol. Use **Resolve** to resume an interrupted choice.
+- **Choose the upper entrance.** Both approaches cost two tablets. On the left, discard a card. On the right, turn an unused guardian face down without taking its boon. The glass can use one of the two pedestals on the side it enters. The notebook draws from the same stack on either side.
+- **Open the artefact gate.** To reach row 6, pay a coin and a jewel and exile an artefact. Select a card from your hand or play area, review the payment, then confirm. Cards in your deck and the Professor’s archive cannot pay this cost.
+- **Buy temple tiles.** Either research token unlocks 2-point tiles at row 6 and 6-point tiles at row 7. The glass unlocks 11-point tiles at the temple. Arrival scores are 27, 25, 24 and 23 points.
+
+See the [Tree Temple reference](MISSING-EXPEDITION.md#tree-temple) for the eight rewards and the route interpretations used in this version.
 
 ## Waterfall Temple
 
@@ -25,7 +37,7 @@ In **New setup → Game content**, choose one of the following. Both support two
 
 | Game content | Available leaders |
 | --- | --- |
-| The Missing Expedition with roles | Journalist and Mechanic. At three seats, choose either Prospector or Traveller. At four, use both. This uses the base supply plus The Missing Expedition and either the printed track or Waterfall Temple. |
+| The Missing Expedition with roles | Journalist and Mechanic. At three seats, choose either Prospector or Traveller. At four, use both. This uses the base supply plus The Missing Expedition and a choice of the printed track, Waterfall Temple or Tree Temple. |
 | Expedition Leaders with roles | Select any of the original six leaders. Tick **The Missing Expedition** to add the Journalist and Mechanic to the selection. Both expansion supplies are used when ticked. |
 
 The Prospector starts with Gold Pan and Hat. The Traveller starts with Sturdy Boots and Watch. These are real items removed from the supply before shuffling. They score while owned and can be exiled. Both leaders use the ordinary player board and may fill any open idol slot. Neither has a blue benefit.
@@ -56,7 +68,7 @@ Open **New setup**, tick **Encounter sites** and select **Deal**. The switch wor
 - Four level I sites and one level II site join the shuffled stacks. Their appearance depends on the deal. Each has a separate deck. The number on a revealed site shows how many cards remain.
 - Tap the encounter picture to inspect it. Choose **Left · Now** to take the immediate effect or **Right · Keep** to save only the right-hand effect. A lightning symbol means a free action, available immediately if its cost can be paid. Other kept encounters take a later main action.
 - Tap a kept card on the player board or open **Actions** or **Free actions**. Kept encounters stay outside the hand, survive round changes and score no points. The game discards each resolved card once. Empty decks stay empty.
-- See the [standard play roadmap](MISSING-EXPEDITION.md) for the corrected inventory, card rulings and future releases. Tree Temple is next. Its scan is already in the artwork viewer. Campaign, solo play and strategy tools remain deferred.
+- See the [standard play roadmap](MISSING-EXPEDITION.md) for the corrected inventory, card rulings and future releases. The combined release review is next. Campaign, solo play and strategy tools remain deferred.
 
 ### Lizard Temple reference
 
@@ -102,14 +114,15 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 ## Release checks
 
-Run `node --test` in the merged folder with Node 22 or later. The 687 tests include 144 five-round Waterfall Temple games in 48 configurations across both islands, both staffs, two to four seats, with and without leaders. Separate tests cover all 19 possible hidden sites, unfinished encounters, both starting ledges, free crossings, the notebook detour, early tile purchases, the shortcut, arrival order and save validation.
+Run `node --test` in the merged folder with Node 22 or later. The 747 tests include 144 five-round Tree Temple games across 48 configurations. The checks cover two to four seats, both islands and moon staffs, both supplies, ordinary expeditions, leader line-ups and optional encounters. Targeted tests cover all eight pedestals, all eleven idol effects, the separate Pedestal card, the gate, early tile purchases, arrival scores and backup validation.
 
-Chromium checks covered a 1.13.0 upgrade with an unfinished choice and all three artwork packs, an offline reload during site selection, the lower waterfall, the shortcut and standalone leader setup. The hidden-site picker was checked at 320 × 640, 360 × 800, 800 × 360, 768 × 1024 and 1366 × 800. Physical Android Brave and Windows Firefox checks remain outstanding.
+Chromium checks covered a 1.14.0 upgrade with an unfinished turn and all three artwork packs, an offline reload during each type of chamber choice, guardian and artefact payments, and standalone leader setup. The lower chamber was checked at 320 × 640, 360 × 800, 800 × 360, 768 × 1024 and 1366 × 800. Physical Android Brave and Windows Firefox checks remain outstanding.
 
 ## Release history
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
+| 1.14.0 | Waterfall Temple, moving waterfalls, hidden sites and the glass shortcut | Required baseline for 1.15.0 |
 | 1.13.0 | Mechanic, machine wheel, Rusty and standalone leader line-ups with the Prospector and Traveller | Required baseline for 1.14.0 |
 | 1.12.0 | Journalist, site and feature articles, two newspapers, extra blue slots and notebook movement | Required baseline for 1.13.0 |
 | 1.11.0 | Five encounter sites, 48 standard encounters and the corrected private artwork pack | Required baseline for 1.12.0 |
