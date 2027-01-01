@@ -10,7 +10,7 @@
 <title>Arnak Offline · Bird Temple</title>
 </head>
 <body>
-<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 1.19.0</small><h1>Bird Temple</h1></div></div><span id="network" role="status">Connecting…</span>
+<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 1.20.0</small><h1>Bird Temple</h1></div></div><span id="network" role="status">Connecting…</span>
 <button id="toolsToggle" aria-expanded="false" aria-controls="tools">Menu</button>
 <div class="tools" id="tools"><button id="saveMenu">Saves</button><button id="art">Artwork</button><button class="gold" id="new">New setup</button></div></header>
 <div id="saveNotice" role="alert" hidden></div>
@@ -40,7 +40,7 @@
 <div class="checkButtons"><button id="cancelReveal" autofocus>Cancel</button><button id="acceptReveal" class="gold">Reveal</button></div>
 </dialog>
 <dialog id="saves" aria-labelledby="saveTitle">
-<small>ARNAK OFFLINE &nbsp; / &nbsp; 1.19.0</small><h2 id="saveTitle">Saves</h2>
+<small>ARNAK OFFLINE &nbsp; / &nbsp; 1.20.0</small><h2 id="saveTitle">Saves</h2>
 <p id="updateHint" hidden>Update ready. Close all Arnak windows and reopen the app to finish updating.</p>
 <div class="saveBlock">
 <strong id="currentGame"></strong>
@@ -57,20 +57,22 @@
 <small>ARNAK OFFLINE</small><h2>New setup</h2>
 <fieldset class="setupSection"><legend>Game content</legend>
 <div class="setupGrid">
-<label>Supply<select id="poolChoice"><option value="base">Base game</option><option value="el">Base + Expedition Leaders</option><option value="me">Base + Missing Expedition</option><option value="both">Base + both expansions</option></select></label>
+<label>Supply<select id="poolChoice"><option value="base">Base game</option><option value="el">Base + Expedition Leaders</option><option value="me">Base + Missing Expedition</option><option value="both">Base + Leaders + Missing Expedition</option></select></label>
 <label>Player boards<select id="roleChoice"><option value="standard">Standard</option><option value="leaders">Leaders</option></select></label>
+<label>Twisted Paths<select id="tpChoice"><option value="off">Off</option><option value="on">On · Shared components</option></select></label>
 <label>Encounter sites<select id="encounterChoice"><option value="off">Off</option><option value="on">On · 5 sites and 48 cards</option></select></label>
-<label>Expeditions<select id="count"><option>2</option><option>3</option><option>4</option></select></label>
+
 </div><p class="sub" id="poolInfo"></p><p class="sub" id="meInfo" hidden></p>
 </fieldset>
-<fieldset class="setupSection"><legend>Island and research</legend>
+<fieldset class="setupSection"><legend>Board and expeditions</legend>
 <div class="setupGrid">
 <label>Island<select id="boardChoice"><option value="bird">Bird Temple</option><option value="snake">Snake Temple</option></select></label>
 <label>Research track<select id="trackChoice"><option value="printed">Printed on island</option><option value="monkey">Monkey Temple</option><option value="lizard">Lizard Temple</option><option value="waterfall">Waterfall Temple</option><option value="tree">Tree Temple</option></select></label>
 
+<label>Expeditions<select id="count"><option>2</option><option>3</option><option>4</option></select></label>
 <label>Moon staff<select id="staffChoice"><option value="standard">Standard</option><option value="red">Red</option></select></label>
 </div><p class="sub" id="boardInfo"></p><p class="sub" id="staffInfo"></p>
-<button type="button" class="wide" id="showTwisted">Preview Twisted Paths setup</button>
+<button type="button" class="wide" id="showTwisted">Preview Spider and Owl Temples</button>
 </fieldset>
 <fieldset class="setupSection"><legend>Seats</legend>
 <p>Choose colours in clockwise order. Leave names blank to use the colours. Dealing replaces the current game.</p>
@@ -92,7 +94,7 @@
 <div id="tpTools"><button data-region="fit">Fit</button><button data-region="island">Island</button><button data-region="research">Research</button><button data-region="zoom">Zoom</button><button id="tpPieces">Hide pieces</button></div>
 <div id="tpSurface"></div>
 <div id="tpFacts"></div>
-<p class="sub">Back returns to your setup. These boards are available for inspection only. Your current game stays in place.</p>
+<p class="sub">Back returns to your setup. Only the shared components are playable. To include them on an existing board, set Twisted Paths to On under Game content. Your current game stays in place.</p>
 </dialog>
 <dialog id="import" aria-labelledby="importTitle">
 <div class="artTop"><h2 id="importTitle">Artwork</h2><button data-close>Close</button></div>

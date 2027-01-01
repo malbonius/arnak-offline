@@ -1,19 +1,30 @@
-# Arnak Offline · 1.19.0
+# Arnak Offline · 1.20.0
 
 Play two to four expeditions on the same device. The app runs locally after the first online visit.
 
-## Update from 1.18.0
+## Update from 1.19.0
 
-1. Extract **Arnak-Offline-1.19.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
-2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.19.0** and **Offline ready**. Existing games retain their original settings and components.
-3. To preview the new boards, open **Artwork → Twisted Paths → Add files** and select **Arnak-Artwork-Twisted-Paths-v1.zip**. Check for **40 / 40 images**. Keep the ZIP private. All earlier artwork packs continue to work.
+1. Extract **Arnak-Offline-1.20.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
+2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.20.0** and **Offline ready**. Existing games retain their original settings and components.
+3. If **Artwork → Twisted Paths** already shows **40 / 40 images**, your artwork is ready. Otherwise add **Arnak-Artwork-Twisted-Paths-v1.zip** or the original **Twisted Paths.zip** once on this device. The other packs are unchanged.
 
-## Changes in 1.19.0
+## Changes in 1.20.0
 
-- **Preview both temples.** In **New setup**, choose the number of expeditions, colours, supply and seed, then select **Preview Twisted Paths setup**. Switch between Spider Temple and Owl Temple. Each preview uses its own printed track. The preview leaves your current game and saved position alone.
+Choose **New setup → Game content → Twisted Paths → On · Shared components**. Select your other supply, player boards and encounter sites independently. Check the summary, then select **Deal**. Export a backup first if you want to keep your current game. Existing saves keep their original supply.
+
+- **Four sites.** Take the printed resources and choose a visible supply assistant. The site specifies silver or gold. Copying an effect leaves the assistant on its stack. On discovery, finish the effect before revealing the guardian.
+- **Eight assistants.** Use a ready assistant from the player board. Tap the image to inspect the other side. The travel choices, bottom draw, upgrades, trades and exile use the regular payment and reveal controls.
+- **Four guardians.** Two grant double travel. Select the guardian when paying and use any spare icon before ending your turn. The other two give a coin or a draw. A spent guardian still scores five points.
+- **Ten idols and six research bonuses.** The new choices include taking a coin or compass, refreshing a spent guardian boon and copying a silver assistant. See the [component counts](ROADMAP.md#twisted-paths).
+
+This switch works on either island with any of the six playable tracks. It does not change which leaders are eligible. Spider Temple and Owl Temple remain available as previews.
+
+## Twisted Paths previews
+
+- **Preview both temples.** In **New setup**, choose the number of expeditions, colours, supply and seed, then select **Preview Spider and Owl Temples**. Switch between Spider Temple and Owl Temple. Each preview uses its own printed track. The preview leaves your current game and saved position alone.
 - **Inspect the starting pieces.** Jump to **Island** or **Research**, pinch to zoom, tap a piece to inspect it or hide the pieces to see the printed board. Numbers indicate stack sizes. Face-down stacks show only their backs. **Fit** restores the whole board.
 - **Check the supply.** The preview adds the Twisted Paths pieces to the selected supply. See the [component counts](ROADMAP.md#twisted-paths). In **Artwork**, browse the new board and assistant images and flip them to inspect the other side.
-- **Play remains unchanged.** Spider Temple and Owl Temple are previews. **Back** returns to the setup picker. **Deal** starts a game with the playable island and research track shown in the setup summary. Twisted Paths components will enter play in later updates.
+- **Back** returns to the setup picker without dealing. The preview always includes the new supply. The Twisted Paths switch controls the next playable game.
 
 ## Cancelling a move
 
@@ -68,7 +79,7 @@ In **New setup → Game content**, select the supply and set **Player boards** t
 | --- | --- |
 | Base + Missing Expedition | Journalist and Mechanic. At three seats, choose either Prospector or Traveller. At four, use both. |
 | Base + Expedition Leaders | Any two to four of the original six leaders. |
-| Base + both expansions | Any two to four of the eight full leaders, including the Journalist and Mechanic. |
+| Base + Leaders + Missing Expedition | Any two to four of the eight full leaders, including the Journalist and Mechanic. |
 
 The Prospector starts with Gold Pan and Hat. The Traveller starts with Sturdy Boots and Watch. These are real items removed from the supply before shuffling. They score while owned and can be exiled. Both leaders use the ordinary player board and may fill any open idol slot. Neither has a blue benefit.
 
@@ -146,14 +157,15 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 ## Release checks
 
-Run `node --test` in the merged folder with Node 22 or later. The 1,338 tests include 552 combinations of content and settings. The combined review plays 598 five-round games with staged discoveries, checks the undo limits and restores their final positions. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
+Run `node --test` in the merged folder with Node 22 or later. The 1,904 tests include 552 combinations of content and settings with Twisted Paths off and the same 552 with it on. The combined review plays 1,196 five-round games with staged discoveries, checks the undo limits and restores their final positions. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
 
-Nine Twisted Paths tests cover the artwork manifest, component quantities, hidden information, both previews and offline files. The browser checks use Chromium with emulated touch and screen sizes. They do not cover physical devices.
+The Twisted Paths tests cover component quantities, assistant faces, payments, discoveries, saves, hidden information, setup previews and offline files. The browser checks use Chromium with emulated touch and screen sizes. They do not cover physical devices.
 
 ## Release history
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
+| 1.19.0 | Twisted Paths private artwork pack and setup previews | Required baseline for 1.20.0 |
 | 1.18.0 | Action cancellation, step-by-step undo and confirmation before revealing information | Required baseline for 1.19.0 |
 | 1.17.0 | Staged discoveries, setup picker, deck viewer, board targeting and artwork alignment | Required baseline for 1.18.0 |
 | 1.16.0 | Combined expansion review, bonus and save checks, and red staff fallback | Required baseline for 1.17.0 |

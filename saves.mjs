@@ -21,7 +21,7 @@ const check=v=>{if(!v)throw Error('Incomplete or incompatible Arnak save')}
 const int=(x,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=max
 const list=(x,n)=>Array.isArray(x)&&(n===undefined||x.length===n)
 const sameBag=(a,b)=>a.length===b.length&&JSON.stringify([...a].sort())===JSON.stringify([...b].sort())
-const bonus=x=>typeof x==='string'&&/^bonus[0-5]$/.test(x)
+const bonus=x=>typeof x==='string'&&/^(bonus[0-5]|tp-bonus-[0-2])$/.test(x)
 const resource=['coin','compass','jewel','tablet','arrowhead']
 function pending(q,n){
  check(['discovery','effect','widget','keep','returnFear','draw','choice','exile','upgrade','idolRefresh','discard'].includes(q.kind))
@@ -92,7 +92,7 @@ export function validate({n,s,i,order,view,game:g}){
  for(const q of g.effects){
    check(typeof q.op==='string')
    if(q.op==='collectMarker')check(g.options.me&&['jewel','tablet'].includes(q.key)&&int(q.amount)&&q.amount>0)
-   if(q.op==='afterIdol')check(g.options.me&&int(q.i,11)&&g.sites[q.i].worker===g.active&&!g.sites[q.i].face&&!g.sites[q.i].tile)
+   if(q.op==='afterIdol')check((g.options.me||g.options.tp)&&int(q.i,11)&&g.sites[q.i].worker===g.active&&!g.sites[q.i].face&&!g.sites[q.i].tile)
    if(q.op==='resume')pending(q.value,n)
  }
  if(g.done)check(g.round===5&&!g.pending&&g.passed.length===n)

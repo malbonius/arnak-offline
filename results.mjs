@@ -83,7 +83,7 @@ function breakdown(g,s,hues,inspect){
  if(p.offered)details.append(node('p','Idols on pedestals · '+p.offered+' excluded from scoring','sub'))
  if(p.sacrificed)details.append(node('p','Idols removed · '+p.sacrificed+' excluded from scoring','sub'))
  part('Empty slots',s.empty.join(' + ')||'All slots filled',points.empty)
- for(const w of p.won)component(w.id,(w.id.startsWith('me-')?'Missing Expedition guardian '+(Number(w.id.at(-1))+1):w.id.startsWith('el-')?'Expansion guardian '+(Number(w.id.at(-1))+1):'Guardian '+(Number(w.id.slice(8))+1)),w.used?'Boon used':'Boon unused',5)
+ for(const w of p.won)component(w.id,(w.id.startsWith('tp-')?'Twisted Paths guardian '+(Number(w.id.at(-1))+1):w.id.startsWith('me-')?'Missing Expedition guardian '+(Number(w.id.at(-1))+1):w.id.startsWith('el-')?'Expansion guardian '+(Number(w.id.at(-1))+1):'Guardian '+(Number(w.id.slice(8))+1)),w.used?'Boon used':'Boon unused',5)
  for(const c of s.cards)component(c.id,c.name,(c.type==='item'?'Item':'Artefact')+' · '+zoneName[c.zone],c.points)
  part('Fear cards',Object.entries(s.fearZones).map(([z,n])=>zoneName[z]+' '+n).join(' · '),points.fear)
  if(p.role==='Captain')component(hiddenFear,'Hidden Fear',points.hidden?'Still in the expedition':'Exiled',points.hidden)
