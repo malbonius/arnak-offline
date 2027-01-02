@@ -1,3 +1,4 @@
+import {setupRival,newStack,awaitRival,resolveRival,humanProgress} from './solo.mjs'
 import {shipmentSites} from './shipment.mjs'
 import {owlTravel,owlCamps} from './owl.mjs'
 import {beginPayment,payTablets,campTravel,darkArrival,altarActions} from './spider.mjs'
@@ -38,7 +39,9 @@ export function start(n,seed,order,board='bird',options={}){
  for(const c of g.camps)c.workers=[null,null]
  for(const s of g.sites)Object.assign(s,{worker:null,tile:null,guardian:null})
  migrate(g)
+ if(options.solo)setupRival(g)
  openWorkshop(g)
+ awaitRival(g)
  return g
 }
 const check=(v,msg='That action is unavailable')=>{if(!v)throw Error(msg)}
@@ -185,7 +188,7 @@ function cleanup(g){
  while(g.active<n&&!active(g).hand.some(c=>c.id!==delivery))g.active++
  if(g.active<n){g.pending={kind:'keep'};return}
  g.pending=null
- g.players.forEach((p,i)=>recycle(p,g.seed+Math.imul(g.round*4+i,0x9e3779b9)))
+ g.players.forEach((p,i)=>!p.rival&&recycle(p,g.seed+Math.imul(g.round*4+i,0x9e3779b9)))
  shiftStaff(g)
  g.round++
  for(const p of g.players){
@@ -198,7 +201,8 @@ function cleanup(g){
    g.log.push(roman[g.round]+' · '+playerLabel(p)+' · Income · 1 '+k+(p.suitcase?' in suitcase':''))
  }
 
- g.first=(g.first+1)%n
+ if(g.solo)newStack(g)
+ g.first=g.solo?0:(g.first+1)%n
  g.active=g.first
  g.passed=[]
  log(g,'Starts the new round')
@@ -238,6 +242,7 @@ export function guardianReturns(g){
  const needs=g.players.map(p=>g.lizard?.guardian?Number(p.glass===4)+Number(p.book===4):0)
  for(const s of g.sites)if(s.guardian)for(const seat of occupants(s))needs[seat]++
  for(const c of g.camps)if(c.guardian)for(const i of c.workers)if(i!==null)needs[i]++
+ if(g.solo)needs[0]=0
  return needs
 }
 function takeReturnFear(g,needs,i){
@@ -336,7 +341,7 @@ export function target(g,type,i,slot=0){
    const extra=darkArrival(g,type,i)[0]
    if(extra)note+=' · Optional dark tablet · '+({discard:'discard a card',coin:'pay a coin',fear:'take Fear',free:'free'})[extra.cost]
  }
- if(g.done||g.main||g.pending)reason='No main action available'
+ if(p.rival||g.done||g.main||g.pending)reason='No main action available'
  return {type,i,slot,cost,label,note,reason,image}
 }
 function payCost(g,pay){
@@ -398,6 +403,14 @@ function choices(g){
  const p=active(g),q=g.pending,list=[]
  const add=(id,label,run,image=null,free=false,goldFace=false,trip,meta)=>list.push({id,label,run,image,free,goldFace,...(trip?{trip}:{}),...meta})
  if(g.done)return list
+ if(p.rival){
+   if(q?.kind==='rival')add('rival:flip','Reveal rival tile',()=>resolveRival(g,sites))
+   if(q?.kind==='rivalResult')add('rival:next',g.passed.includes(1)?g.solo.stack.length?'Next rival action':'Finish round':'Your turn',()=>{
+     g.pending=null
+     advance(g,!g.solo.stack.length)
+   })
+   return list
+ }
  if(q?.kind==='discovery'){
    const {i,stage}=q
    add('reveal:'+stage,stage==='idol'?'Reveal site':stage==='site'?'Reveal guardian':'Continue',()=>{
@@ -561,7 +574,7 @@ export function step(previous,command,{staged=false,dark=0}={}){
  if(typeof command==='string'){
    const a=choices(g).find(a=>a.id===command)
    check(a)
-   if(!command.startsWith('returnFear:')&&!command.startsWith('reveal:'))log(g,(/^((el|me|tp)-)?guardian/.test(command)&&!a.label.startsWith('Boon')?'Guardian boon · ':'')+a.label)
+   if(!command.startsWith('rival:')&&!command.startsWith('returnFear:')&&!command.startsWith('reveal:'))log(g,(/^((el|me|tp)-)?guardian/.test(command)&&!a.label.startsWith('Boon')?'Guardian boon · ':'')+a.label)
    a.run()
  }else{
    const {type,i,slot,payment}=command
@@ -572,6 +585,7 @@ export function step(previous,command,{staged=false,dark=0}={}){
    commit(g,t,pay)
  }
  runEffects(g,api)
+ if(g.solo){humanProgress(previous,g,command);awaitRival(g)}
  if(g.main)delete g.additional
  return g
 }

@@ -1,3 +1,4 @@
+import {validSolo} from './solo.mjs'
 import {missingLineup} from './simple-leaders.mjs'
 // Artwork is local to the device. Only explicit rules belong in a saved game.
 import {availableRoles} from './leaders.mjs'
@@ -6,6 +7,12 @@ export function standardOptions(island,seats){
 }
 import {validParts} from './modules.mjs'
 export function validOptions(settings,island,seats){
+ if(settings?.solo!==undefined){
+   if(!validSolo(settings,seats)||!Array.isArray(settings.leaders)||settings.leaders.length!==2||
+      settings.leaders[0]!==null||settings.leaders[1]!==null&&!availableRoles(true).includes(settings.leaders[1]))return false
+   const {solo,...rest}=settings
+   return validOptions({...rest,leaders:[null,null]},island,seats)
+ }
  if(settings?.parts!==undefined){
    const {track,staff,leaders,encounters}=settings
    return validParts(settings,seats)&&settings.island===island&&

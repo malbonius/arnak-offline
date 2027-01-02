@@ -1,3 +1,4 @@
+import {shuffled} from './setup.mjs'
 import {allCards as cards} from './catalogue.mjs'
 import {copyItem} from './expedition.mjs'
 import {acquire} from './market.mjs'
@@ -48,7 +49,7 @@ export function shipmentNow(g,p,q,api,more){
  case 'feathers':p.bookArrows=(p.bookArrows||0)+1;g.supply.arrowhead--;break
  case 'runeTop':{
    const owner=g.players[q.seat]
-   owner.deck.unshift(api.take(owner.deck,q.id))
+   if(!owner.rival)owner.deck.unshift(api.take(owner.deck,q.id))
    break
  }
  case 'runeScouting':p.scouting=true;break
@@ -88,13 +89,16 @@ const runes='pr-artefact-1'
 function runeChoice(g,p,q,api,option,more){
  if(q.op==='runes'||q.op==='handRunes'){
    g.players.forEach((owner,seat)=>{
-     if(owner!==p&&owner.deck.length)option('Inspect '+playerLabel(owner)+' · '+owner.deck.length+' in deck',()=>more({op:'runePick',seat,hand:q.op==='handRunes'}))
+     if(owner!==p&&owner.deck.length)option(owner.rival?'Inspect up to three random rival cards':'Inspect '+playerLabel(owner)+' · '+owner.deck.length+' in deck',()=>{
+       if(owner.rival)owner.deck=shuffled(owner.deck,g.seed,100+(++g.solo.copies))
+       more({op:'runePick',seat,hand:q.op==='handRunes',...(owner.rival?{title:'Copy a rival card?'}:{})})
+     })
    })
    return false
  }
  const owner=g.players[q.seat]
  if(q.op==='runePick'){
-   for(const c of owner.deck)option(api.cardName(c).split(' · ')[0],()=>more({...q,op:'runeCopy',title:shipmentTitles.runeCopy,id:c.id}),api.artId(owner,c))
+   for(const c of owner.rival?owner.deck.slice(0,3):owner.deck)option(api.cardName(c).split(' · ')[0],()=>more({...q,op:'runeCopy',title:owner.rival?'Copy this rival card?':shipmentTitles.runeCopy,id:c.id}),api.artId(owner,c))
    return true
  }
  const c=owner.deck.find(c=>c.id===q.id),d=cards[q.id]
@@ -126,8 +130,8 @@ function runeChoice(g,p,q,api,option,more){
      }else more(effect)
    },face)
  }
- option('Put '+name+' on top without copying',()=>more(top),face)
- option('Choose another card',()=>more({op:'runePick',seat:q.seat,hand:q.hand}))
+ option(owner.rival?'Continue without copying':'Put '+name+' on top without copying',()=>more(top),face)
+ option('Choose another card',()=>more({op:'runePick',seat:q.seat,hand:q.hand,...(owner.rival?{title:'Copy a rival card?'}:{})}))
  return true
 }
 export function shipmentChoice(g,p,q,api,{option,cardOption,more,guarded,workers,activate}){

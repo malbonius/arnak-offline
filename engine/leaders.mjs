@@ -35,7 +35,7 @@ export function recoverDelivery(g,p){
  }
 }
 export const hiddenFear='el-starter-10'
-export const capacity=p=>p.role==='Captain'?3:p.role==='Explorer'?1:2
+export const capacity=p=>p.rival?6:p.role==='Captain'?3:p.role==='Explorer'?1:2
 export const placed=p=>capacity(p)-p.archaeologists-Number(!!p.specialist)
 export const roleKey=p=>(['Journalist','Mechanic'].includes(p.role)?'me':'el')
 export const roleArt=p=>roleKey(p)+'-role-'+p.role.toLowerCase()

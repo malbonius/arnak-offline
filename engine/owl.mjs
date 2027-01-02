@@ -97,7 +97,10 @@ export function owlRoutes(g,p,op,offer){
  })
 }
 export function takeOwlPrize(g,p,r,api){
- if(r.stack)g.temple[r.col].count--
+ if(r.stack){
+   g.temple[r.col].count--
+   if(g.solo)g.solo.marks=g.solo.marks.filter(i=>i!==r.col)
+ }
  else{
    g.owl.passages[r.passage]=g.active
    p.passage=r.passage

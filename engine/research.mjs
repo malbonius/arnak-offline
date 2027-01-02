@@ -172,7 +172,7 @@ export function researchChoices(g,op,api,option,enqueue){
        }
        p[r.token]=r.level
        p[r.token+'Col']=r.col
-       if(g.lizard&&r.row===4&&r.token==='glass'&&!g.lizard.revealed){
+       if(g.lizard?.guardian&&r.row===4&&r.token==='glass'&&!g.lizard.revealed){
          g.lizard.revealed=true
          const guard=api.guardian(g.lizard.guardian)
          api.log(g,'Temple guardian revealed · '+api.describe(guard.cost)+' · Boon · '+guard.boon)

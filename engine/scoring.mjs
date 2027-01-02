@@ -12,8 +12,8 @@ export const categories=[
 ]
 const sum=values=>values.reduce((total,x)=>total+x,0)
 export function scoreExpedition(p){
- const empty=slotValues(p).filter((value,i)=>!p.slots[i])
- const slotted=slotValues(p).length-empty.length
+ const empty=p.rival?[]:slotValues(p).filter((value,i)=>!p.slots[i])
+ const slotted=p.rival?0:slotValues(p).length-empty.length
  const cards=[],fearZones={hand:0,play:0,deck:0}
  for(const zone of Object.keys(fearZones))for(const c of p[zone]){
    if(c.type==='fear')fearZones[zone]++
@@ -28,6 +28,10 @@ export function scoreExpedition(p){
    idols:3*(p.idols+slotted),empty:sum(empty),guardians:5*p.won.length,
    items:cardPoints('item'),artefacts:cardPoints('artefact'),
    fear:0-sum(Object.values(fearZones)),tiles:0-2*p.fearTiles
+ }
+ if(p.rival){
+   points.idols=p.idols*(2+p.rival.bonus)+p.rival.unique.length
+   points.objectives=p.rival.points
  }
  if(p.role==='Captain')points.hidden=[...p.deck,...p.hand,...p.play].some(c=>c.id===hiddenFear)?-2:0
  const total=sum(Object.values(points))
@@ -46,6 +50,7 @@ export function finalResults(g){
    const row=scoreExpedition(p)
    if(g.spider){
      const score=darkScore(g,i)
+     if(p.rival){score.rate=0;score.penalty=0}
      row.spider=score
      row.points.dark=score.penalty
      row.points.altars=score.altars

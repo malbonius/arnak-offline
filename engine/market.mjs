@@ -67,6 +67,7 @@ export function acquire(g,offer,destination,api){
    g.effects.unshift({op:'tribute',title:d.name+' · choose payment',id,cost,top,archive:offer.archive,exiled:offer.exiled,destination})
    return
  }
+ if(g.solo&&d.type==='artefact')g.solo.boughtArtefact=true
  const coins=offer.coins||0
  if(coins)api.change(g,'coin',-coins)
  if(d.type==='artefact')payArtefact(g,p,'compass',cost-coins,api)
@@ -84,6 +85,7 @@ export function acquire(g,offer,destination,api){
 }
 // The item stays in its normal zone during the decision, so saves retain ownership.
 export function receiveItem(g,p,c,destination){
+ if(g.solo&&!p.rival)g.solo.boughtItem=true
  if(destination==='hand')p.hand.push(c)
  else if(destination==='top')p.deck.unshift(c)
  else p.deck.push(c)
