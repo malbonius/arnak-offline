@@ -14,15 +14,32 @@ export const names={coin:'Dig for coins',compass:'Dig for compasses',tablet:'Dig
 export const goals=['item','artefact','discover','research','workers']
 // The names in rival.zip give the same back for all grades of a job.
 export const defaultLeft=Object.freeze(['compass','arrowhead','discover','guardian','artefact'])
+export const coloursOfTiles=['green','red','purple']
+export const countsForLevel=n=>[Math.max(0,5-n),Math.min(n,10-n),Math.max(0,n-5)]
+function validMix(s){
+ if(s.counts===undefined)return s.fixed===undefined
+ const {counts,fixed}=s
+ return Array.isArray(counts)&&counts.length===3&&counts.every(n=>Number.isInteger(n)&&n>=0)&&
+   counts.reduce((a,b)=>a+b)===5&&counts[1]+2*counts[2]===s.level&&
+   fixed&&typeof fixed==='object'&&!Array.isArray(fixed)&&Object.entries(fixed).every(([job,c])=>jobs.slice(5).includes(job)&&coloursOfTiles.includes(c))&&
+   coloursOfTiles.every((c,i)=>Object.values(fixed).filter(x=>x===c).length<=counts[i])
+}
 export function validSolo(o,n){
  const s=o.solo
- return n===2&&!!s&&Number.isInteger(s.level)&&s.level>=0&&s.level<=10&&[0,2,3,4].includes(s.goals)&&
+ return n===2&&!!s&&Number.isInteger(s.level)&&s.level>=0&&s.level<=10&&validMix(s)&&[0,2,3,4].includes(s.goals)&&
    typeof s.priority==='boolean'&&Array.isArray(s.left)&&s.left.length===5&&new Set(s.left).size===5&&s.left.every(x=>defaultLeft.includes(x))&&
    ['left','right'].includes(s.extra)
 }
 export function lineUp(s,seed){
  const order=shuffled(jobs.slice(5),seed,61)
- return Object.fromEntries(order.map((job,i)=>[job,i<s.level-5?'purple':i<s.level?'red':'green']))
+ const left=[...(s.counts??countsForLevel(s.level))],fixed=s.fixed??{}
+ for(const c of Object.values(fixed))left[coloursOfTiles.indexOf(c)]--
+ return Object.fromEntries(order.map(job=>{
+   if(fixed[job])return [job,fixed[job]]
+   const i=left.findLastIndex(n=>n>0)
+   left[i]--
+   return [job,coloursOfTiles[i]]
+ }))
 }
 const pack=g=>[...jobs,...(g.spider?['spider']:g.owl?['owl']:[])]
 const deck=g=>shuffled(pack(g),g.seed,61+g.round)

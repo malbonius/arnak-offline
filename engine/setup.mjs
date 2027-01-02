@@ -1,4 +1,4 @@
-import {partsFor,flags} from './modules.mjs'
+import {partsFor,flags,replacements} from './modules.mjs'
 import {owlCampNames,owlTemple} from './owl.mjs'
 import {spiderSetup} from './spider.mjs'
 import {twistedIdols} from '../twisted-art.mjs'
@@ -50,14 +50,14 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   const owl=board==='owl'
   const options={...standardOptions(board,n),...(owl||board==='spider'?{tp:true}:{}),...config,...(config.parts?flags(config.parts):{})}
   if(!validOptions(options,board,n))throw RangeError('Invalid game settings')
-  const parts=partsFor(options)
+  const parts=partsFor(options),rev=options.replacements??replacements(parts)
   const enabled=(key,bit)=>parts[key.replace(/[12-]+$/,'')+'s']&bit
   const elAssist=!!(parts.assistants&1),extended=!!(parts.assistants&6)
   const more=(n,key)=>enabled(key,2)?range(n).map(i=>'me-'+key+i):[]
   const monkey=options.track==='monkey'
   if(!['bird','snake','spider','owl'].includes(board))throw RangeError('Invalid temple')
   const baseItems=Object.keys(cards.item)
-  const plan=options.leaders.some(simple)?simpleLeaderPlan(options.leaders,baseItems):null
+  const plan=options.leaders.some(simple)?simpleLeaderPlan(options.leaders,baseItems,!!options.parts||!!options.solo):null
   const players=deal(n,seed,options.leaders,plan?.starters)
   if(order.length!==n||new Set(order).size!==n||order.some(c=>!colours.includes(c)))throw RangeError('Invalid colours')
   const supply={coin:27,compass:27,tablet:16,arrowhead:12,jewel:9}
@@ -83,12 +83,12 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   if(journalist)journalist.press=preparePress(n,mix)
   const tp=(n,key)=>enabled(key,4)?range(n).map(i=>'tp-'+key+i):[]
   const extra=(n,key)=>enabled(key,1)?range(n).map(i=>'el-'+key+i):[]
-  const stack=(n,key,id,added)=>mix([...range(n).map(i=>parts.sites&8&&key==='site1-'&&i===3?'ss-site1-0':key+i),...(parts.sites&8&&key==='site2-'?['ss-site2-0','ss-site2-1']:[]),...extra(added,key==='guardian'?'guardian-':key),
+  const stack=(n,key,id,added)=>mix([...range(n).map(i=>rev.plane&&key==='site1-'&&i===3?'ss-site1-0':key+i),...(parts.sites&8&&key==='site2-'?['ss-site2-0','ss-site2-1']:[]),...extra(added,key==='guardian'?'guardian-':key),
     ...tp(2,key),...(options.encounters?range(key==='site1-'?4:1).map(i=>'me-'+key+i):[])],id)
   const newCards=(kind,count)=>[...((parts[kind+'s']&8)?range(count).map(i=>'ss-'+kind+'-'+i):[]),
     ...((parts[kind+'s']&16)?range(2).map(i=>'pr-'+kind+'-'+i):[])]
   const items=mix([...(plan?.items??baseItems),...extra(18,'item-'),...more(21,'item-'),...newCards('item',20)],10)
-  let artefacts=mix([...Object.keys(cards.artefact).filter(id=>!(parts.artefacts&1)||id!=='artefact-1-4'),...extra(13,'artefact-'),...more(13,'artefact-'),...newCards('artefact',30)],11)
+  let artefacts=mix([...Object.keys(cards.artefact).filter(id=>!rev.key||id!=='artefact-1-4'),...(parts.artefacts&1?extra(13,'artefact-').filter(id=>rev.key||id!=='el-artefact-7'):rev.key?['el-artefact-7']:[]),...more(13,'artefact-'),...newCards('artefact',30)],11)
   const overlay=options.encounters?{encounters:{decks:{},discard:[]}}:{}
   if(monkey){
     const fixed=artefacts.findIndex(id=>allCards[id].cost===3)
@@ -99,7 +99,7 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   const market=[...artefacts.splice(0,1),...items.splice(0,5)]
   const professor=players.find(p=>p.suitcase)
   if(professor)professor.archive=artefacts.splice(0,3)
-  const assistants=mix([...range(12).slice(elAssist?1:0).map(i=>'assistant'+i),...extra(4,'assistant'),...more(4,'assistant'),...tp(8,'assistant')],12)
+  const assistants=mix([...range(12).slice(rev.miner?1:0).map(i=>'assistant'+i),...(elAssist?extra(4,'assistant').filter(id=>rev.miner||id!=='el-assistant3'):rev.miner?['el-assistant3']:[]),...more(4,'assistant'),...tp(8,'assistant')],12)
   const rescue=options.track==='snake'?assistants.splice(0,n):[]
   const perStack=extended?Math.floor(assistants.length/3):(options.track==='snake'?3:4)+Number(elAssist)
   const second=perStack+Number(!!(extended)&&assistants.length%3===2)

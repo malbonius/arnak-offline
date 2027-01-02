@@ -1,6 +1,9 @@
 // Each bit selects an independent addition to the base supply.
 export const sources={items:27,artefacts:27,sites:13,guardians:7,assistants:7,idols:7,bonuses:4}
 export const sets=['Expedition Leaders','Missing Expedition','Twisted Paths','Surprise Shipment','Promo cards']
+export function replacements(parts){
+ return {key:!!(parts.artefacts&1),miner:!!(parts.assistants&1),plane:!!(parts.sites&8)}
+}
 export function preset(bits){
  return Object.fromEntries(Object.entries(sources).map(([k,mask])=>[k,bits&mask]))
 }

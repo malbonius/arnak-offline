@@ -6,11 +6,11 @@ const decks={
  Prospector:{exploration:3,funding:0,items:['item-3-15','item-3-2']},
  Traveller:{exploration:2,funding:1,items:['item-1-11','item-0-22']}
 }
-export function simpleLeaderPlan(roles,itemIds){
- if(!Array.isArray(roles)||![3,4].includes(roles.length)||
+export function simpleLeaderPlan(roles,itemIds,custom=false){
+ if(!custom&&(!Array.isArray(roles)||![3,4].includes(roles.length)||
     !roles.includes('Journalist')||!roles.includes('Mechanic')||
     new Set(roles).size!==roles.length||
-    !roles.every(role=>['Journalist','Mechanic',...Object.keys(decks)].includes(role)))
+    !roles.every(role=>['Journalist','Mechanic',...Object.keys(decks)].includes(role))))
    throw RangeError('Simple leaders require the Journalist and Mechanic in a three- or four-player game.')
  const reserved=new Set()
  const starters=roles.map((role,seat)=>{
