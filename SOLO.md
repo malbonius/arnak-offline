@@ -3,7 +3,7 @@
 ## First game
 
 1. Open **New setup → Play mode → Solo · Rival expedition**. For a first game, try Bird Temple, difficulty 0 and objectives off.
-2. Choose your expedition, colour, name and components. Use a standard board or any of the eight full leaders. The Prospector and Traveller are extra seats for specific multiplayer setups.
+2. Choose your expedition, colour, name and components. Use a standard board, a full leader or a simple leader. The Prospector and Traveller are available through **Choose from all leaders**.
 3. Choose **Deal**. The rival starts every round. Tap **Reveal rival tile**, review what changed, then tap **Your turn**. You start with a coin and a compass.
 4. After passing, step through each remaining action or use **Resolve remaining tiles**. The last result stays open until you choose **Finish round**. Open the rival’s board to inspect purchases, guardians, idols, objectives and action history.
 5. Play five rounds. **Results** includes a breakdown for both expeditions. **Saves** works during play and after scoring. Revealing a rival tile clears undo history.
@@ -23,9 +23,15 @@ For all 29 images, select the original **Twisted Paths.zip** alongside **rival.z
 
 The action colours share the same backs. The visible back belongs to the tile about to be revealed. Once revealed, ties on that action use the **next** back. The final action uses the back of the first tile played that round.
 
-Spider and Owl add an eleventh action. Neither scan specifies its back. The **Extra temple tile arrow** setting defaults to left and can be changed to right before dealing. The choice is saved with the game.
+Spider and Owl add an eleventh action. The physical backs are confirmed. **Spider points left** and **Owl points right**. Games started before 1.27.0 retain their saved arrow.
 
 ## Difficulty and objectives
+
+Choose how many green, red and purple actions you want. Setup keeps five actions in total and shows the resulting level. Add one point per red and two per purple. Two green, two red and one purple give level 4.
+
+Open **Choose specific actions** to fix any of the five colours. For example, set Research to purple and leave the other four random. Choosing a colour reserves a slot, increasing its count if needed. The count controls respect fixed choices. **Set all to random** releases the fixed choices and keeps the totals. Change the seed for another deal. **Reset** returns to five green actions.
+
+The booklet describes green with red and red with purple. Mixing green and purple is a custom option. To reproduce the usual levels, use this table.
 
 | Level | Five special actions |
 | --- | --- |
@@ -48,7 +54,7 @@ The base solo rules on pages 20–21, the supplied Solo Mini-Expansions booklet,
 - On Spider the rival uses the highest occupied altar before adding a new artefact where eligible. On Owl it can enter a passage and continue with the lantern. It marks a 10-point tile before taking it on a later action.
 - Soothsayer’s Runes offers up to three cards from the rival’s purchases. The rival has no starter deck.
 
-**Interpretations for combined play.** On Tree, a purple notebook takes the hidden idol face down. On Owl, lantern advances count towards the research objective once the glass is parked. Equal final totals use the existing game tie-breaks. The extra temple backs remain configurable as described above. Campaign and co-operative rules are outside this release.
+**Interpretations for combined play.** On Tree, a purple notebook takes the hidden idol face down. On Owl, lantern advances count towards the research objective once the glass is parked. Equal final totals use the existing game tie-breaks. Campaign and co-operative rules are outside this release.
 
 ## Checks
 

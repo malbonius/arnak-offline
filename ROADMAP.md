@@ -1,6 +1,6 @@
 # Arnak Offline · Expansion roadmap
 
-**Current version — 1.26.0.** [Solo play](SOLO.md) is available on all eight tracks. Surprise Shipment and the four supplied promos are playable. Both sides of Twisted Paths are playable. The combined review and independent component setup are complete. The shared Twisted Paths components also work on the six earlier tracks. Tree Temple, Waterfall Temple, Monkey Temple and Lizard Temple work on Bird and Snake with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist and Mechanic to the original six. It also has a standalone setup with the Prospector and Traveller for extra seats. The printed tracks and base-only setup remain available.
+**Current version — 1.27.0.** [Solo play](SOLO.md) is available on all eight tracks. Surprise Shipment and the four supplied promos are playable. Both sides of Twisted Paths are playable. The combined review and independent component setup are complete. The shared Twisted Paths components also work on the six earlier tracks. Tree Temple, Waterfall Temple, Monkey Temple and Lizard Temple work on Bird and Snake with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist and Mechanic to the original six. It also has a standalone setup with the Prospector and Traveller for extra seats. The printed tracks and base-only setup remain available.
 
 **Expedition Leaders review — delivered.** All 72 expanded configurations completed five rounds. See the [release review](EXPEDITION-LEADERS.md#180--release-review) for test coverage, device limitations and two provisional Lizard Temple interpretations.
 
@@ -79,9 +79,11 @@ The 96 new five-round games cover every track with two, three and four seats. Ea
 
 **1.26.0 delivered.** The automated rival plays five rounds with ten actions per round, or eleven on Spider and Owl. The [solo guide](SOLO.md) covers the standard opponent, Purple Actions, Rival Objectives, private artwork, save support and decisions for combined play. Checks include 132 full solo games.
 
+**1.27.0 delivered.** Whole-set checkboxes, replacement controls, simple leaders at any seat count and mixed solo colours with individual action choices. Confirmed Owl right and Spider left. The standalone preview has been retired.
+
 ### Next on the roadmap
 
-1. Check installed play on physical Android and Windows devices. Confirm the extra Spider and Owl arrow backs when the tiles are available. Both can be set before dealing.
+1. Check installed play on physical Android and Windows devices.
 2. Plan The Missing Expedition campaign separately for solo and two-player co-operative games, including chapter progress and saves.
 3. Revisit strategy tools after expansion work. The proposed first feature is a named position that can be replayed with different decisions while preserving the original game.
 

@@ -791,38 +791,6 @@ button.chamberSlot{border-color:#bd985b}
  #undoStep{font-size:13px;min-height:40px}
 }
 
-/* Twisted Paths uses square board scans rather than the original tall board. */
-#showTwisted{display:block;color:#ffda9a;border-color:#967950;margin:12px 0 4px;min-height:44px}
-#tpPreview{width:min(96vw,920px);max-height:94dvh;padding:0 15px 12px;overflow:auto}
-.tpTabs,#tpTools,.tpSummary,.tpLanterns{display:flex;align-items:center;gap:7px;margin:10px 0}
-.tpTabs button,#tpTools button{flex:1;min-height:44px}
-#tpTools[hidden]{display:none}
-#tpTools button{font-size:14px;padding:5px 8px;white-space:nowrap}
-#tpMeta{margin:0;text-align:center}
-#tpSurface{overflow:auto;max-height:61dvh;overscroll-behavior:contain;border-radius:10px;background:#051b1a;touch-action:pan-x pan-y}
-#tpSurface .scene{aspect-ratio:1;container-type:inline-size}
-.tpBase{display:block;width:100%;height:auto}
-.tpPiece{padding:0;min-height:0;min-width:0;background:transparent;border:none}
-.tpPiece img{width:100%;height:100%;object-fit:fill}
-.tpPiece .badge{font-size:clamp(8px,1.55cqw,17px);min-width:1.35em;line-height:1.2;padding:0 .2em;left:-4%;right:auto}
-.tpPiece.unavailable{background:#153c39;color:#ffde9e;border:1px solid #ffde9e;font-size:2cqw;line-height:1}
-.tpSummary{display:grid;grid-template-columns:repeat(4,1fr);align-items:stretch}
-.tpSummary div{display:flex;gap:8px;align-items:center;background:#153b35;padding:9px;border-radius:8px;font-size:13px}
-.tpSummary strong{font:23px Georgia,serif;color:#ffda9a}
-.tpLanterns{float:right;margin:0 0 6px 10px;gap:3px}
-.tpLanterns img{height:38px}
-#tpFacts p{margin:8px 0}
-@media(max-width:640px){
- #tpPreview{padding:0 9px 10px}
- #tpTools{gap:4px;flex-wrap:wrap}
- #tpTools button{padding:4px 6px;font-size:13px}
- .tpSummary{grid-template-columns:1fr 1fr;gap:5px}
- .tpSummary div{padding:6px 9px}
- .tpTabs button{padding-inline:3px}
-}
-@media(max-height:500px){
- #tpSurface{max-height:72dvh}
-}
 
 /* Spider Temple */
 .spRow{display:flex;align-items:center;text-align:left;gap:12px;padding:10px 12px}
@@ -917,3 +885,16 @@ button.owlPair{border-color:#e4c384;color:#ffe1a0}
 .rivalGoals img{width:26px;height:auto;flex-shrink:0;border-radius:3px}
 .rivalGoals div span{flex:1}
 .rivalGoals .claimed img{opacity:.5}
+.setupHeading{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.setupHeading strong{margin-right:auto;color:var(--gold)}
+.setupHeading button,#clearFixed{font-size:13px;padding:7px 10px}
+#options .checkGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:4px 10px;margin:9px 0}
+#options .checkGrid label{display:flex;gap:9px;align-items:center;font-size:14px;cursor:pointer;background:#132f2b;border:1px solid #365c52;border-radius:8px;min-height:44px;padding:6px 9px}
+#options .checkGrid label:has(:checked){border-color:#b79459}
+#options .checkGrid input{width:19px;height:19px;margin:0;accent-color:var(--gold);flex:none}
+#colourCounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+#colourCounts label{font-size:14px;font-weight:600;min-width:0}
+#fixedRows label{display:grid;grid-template-columns:1fr minmax(110px,40%);align-items:center;gap:6px;font-size:14px}
+#revisions summary{cursor:pointer;color:var(--gold);padding:11px 0}
+#fixedActions,#revisions{border-top:1px solid #365c52}
+#options #rivalPlan{margin-bottom:13px}

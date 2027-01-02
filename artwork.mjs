@@ -254,7 +254,7 @@ export function initArt(key,render){
     inputs.push(input,choose)
     card.append(title,meter)
     if(k==='me')card.append(el('p','sub','Enable the shared components and encounter sites separately in New setup. All eight full leaders work with any supply. Select Waterfall Temple or Tree Temple on either island.'))
-    if(k==='tp')card.append(el('p','sub','Preview Spider Temple and Owl Temple in New setup.'))
+    if(k==='tp')card.append(el('p','sub','Choose Spider or Owl under Island in New setup.'))
     if(k==='ss'||k==='pr')card.append(el('p','sub',k==='ss'?'Import Surprise Shipment.zip for 50 cards and three sites.':'Import promo cards.zip for Rat, Saxophone, Alicorn and Soothsayer’s Runes.'))
     if(k==='solo')card.append(el('p','sub','Select rival.zip for all 27 base and mini-expansion images. You can include Twisted Paths.zip for both temple actions. Play also works without these scans.'))
     card.append(row,status,list)

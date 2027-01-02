@@ -1,4 +1,4 @@
-import {jobs,names as soloNames,direction,defaultLeft,lineUp,tileId} from './engine/solo.mjs'
+import {countsForLevel,coloursOfTiles,jobs,names as soloNames,direction,defaultLeft,lineUp,tileId} from './engine/solo.mjs'
 import {scoreExpedition} from './engine/scoring.mjs'
 import {siteText} from './engine/missing-effects.mjs'
 import {pedestalIndices,pedestals,gateNames} from './engine/tree.mjs'
@@ -24,9 +24,9 @@ import {assistantText,researchRoutes,researchPoints,arrivalsFor,rewardName,bonus
 import {sites as sitesText,start,active,discoveryChanges,guardianReturns,artId,cardName,travel,guardian,actions,step,targets,target,payments,describe,roman} from './engine/field.mjs'
 import {colours,idolNames,idolIndex,playerLabel} from './engine/setup.mjs'
 import {sets} from './art-index.mjs'
-import {initTwisted} from './twisted-view.mjs'
+
 import {reviewStep,turnHistory} from './turn-review.mjs'
-import {sources,sets as setNames,preset,partsFor,flags,ensureParts,idolMinimum,idolTotal} from './engine/modules.mjs'
+import {replacements,sources,sets as setNames,preset,partsFor,flags,ensureParts,idolMinimum,idolTotal} from './engine/modules.mjs'
 import {deckGroups,boardChoices} from './interface.mjs'
 import {initArt,art,reference} from './artwork.mjs'
 import {branches,falls,views,regions,market,sites,camps,temple,research,resources,researchAreas,footprints,snakeAreas,snakeBonuses,monkeyAreas,monkeyTiles,monkeyFeet,monkeySecrets,lizardAreas,lizardGuard,lizardIdols,lizardBonuses} from './layout.mjs'
@@ -57,6 +57,7 @@ const missingTP=parts=>missingPieces('tp',4,parts)
 const missingEvents=()=>Object.keys(sets.me.parts).some(id=>/^me-(site|encounter-|back-)/.test(id)&&!art[id])
 const boonName=power=>power==='car car'?'2 cars':power==='ship ship'?'2 ships':power
 const partLabels={items:'Items',artefacts:'Artefacts',sites:'Sites',guardians:'Guardians',assistants:'Assistants',idols:'Idols',bonuses:'Research bonuses'}
+const supplyNames={"base": "Base only", "el": "Base + Leaders", "me": "Base + Missing Expedition", "tp": "Base + Twisted Paths", "both": "Base + Leaders + Missing Expedition", "eltp": "Base + Leaders + Twisted Paths", "metp": "Base + Missing Expedition + Twisted Paths", "trio": "Base + Leaders + Missing Expedition + Twisted Paths", "ss": "Base + Surprise Shipment", "pr": "Base + promos", "extras": "Base + Shipment + promos", "expansions": "All expansions", "all": "All sets", "custom": "Custom mix"}
 const presetKeys=['base','el','me','both','tp','eltp','metp','trio','ss']
 Object.assign(presetKeys,{15:'expansions',16:'pr',24:'extras',31:'all'})
 function presetKey(parts,encounters){
@@ -64,7 +65,7 @@ function presetKey(parts,encounters){
 }
 function presetLabel(parts,encounters,details=false){
   const key=presetKey(parts,encounters)
-  if(key!=='custom'||!details)return $('#poolChoice option[value="'+key+'"]').textContent
+  if(key!=='custom'||!details)return supplyNames[key]
   const mix={...parts,sites:parts.sites|(encounters?2:0)}
   return ['Base',...setNames.map((name,i)=>{
     const groups=Object.keys(mix).filter(k=>mix[k]&(1<<i)).map(k=>k==='sites'&&i===1?'encounters':partLabels[k].toLowerCase())
@@ -337,13 +338,14 @@ function render(replace=false){
   $('h1').textContent=name
   const incompleteME=game.tree&&!art['me-tree']||game.waterfall&&(!art['me-waterfall']||!art['me-cataract'])||game.players.some(p=>p.machine&&Object.keys(sets.me.parts).some(id=>/^me-(starter-[4-7]$|widget-|wheel|rusty|.*-mechanic)/.test(id)&&!art[id]))||game.players.some(p=>p.press&&(!art[boardArt(p)]||!art[roleArt(p)]||p.press.papers.some(id=>!art[paperArt(id)])||Object.keys(sets.me.parts).some(id=>/^me-(starter-[0-3]$|article-|aid-journalist)/.test(id)&&!art[id])))||game.options.me&&missingME()||game.options.encounters&&missingEvents()
   const incompleteTP=game.options.tp&&missingTP()||game.owl&&(!art['tp-owl']||game.players.some(p=>!art[tokenArt('lantern',p.colour)]))||game.spider&&(!art['tp-spider']||!art['tp-tablet'])
-  const incompleteEL=overlayArt(game)?.startsWith('el-')&&!art[overlayArt(game)]||game.players.some(p=>availableRoles(false).includes(p.role)&&(!art[boardArt(p)]||!art[roleArt(p)]||
+  const revisions=game.options.replacements
+  const incompleteEL=revisions?.key&&!art['el-artefact-7']||revisions?.miner&&!art['el-assistant3']||overlayArt(game)?.startsWith('el-')&&!art[overlayArt(game)]||game.players.some(p=>availableRoles(false).includes(p.role)&&(!art[boardArt(p)]||!art[roleArt(p)]||
     availableRoles(false).includes(p.role)&&(!art['el-day-'+p.colour]||!art['el-night-'+p.colour])||p.role==='Falconer'&&!art['el-eagle']||p.suitcase&&!art['el-suitcase']||p.snacks&&snacks.some(i=>!art[snackArt(i)])||Object.keys(leaderCards).some(id=>leaderCards[id].role===p.role&&!art[id])))||game.options.pool==='el'&&missingCommon()||game.options.staff==='red'&&!art['el-staff']
   $('#modules').textContent=(overlayArt(game)?islandName(game)+' · ':'')+poolName(game)+' · '+staffName(game)+' · Five rounds'
   const missing=[
     ...(!art.board||snake&&!art.snake?['base']:[]),
     ...(incompleteEL?['el']:[]),...(incompleteME?['me']:[]),...(incompleteTP?['tp']:[]),
-    ...(missingPieces('ss',8)?['ss']:[]),...(missingPieces('pr',16)?['pr']:[])
+    ...(missingPieces('ss',8)||revisions?.plane&&!art['ss-site1-0']?['ss']:[]),...(missingPieces('pr',16)?['pr']:[])
   ]
   $('#banner').hidden=!missing.length
   $('#load').dataset.pack=missing[0]||''
@@ -952,15 +954,65 @@ let mixDraft=preset(0),includeEncounters=false
 const selectedTrack=()=>$('#trackChoice').value==='printed'?$('#boardChoice').value:$('#trackChoice').value
 const dealParts=()=>ensureParts(mixDraft,selectedTrack(),+$('#count').value)
 const isSolo=()=>$('#playMode').value==='solo'
-const soloConfig=()=>({level:+$('#rivalLevel').value,goals:+$('#rivalGoals').value,
-  priority:$('#priorityGoal').checked,left:[...defaultLeft],extra:$('#extraArrow').value})
-for(let i=0;i<=10;i++)$('#rivalLevel').add(new Option(i+' · '+(i===0?'All green':i===5?'All red':i===10?'All purple':i<5?i+' red':(i-5)+' purple'),i))
+let counts=[5,0,0],fixed={},lastCount=-1
+const specials=jobs.slice(5)
+const soloConfig=()=>({level:counts[1]+2*counts[2],counts:[...counts],fixed:{...fixed},goals:+$('#rivalGoals').value,
+  priority:$('#priorityGoal').checked,left:[...defaultLeft],extra:$('#boardChoice').value==='owl'?'right':'left'})
+const minimums=()=>coloursOfTiles.map(c=>Object.values(fixed).filter(x=>x===c).length)
+function balance(i,value){
+  const min=minimums()
+  const delta=value-counts[i]
+  counts[i]=value
+  for(let n=0;n<Math.abs(delta);n++){
+    const other=[0,1,2].filter(j=>j!==i)
+    const room=j=>counts[j]-min[j]
+    // Preserve the previously edited count whenever the total permits it.
+    const j=other.filter(k=>delta<0||room(k)>0).sort((a,b)=>Number(a===lastCount)-Number(b===lastCount)||(delta>0?room(b)-room(a):a-b))[0]
+    counts[j]+=delta>0?-1:1
+  }
+}
+function drawDifficulty(){
+  const min=minimums(),free=5-Object.keys(fixed).length
+  coloursOfTiles.forEach((c,i)=>{
+    const el=$('#count-'+c)
+    el.replaceChildren()
+    for(let n=min[i];n<=min[i]+free;n++)el.add(new Option(n,n,false,n===counts[i]))
+  })
+  for(const job of specials)$('#fix-'+job).value=fixed[job]||''
+  $('#fixedActions summary').textContent='Choose specific actions · '+(5-free)+' fixed'
+}
+for(const [i,c] of coloursOfTiles.entries()){
+  const label=make('label','rivalType '+c,c+' +'+i),el=make('select')
+  el.id='count-'+c
+  el.onchange=()=>{balance(i,+el.value);lastCount=i;drawDifficulty();dealPreview()}
+  label.append(el);$('#colourCounts').append(label)
+}
+for(const job of specials){
+  const label=make('label','',soloNames[job]),el=make('select')
+  el.id='fix-'+job
+  el.add(new Option('Random',''))
+  for(const c of coloursOfTiles)el.add(new Option(c[0].toUpperCase()+c.slice(1),c))
+  el.onchange=()=>{
+    delete fixed[job]
+    if(el.value){
+      const i=coloursOfTiles.indexOf(el.value)
+      if(counts[i]===minimums()[i])balance(i,counts[i]+1)
+      fixed[job]=el.value
+    }
+    drawDifficulty();dealPreview()
+  }
+  label.append(el);$('#fixedRows').append(label)
+}
+$('#clearFixed').onclick=()=>{fixed={};drawDifficulty();dealPreview()}
+$('#resetMix').onclick=()=>{lastCount=-1;counts=[5,0,0];$('#clearFixed').click()}
 function prepareSolo(opt){
   $('#playMode').value=opt?'solo':'local'
-  $('#rivalLevel').value=opt?.level??0
+  lastCount=-1
+  counts=opt?.counts?[...opt.counts]:countsForLevel(opt?.level??0)
+  fixed={...opt?.fixed}
+  drawDifficulty()
   $('#rivalGoals').value=opt?.goals??0
   $('#priorityGoal').checked=!!opt?.priority
-  $('#extraArrow').value=opt?.extra||'left'
 }
 function modeFields(){
   const solo=isSolo()
@@ -977,18 +1029,53 @@ function soloPreview(){
   const o=soloConfig()
   if(!isSolo())return
   $('#priorityRow').hidden=!o.goals
-  $('#extraArrowRow').hidden=!['spider','owl'].includes($('#boardChoice').value)
+  $('#levelDisplay').textContent='Difficulty '+o.level+' / 10'
   const mix=lineUp(o,+$('#seed').value)
   const lines=['green','red','purple'].map(c=>jobs.filter(j=>mix[j]===c).map(j=>soloNames[j]).join(', ')).map((s,i)=>s?['Green · ','Red · ','Purple · '][i]+s:'').filter(Boolean)
-  $('#rivalPlan').textContent=lines.join(' / ')+'. '+(o.level<5?'Green discovery, research and guardian tiles skip round V.':'All special actions work in round V.')+(o.goals?' Race the rival to the objectives after its opening move.':'')
+  $('#rivalPlan').textContent=(counts[0]&&counts[2]?'Custom mix · ':'')+lines.join(' / ')
 }
 $('#playMode').onchange=modeFields
-for(const id of ['rivalLevel','rivalGoals','priorityGoal','extraArrow','seed'])$('#'+id).oninput=dealPreview
+for(const id of ['rivalGoals','priorityGoal','seed'])$('#'+id).oninput=dealPreview
 const playingLeaders=()=>$('#roleChoice').value!=='standard'
 const standalone=()=>$('#roleChoice').value==='standalone'
-const rosterOptions=()=>standalone()?missingRoles.slice(0,+$('#count').value===2?2:4):availableRoles(true)
+const rosterOptions=()=>standalone()?missingRoles.slice(0,+$('#count').value===2?2:4):[...availableRoles(true),'Prospector','Traveller']
+let revised={}
+const revisionNames={key:'Stone Key',miner:'Miner',plane:'Crashed plane'}
+function tick(parent,title,on,id,change,partial=false){
+  const label=make('label'),el=Object.assign(make('input'),{type:'checkbox',id,checked:on,indeterminate:partial})
+  el.onchange=()=>change(el.checked)
+  label.append(el,document.createTextNode(title));$(parent).append(label)
+}
+function follow(bit,key){
+  const defaults=replacements(mixDraft)
+  for(const [name,source,group] of [['key',1,'artefacts'],['miner',1,'assistants'],['plane',8,'sites']])
+    if(bit===source&&(!key||key===group))revised[name]=defaults[name]
+}
+function groups(){
+  $('#wholeSets').replaceChildren()
+  setNames.forEach((name,i)=>{
+    const bit=1<<i
+    const keys=Object.keys(sources).filter(k=>sources[k]&bit)
+    const states=keys.map(k=>!!(mixDraft[k]&bit))
+    if(i===1)states.push(includeEncounters)
+    const full=states.every(Boolean),partial=!full&&states.some(Boolean)
+    tick('#wholeSets',name+(partial?' · partial':''),full,'set-'+i,on=>{
+      for(const k of keys)mixDraft[k]=on?mixDraft[k]|bit:mixDraft[k]&~bit
+      if(i===1)includeEncounters=on
+      follow(bit);drawMix();dealPreview()
+    },partial)
+  })
+  $('#replacementRows').replaceChildren()
+  const update=()=>$('#revisions summary').textContent='Replacements · '+Object.values(revised).filter(Boolean).length+' of 3'
+  for(const [k,name] of Object.entries(revisionNames))
+    tick('#replacementRows',name+' · '+(k==='plane'?'Shipment':'Leaders'),revised[k],'rev-'+k,on=>{revised[k]=on;update();dealPreview()})
+  update()
+}
+for(const [id,bits] of [['noSets',0],['allSets',31]])$('#'+id).onclick=()=>{
+  mixDraft=preset(bits);includeEncounters=!!bits;revised=replacements(mixDraft);drawMix();dealPreview()
+}
 function drawMix(){
-  $('#poolChoice').value=presetKey(mixDraft,includeEncounters)
+  groups()
   $('#extraRows').replaceChildren()
   $('#partRows').replaceChildren()
   for(const [target,first,last] of [['partRows',0,3],['extraRows',3,5]]){
@@ -1006,7 +1093,7 @@ function drawMix(){
         input.onchange=()=>{
           if(encounter)includeEncounters=input.checked
           else mixDraft[key]^=bit
-          $('#poolChoice').value=presetKey(mixDraft,includeEncounters)
+          follow(bit,key);groups()
           dealPreview()
         }
         label.append(input)
@@ -1041,7 +1128,9 @@ function dealPreview(){
   })
   const temple=track==='printed'?island+' Temple':(track==='tree'?'Tree':track==='waterfall'?'Waterfall':track==='monkey'?'Monkey':'Lizard')+' Temple · '+island+' island'
   moduleInfo()
-  const content=presetLabel(dealParts(),includeEncounters,true)
+  const defaults=replacements(mixDraft)
+  const changes=Object.keys(revised).filter(k=>defaults[k]!==revised[k]).map(k=>(revised[k]?'Revised ':'Original ')+revisionNames[k])
+  const content=[presetLabel(dealParts(),includeEncounters,true),...changes].join(' · ')
   const staff=$('#staffChoice').selectedOptions[0].text+' moon staff'
   $('#dealPreview').textContent=[...(isSolo()?['Solo · level '+soloConfig().level]:[]),content,temple,staff].join(' · ')+'\n'+seats(players)
 }
@@ -1061,7 +1150,7 @@ function roleFields(){
     label.append(make('span','',draftNames[i]?.trim()||draft[i]))
     if(!simple(role)&&art[roleArt({role})])label.firstChild.prepend(img(roleArt({role}),''))
     select.setAttribute('aria-label','Seat '+(i+1)+' leader')
-    for(const r of allowed)select.add(new Option(r,r,false,r===role))
+    for(const r of allowed)select.add(new Option(r+(simple(r)?' · Simple leader':''),r,false,r===role))
     select.onchange=()=>{
       if(standalone()){roster=fitMissing(i,select.value);roleFields();return}
       const j=roster.indexOf(select.value)
@@ -1090,14 +1179,16 @@ function moduleInfo(){
   const parts=dealParts(),track=selectedTrack(),n=+$('#count').value,staff=$('#staffChoice').value
   const {pool,me,tp}=flags(parts)
   const help=standalone()?'Journalist and Mechanic, plus Prospector or Traveller for seat three and both for four.':
-    playingLeaders()?'Pick any of the eight leaders, even with the base supply.':''
-  const items=40+(parts.items&8?20:0)+(parts.items&16?2:0)+(parts.items&1?18:0)+(parts.items&2?21:0)-(standalone()?2*(n-2):0)
+    playingLeaders()?'Choose any leader. Each simple leader takes two items from the supply.':''
+  const items=40+(parts.items&8?20:0)+(parts.items&16?2:0)+(parts.items&1?18:0)+(parts.items&2?21:0)-(playingLeaders()?2*roster.slice(isSolo()?1:0,n).filter(simple).length:0)
   const artefacts=35+(parts.artefacts&8?30:0)+(parts.artefacts&16?2:0)+(parts.artefacts&1?12:0)+(parts.artefacts&2?13:0)
   $('#poolInfo').textContent=items+' items · '+artefacts+' artefacts · '+idolTotal(parts.idols,track)+' idols'+(includeEncounters?' · Encounters on':'')+'. '+help
   const extra=parts.idols^mixDraft.idols
   $('#minimum').hidden=!extra
   $('#minimum').textContent=extra?'This track needs '+idolMinimum(track,n)+' idols. Adding the '+setNames[Math.log2(extra)]+' idols for this deal.':''
   const notes=[]
+  if(revised.key&&!art['el-artefact-7']||revised.miner&&!art['el-assistant3'])notes.push('Add Expedition Leaders artwork for replacements.')
+  if(revised.plane&&!art['ss-site1-0'])notes.push('Add Surprise Shipment artwork for the revised plane.')
   if(missingPieces('ss',8,parts))notes.push('Add Surprise Shipment.zip in Artwork.')
   if(missingPieces('pr',16,parts))notes.push('Add promo cards.zip in Artwork.')
   if((tp&&missingTP(parts))||['owl','spider'].includes(track)&&!art['tp-'+track])notes.push('Add the Twisted Paths artwork for all pictures.')
@@ -1107,13 +1198,6 @@ function moduleInfo(){
   $('#meInfo').hidden=!notes.length
   $('#staffInfo').textContent=staffRule(staff)
   if(pool==='el'&&missingCommon(parts)||staff==='red'&&!art['el-staff'])$('#staffInfo').textContent+=' Add the Expedition Leaders pack in Artwork for all pictures.'
-}
-$('#poolChoice').onchange=()=>{
-  const bits=presetKeys.indexOf($('#poolChoice').value)
-  mixDraft=preset(bits)
-  includeEncounters=!!(bits&2)
-  drawMix()
-  dealPreview()
 }
 $('#trackChoice').onchange=()=>{boardInfo();dealPreview()}
 $('#roleChoice').onchange=roleFields
@@ -1170,10 +1254,11 @@ $('#new').onclick=()=>{
   draftNames=game.players.map(p=>p.rival?'':p.name||'')
   draft=[...state.order,...colours.filter(c=>!state.order.includes(c))]
   mixDraft={...partsFor(game.options)}
+  revised={...(game.options.replacements??replacements(mixDraft))}
   includeEncounters=!!game.options.encounters
   drawMix()
   $('#mix').open=presetKey(mixDraft,includeEncounters)==='custom'
-  $('#roleChoice').value=game.options.leaders.some(simple)?'standalone':game.options.leaders.some(Boolean)?'leaders':'standard'
+  $('#roleChoice').value=!game.solo&&missingLineup(game.options.leaders)?'standalone':game.options.leaders.some(Boolean)?'leaders':'standard'
   $('#count').value=state.n
   roster=game.options.leaders.some(Boolean)?[...game.options.leaders]:[...rosterOptions()]
   $('#staffChoice').value=game.options.staff
@@ -1191,7 +1276,7 @@ $('#random').onclick=()=>{$('#seed').value=crypto.getRandomValues(new Uint32Arra
 $('#options').onsubmit=e=>{
   e.preventDefault()
   const n=+$('#count').value,s=+$('#seed').value,order=draft.slice(0,n)
-  const config={parts:dealParts()}
+  const config={parts:dealParts(),replacements:{...revised}}
   if(playingLeaders())config.leaders=isSolo()?[null,roster[1]]:roster.slice(0,n)
   if(isSolo())config.solo=soloConfig()
   if(includeEncounters)config.encounters=true
@@ -1219,13 +1304,6 @@ $('#art').onclick=$('#load').onclick=e=>{
 }
 render()
 initArt(key,()=>{render();focusView()})
-initTwisted({make,button,img,inspect,draft:()=>{
-  const n=+$('#count').value
-  const config={parts:mixDraft,staff:$('#staffChoice').value,encounters:includeEncounters}
-  if(playingLeaders())config.leaders=isSolo()?[null,roster[1]]:roster.slice(0,n)
-  if(isSolo())config.solo=soloConfig()
-  return {n,seed:+$('#seed').value,order:draft.slice(0,n),config}
-}})
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').then(async registration=>{
     const report=()=>{

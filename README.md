@@ -1,18 +1,25 @@
-# Arnak Offline · 1.26.0
+# Arnak Offline · 1.27.0
 
 Play solo against an automated rival or control two to four local expeditions on one device. The app runs locally after the first online visit.
 
-## Update from 1.25.0
+## Update from 1.26.0
 
-1. Extract **Arnak-Offline-1.26.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
-2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.26.0** and **Offline ready**. Existing games retain their original settings and components.
+1. Extract **Arnak-Offline-1.27.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
+2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.27.0** and **Offline ready**. Existing games retain their original settings and components.
 3. Keep your existing artwork. If a pack is missing, the banner names it and takes you to the relevant import.
+
+## Changes in 1.27.0
+
+- Tick whole expansions in **Game content**. A partial tick means some components are included. Open **Customise components** to fine-tune the mix. **Base only** and **All sets** reset the supply and its replacements.
+- **Replacements** switches Stone Key, the miner and the crashed plane independently. The matching set or category sets the default when you toggle it. Make individual changes afterwards. Each deal contains exactly one version of each component.
+- **Choose from all leaders** offers the Prospector and Traveller as simple leaders at any player count, including solo. Each takes two starting items out of the market supply. The dedicated Missing Expedition line-up still follows the booklet.
+- **Solo** lets you combine all three colours, fix any actions and randomise the rest. Owl uses the right arrow and Spider the left for new games. Existing saves keep their original choices. Select either temple directly under **Island**.
 
 ## Changes in 1.26.0
 
 - **New setup → Play mode → Solo · Rival expedition** adds a five-round opponent on all eight research tracks. Play with a standard expedition or a full leader, choose difficulty 0–10 and optionally race for Rival Objectives.
 - Reveal one action at a time and inspect the result before taking your turn. After passing, resolve the rest individually or together. The rival board keeps a round-by-round history.
-- **Artwork → Solo rival** accepts **rival.zip** for 27 images. Select the original **Twisted Paths.zip** alongside it for 29 including both temple actions. The app mirrors the left back for right arrows. The ten standard directions follow the supplied filenames. The extra Spider or Owl action defaults to left and can be changed in setup.
+- **Artwork → Solo rival** accepts **rival.zip** for 27 images. Select the original **Twisted Paths.zip** alongside it for 29 including both temple actions. The app mirrors the left back for right arrows. The ten standard directions follow the supplied filenames. The extra temple directions are confirmed in 1.27.0.
 
 See the [solo guide](SOLO.md) for difficulty, arrow assignments, scoring, rule interpretations and checks.
 
@@ -33,7 +40,7 @@ In **Artwork**, add your original **Surprise Shipment.zip** and **promo cards.zi
 
 ### Surprise Shipment and promo cards
 
-Open **New setup → Game content**. **Base + Shipment + promos** adds only the two new sets to the base game. **All expansions** includes Surprise Shipment and leaves the promos out. **All sets** includes both. To make your own mix, open **Customise components**. The second table has separate item, artefact and site choices. Leaders, island, track and staff stay independent. An existing game keeps the supply it started with.
+Open **New setup → Game content**. Tick **Surprise Shipment** and **Promo cards** to add these sets to the base game. **All sets** includes both. To make your own mix, open **Customise components**. The second table has separate item, artefact and site choices. Leaders, island, track and staff stay independent. An existing game keeps the supply it started with.
 
 | Addition | Items | Artefacts | Sites |
 | --- | ---: | ---: | --- |
@@ -55,7 +62,7 @@ The supplied Surprise Shipment booklet, promo guide and card faces are the refer
 ### Choose the components
 
 1. Under **New setup → Game content**, start with **Base only**, a combination of sets or **All sets**. This changes the shared supply. Player boards, island, track and moon staff are separate choices.
-2. Open **Customise components** to add or remove a set’s items, artefacts, sites, guardians, assistants, idols or research bonuses. Items and artefacts form the market. A dash means that set has no additions in the category. The Missing Expedition sites include their encounter decks. The usual replacement rules for the Stone Key and assistant apply only to their own categories.
+2. Open **Customise components** to add or remove a set’s items, artefacts, sites, guardians, assistants, idols or research bonuses. Items and artefacts form the market. A dash means that set has no additions in the category. The Missing Expedition sites include their encounter decks. Open **Replacements** to change individual versions.
 3. For a base market with leaders, keep **Base only**, choose **Player boards → Choose from all leaders** and assign a different leader to each seat. For example, the Captain and Journalist can play together with the original cards. The separate **Missing Expedition line-up** preserves the restricted extra seats.
 4. Bird and Snake support their own printed track or any of the four overlays. Spider and Owl use their own printed tracks. Keep the selected supply or use the Twisted Paths preset for the full expansion.
 5. Check the summary before dealing. If the track needs more idols, setup names the extra set it will use. This only adds that set’s idols. Lizard needs 20, Tree needs 16 plus two per seat, Spider reserves one per seat beyond the first 16, and Owl needs 23, 24 or 25 for two, three or four seats. Owl excludes four incompatible Missing Expedition idols. You can tick a different combination that supplies enough idols. The saved position records the actual mix.
@@ -125,13 +132,6 @@ Choose **New setup → Game content → Supply preset → Base + Twisted Paths**
 - **Ten idols and six research bonuses.** The new choices include taking a coin or compass, refreshing a spent guardian boon and copying a silver assistant. See the [component counts](ROADMAP.md#twisted-paths).
 
 The shared supply is optional on every island. The printed boards retain their own dark tablets, lanterns and temple pieces where applicable.
-
-## Twisted Paths previews
-
-- **Preview both temples.** In **New setup**, choose the number of expeditions, colours, supply and seed, then select **Preview Spider and Owl Temples**. Switch between Spider Temple and Owl Temple. Each preview uses its own printed track. The preview leaves your current game and saved position alone.
-- **Inspect the starting pieces.** Jump to **Island** or **Research**, pinch to zoom, tap a piece to inspect it or hide the pieces to see the printed board. Numbers indicate stack sizes. Face-down stacks show only their backs. **Fit** restores the whole board.
-- **Check the supply.** The preview uses the selected supply, including any extra idols needed by that board. See the [component counts](ROADMAP.md#twisted-paths). In **Artwork**, browse the new board and assistant images and flip them to inspect the other side.
-- **Back** returns to the setup picker without dealing.
 
 ## Cancelling a move
 
@@ -267,7 +267,7 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 ## Release checks
 
-Run `node --test` in the merged folder with Node 22 or later. The 2,762 tests include 552 combinations of content and settings with Twisted Paths off, the same 552 with it on and 84 games on each of Spider Temple and Owl Temple. The original combined review covers 1,364 five-round games including additional scenarios. The independent supply tests add 24 five-round games and 456 initial deals across eight tracks. It checks staged discoveries, undo limits and final saves. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
+Run `node --test` in the merged folder with Node 22 or later. The 2,793 tests include 552 combinations of content and settings with Twisted Paths off, the same 552 with it on and 84 games on each of Spider Temple and Owl Temple. The original combined review covers 1,364 five-round games including additional scenarios. The independent supply tests add 24 five-round games and 456 initial deals across eight tracks. It checks staged discoveries, undo limits and final saves. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
 
 The 1.24.0 checks add 96 five-round games across all eight tracks, plus 72 tests covering the supplied cards, site effects, setup, scoring and saves. The Runes checks exercise the other market cards and all eight leaders in controlled positions. These checks do not exhaust every possible combination of effects.
 
@@ -279,7 +279,8 @@ The Twisted Paths tests cover component quantities, assistant faces, payments, d
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
-| 1.26.0 | Solo rival on eight tracks, Purple Actions, Rival Objectives, mirrored decision arrows and rival history | Apply over 1.25.0 |
+| 1.27.0 | Whole sets, three independent replacements, simple leaders at every count, confirmed temple arrows and mixed rival actions | Apply over 1.26.0 |
+| 1.26.0 | Solo rival on eight tracks, Purple Actions, Rival Objectives, mirrored decision arrows and rival history | Required baseline for 1.27.0 |
 | 1.25.0 | Cross-expansion review, copied effects, editable travel payments, discard protection and Shipping Crate undo | Required baseline for 1.26.0 |
 | 1.24.0 | Surprise Shipment, four promo cards, mixed payments, original ZIP imports and independent setup | Required baseline for 1.25.0 |
 | 1.23.0 | Independent supplies and leaders, live board viewer, payment icons, research markers and combined review | Required baseline for 1.24.0 |

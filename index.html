@@ -10,7 +10,7 @@
 <title>Arnak Offline · Bird Temple</title>
 </head>
 <body>
-<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 1.26.0</small><h1>Bird Temple</h1></div></div><span id="network" role="status">Connecting…</span>
+<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 1.27.0</small><h1>Bird Temple</h1></div></div><span id="network" role="status">Connecting…</span>
 <button id="toolsToggle" aria-expanded="false" aria-controls="tools">Menu</button>
 <div class="tools" id="tools"><button id="saveMenu">Saves</button><button id="art">Artwork</button><button class="gold" id="new">New setup</button></div></header>
 <div id="saveNotice" role="alert" hidden></div>
@@ -40,7 +40,7 @@
 <div class="checkButtons"><button id="cancelReveal" autofocus>Cancel</button><button id="acceptReveal" class="gold">Reveal</button></div>
 </dialog>
 <dialog id="saves" aria-labelledby="saveTitle">
-<small>ARNAK OFFLINE &nbsp; / &nbsp; 1.26.0</small><h2 id="saveTitle">Saves</h2>
+<small>ARNAK OFFLINE &nbsp; / &nbsp; 1.27.0</small><h2 id="saveTitle">Saves</h2>
 <p id="updateHint" hidden>Update ready. Close all Arnak windows and reopen the app to finish updating.</p>
 <div class="saveBlock">
 <strong id="currentGame"></strong>
@@ -57,36 +57,40 @@
 <small>ARNAK OFFLINE</small><h2>New setup</h2>
 <label>Play mode<select id="playMode"><option value="local">Local · 2–4 expeditions</option><option value="solo">Solo · Rival expedition</option></select></label>
 <fieldset id="soloOptions" class="setupSection" hidden><legend>Rival expedition</legend>
+<div class="setupHeading"><strong id="levelDisplay" aria-live="polite"></strong><button type="button" id="resetMix">Reset</button></div>
+<div id="colourCounts"></div>
+<p class="sub">Five actions in total. Changing a count adjusts the others. Fixed actions keep their colours.</p>
+<details id="fixedActions"><summary>Choose specific actions</summary>
+<p class="sub">Choosing a colour reserves a slot and adds one if needed. Random fills the remaining slots using the deal seed.</p><div id="fixedRows"></div>
+<button type="button" id="clearFixed">Set all to random</button></details>
+<p id="rivalPlan" class="sub"></p>
 <div class="setupGrid">
-<label>Difficulty<select id="rivalLevel"></select></label>
 <label>Rival objectives<select id="rivalGoals"><option value="0">Off</option><option value="2">2 per round</option><option value="3">3 per round</option><option value="4">4 per round</option></select></label>
 </div>
 <label id="priorityRow" hidden><input type="checkbox" id="priorityGoal"> First objective worth 4 VP</label>
-<p id="rivalPlan" class="sub"></p>
-<label id="extraArrowRow">Extra temple tile arrow<select id="extraArrow"><option value="left">Left</option><option value="right">Right</option></select></label>
 <details><summary>Decision arrows</summary>
 <p class="sub">Left · Compass, arrowhead, discovery, guardian and artefact.</p>
 <p class="sub">Right · Coin, tablet, jewel, research and item.</p>
+<p class="sub">Owl · Right. Spider · Left.</p>
 <p class="sub">The next tile’s back breaks ties. For the last tile, use the back of the first tile played.</p>
 </details>
 </fieldset>
 <fieldset class="setupSection"><legend>Game content</legend>
+<div class="setupHeading"><strong>Base game +</strong><button id="noSets" type="button">Base only</button><button id="allSets" type="button">All sets</button></div>
+<div id="wholeSets" class="checkGrid"></div>
 <div class="setupGrid">
-<label>Supply preset<select id="poolChoice">
-<option value="base">Base only</option><option value="el">Base + Leaders</option><option value="me">Base + Missing Expedition</option><option value="tp">Base + Twisted Paths</option>
-<option value="both">Base + Leaders + Missing Expedition</option><option value="eltp">Base + Leaders + Twisted Paths</option><option value="metp">Base + Missing Expedition + Twisted Paths</option>
-<option value="trio">Base + Leaders + Missing Expedition + Twisted Paths</option>
-<option value="ss">Base + Surprise Shipment</option><option value="pr">Base + promos</option>
-<option value="extras">Base + Shipment + promos</option><option value="expansions">All expansions</option>
-<option value="all">All sets</option><option value="custom" disabled>Custom mix</option></select></label>
+
 <label>Player boards<select id="roleChoice"><option value="standard">Standard</option><option value="leaders">Choose from all leaders</option><option value="standalone">Missing Expedition line-up</option></select></label>
 </div>
 <details id="mix"><summary>Customise components</summary>
 <p class="sub">Start with the base game. Tick the extras to include. Items and artefacts form the market.</p>
 <table><thead><tr><th>Component</th><th>Exp.<br>Leaders</th><th>Missing<br>Exp.</th><th>Twisted<br>Paths</th></tr></thead><tbody id="partRows"></tbody></table>
 <table><thead><tr><th>Component</th><th>Surprise<br>Shipment</th><th>Promo<br>cards</th></tr></thead><tbody id="extraRows"></tbody></table>
-<p class="sub">Shipment sites replace the crashed plane and add two level II tiles. Missing Expedition sites include five sites and their 48 encounter cards.</p>
-</details><p class="sub" id="poolInfo"></p><p class="sub" id="meInfo" hidden></p>
+<p class="sub">Shipment sites add two level II tiles. Missing Expedition sites include five sites and their 48 encounter cards.</p>
+</details>
+<details id="revisions"><summary>Replacements</summary>
+<p class="sub">Tick to use the revised component. Untick for the original. Selecting a set resets its replacements.</p>
+<div class="checkGrid" id="replacementRows"></div></details><p class="sub" id="poolInfo"></p><p class="sub" id="meInfo" hidden></p>
 </fieldset>
 <fieldset class="setupSection"><legend>Board and expeditions</legend>
 <div class="setupGrid">
@@ -96,7 +100,6 @@
 <label>Expeditions<select id="count"><option>2</option><option>3</option><option>4</option></select></label>
 <label>Moon staff<select id="staffChoice"><option value="standard">Standard</option><option value="red">Red</option></select></label>
 </div><p class="sub" id="boardInfo"></p><p id="minimum" class="flag" role="status" hidden></p><p class="sub" id="staffInfo"></p>
-<button type="button" class="wide" id="showTwisted">Preview Spider and Owl Temples</button>
 </fieldset>
 <fieldset class="setupSection"><legend>Seats</legend>
 <p id="seatHint">Choose colours in clockwise order. Leave names blank to use the colours. Dealing replaces the current game.</p>
@@ -110,15 +113,6 @@
 <output id="dealPreview" aria-label="Deal summary"></output>
 <div class="row setupActions"><button type="button" id="random">Random seed</button><button type="button" data-close>Cancel</button><button class="gold">Deal</button></div>
 </form>
-</dialog>
-<dialog id="tpPreview" aria-labelledby="tpTitle">
-<div class="artTop"><h2 id="tpTitle">Twisted Paths</h2><button data-close>Back</button></div>
-<div class="tpTabs"><button data-side="spider">Spider Temple</button><button data-side="owl">Owl Temple</button></div>
-<p class="sub" id="tpMeta"></p>
-<div id="tpTools"><button data-region="fit">Fit</button><button data-region="island">Island</button><button data-region="research">Research</button><button data-region="zoom">Zoom</button><button id="tpPieces">Hide pieces</button></div>
-<div id="tpSurface"></div>
-<div id="tpFacts"></div>
-<p class="sub">Back returns to your setup. Choose Spider Temple or Owl Temple in the island picker to play. Your current game stays in place.</p>
 </dialog>
 <dialog id="import" aria-labelledby="importTitle">
 <div class="artTop"><h2 id="importTitle">Artwork</h2><button data-close>Close</button></div>
