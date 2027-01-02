@@ -46,7 +46,7 @@ function finish(g){
 import {preset} from '../engine/modules.mjs'
 import {shipmentCards} from '../engine/shipment.mjs'
 import {finalResults} from '../engine/scoring.mjs'
-import {reviewStep} from '../turn-review.mjs'
+import {reviewStep,turnHistory} from '../turn-review.mjs'
 const promo='pr-artefact-1'
 function row(g,id){
  const deck=allCards[id].type==='item'?g.items:g.artefacts
@@ -311,5 +311,130 @@ test('Runes can inspect all eight leaders and skip unavailable board powers',()=
        assert.equal(copied.players[1].deck[0].id,c.id)
      }
    }
+ }
+})
+
+import {ensureParts} from '../engine/modules.mjs'
+import {unpickPayment,paymentStep} from '../payment-picker.mjs'
+test('Surveyor’s Set reduces compass cost alone, including three-icon Spider travel',()=>{
+ for(const [board,i,cost] of [['snake',5,'compass boot boot'],['owl',4,'compass coin coin boot boot'],
+    ['spider',3,'compass boot boot'],['spider',11,'compass compass compass compass boot car ship']]){
+   const h=play(fresh(board,{parts:ensureParts(preset(31),board,2)}),item(18))
+   const trips=choices(h).filter(a=>a.trip?.target.type==='site'&&a.trip.target.i===i)
+   assert.ok(trips.length)
+   for(const {trip} of trips)assert.equal(trip.target.cost,cost)
+ }
+})
+test('Copied Metal Detector offers coins or a discount with all three Tribute splits',async()=>{
+ const g=fresh('bird',{parts:preset(31)})
+ row(g,item(10));row(g,art(8))
+ const h=play(g,'el-item-0')
+ assert.equal(active(pick(h,/Metal Detector.*gain/)).coin,12)
+ const d=pick(h,/Metal Detector.*buy/)
+ const pay=pick(d,/Grand Tribute/)
+ assert.equal(pay.pending.cost,2)
+ assert.equal(reviewStep(d,pay,choices(d)[0].id).lock,false)
+ const restored=(await readSave(new Blob([await exportSave(pos(pay))]))).game
+ assert.equal(choices(restored).length,3)
+ for(const [i,a] of choices(restored).entries()){
+   const paid=step(restored,a.id),p=active(paid)
+   assert.deepEqual([p.coin,p.compass],[9-i,7+i])
+   finish(paid)
+ }
+})
+test('Tool Box can copy either side of the pass decision for both timepieces',()=>{
+ for(const [id,key] of [['item-0-22','coin'],['item-2-9','compass']]){
+   const g=fresh('bird',{parts:preset(31)})
+   row(g,id)
+   const h=play(g,'el-item-0'),normal=pick(h,/Copy (Watch|Chronometer)/)
+   assert.ok(!normal.forcePass)
+   assert.deepEqual([active(normal).coin,active(normal).compass],key==='coin'?[11,9]:[10,10])
+   const last=pick(h,/pass for this round/)
+   assert.ok(last.forcePass)
+   assert.equal(active(last)[key],12)
+   assert.deepEqual(step(last,'end').passed,[0])
+ }
+})
+test('Runes copying Tool Box exile only the Runes and do not reveal the same deck twice',()=>{
+ const g=fresh('bird',{parts:preset(31)}),owner=g.players[1]
+ row(g,'item-2-13')
+ owner.deck.push(takeCard(g,'el-item-0'))
+ const order=owner.deck.map(c=>c.id)
+ const seen=pick(play(g,promo),/Inspect/)
+ const selected=pick(seen,/Tool Box/)
+ const again=choices(selected).find(a=>a.label==='Choose another card')
+ const returned=step(selected,again.id)
+ assert.equal(reviewStep(selected,returned,again.id).lock,false)
+ const box=pick(pick(returned,/Tool Box/),/Copy/)
+ const target=choices(box).find(a=>a.image==='item-2-13')
+ const done=finish(step(box,target.id))
+ assert.ok(done.exile.includes(promo))
+ assert.ok(done.market.includes('item-2-13'))
+ assert.deepEqual(done.players[1].deck.map(c=>c.id),['el-item-0',...order.slice(0,-1)])
+})
+test('A suspended compulsory discard reserves the last hand card even inside an exile choice',async()=>{
+ const g=fresh(),p=active(g)
+ p.play.push(...p.hand.splice(0))
+ for(const id of ['assistant4','assistant5']){
+   const s=g.assistants.find(a=>a.includes(id))
+   s.splice(s.indexOf(id),1)
+   p.assistants.push({id,gold:false,used:false})
+ }
+ const due=pick(step(g,'assist:assistant5'),/Draw a card/)
+ assert.equal(due.pending.op,'mustDiscard')
+ const h=step(due,'assist:assistant4')
+ assert.ok(!choices(h).some(a=>a.zone==='hand'))
+ const next=step(h,choices(h).find(a=>a.zone==='play').id)
+ const restored=(await readSave(new Blob([await exportSave(pos(next))]))).game
+ assert.equal(restored.pending.op,'mustDiscard')
+ assert.equal(choices(restored).length,1)
+ assert.equal(active(finish(restored)).hand.length,0)
+})
+test('Identical ship boons can be spent independently, including discounted trips',()=>{
+ const g=fresh()
+ for(const id of ['guardian3','guardian9'])win(g,id)
+ const ids=payments(g,{cost:'ship'}).flatMap(o=>o.ids).filter(id=>id.startsWith('guardian'))
+ assert.deepEqual(ids,['guardian3','guardian9'])
+ const h=play(g,item(18))
+ const trips=choices(h).filter(a=>a.trip?.pay.ids.join()==='guardian3')
+ assert.ok(trips.length)
+ for(const {trip:{target:t}} of trips){
+   const b=choices(h).find(a=>a.trip?.pay.ids.join()==='guardian9'&&a.trip.target.type===t.type&&a.trip.target.i===t.i)
+   assert.ok(b)
+   assert.deepEqual(active(step(h,b.id)).won.map(w=>w.used),[false,true])
+ }
+})
+test('Changing one travel source keeps the others and closes gaps in pilot numbers',()=>{
+ const chosen=Object.freeze(['pilot0','guardian9','pilot1'])
+ const kept=unpickPayment(chosen,'pilot0')
+ assert.deepEqual(kept,['guardian9','pilot0'])
+ const row={pay:{ids:['guardian9','pilot0','pilot1']}}
+ assert.deepEqual(paymentStep([row],kept).next,['pilot1'])
+ assert.deepEqual(paymentStep([row],[...kept,'pilot1']).ready,[row])
+ assert.deepEqual(unpickPayment(chosen,'guardian9'),['pilot0','pilot1'])
+})
+test('Shipping Crate can undo a visible purchase but protects every hidden bottom draw',()=>{
+ for(const mode of ['buy','skip','netLeave','netMove']){
+   const g=fresh(),history=turnHistory()
+   row(g,item(9))
+   if(mode.startsWith('net'))active(g).net=true
+   let state=play(g,item(15))
+   function run(re){
+     const cmd=choices(state).find(a=>re.test(a.label)).id
+     const next=step(state,cmd)
+     const review=reviewStep(state,next,cmd,history)
+     history.record(state,review)
+     state=next
+     return review
+   }
+   run(mode==='skip'?/Skip/:/Llama/)
+   if(mode.startsWith('net'))run(mode==='netLeave'?/Leave at the bottom/:/on top/)
+   const before=state
+   const draw=run(/Draw bottom/)
+   const hidden=mode==='skip'||mode==='netMove'
+   assert.equal(draw.lock,hidden,mode)
+   assert.equal(!!draw.ask,hidden)
+   assert.equal(history.undo(),hidden?undefined:before)
+   assert.ok(reviewStep(before,state,'draw',turnHistory()).lock)
  }
 })

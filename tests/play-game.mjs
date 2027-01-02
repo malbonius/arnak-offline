@@ -78,7 +78,7 @@ function verify(g){
 }
 // Reusable seeded playthrough. The same independent inventory and score checks
 // apply to historic deals and the combined expansion review.
-export async function playGame({n,seed,board,options,variant,series}){
+export async function playGame({n,seed,board,options,variant,series,interrupts=false}){
  const order=Array.from({length:n},(_,i)=>colours[(i+seed+variant)%4])
  let x=seed+1234,g=start(n,seed,order,board,options)
  if(series==='combined'){
@@ -100,7 +100,7 @@ export async function playGame({n,seed,board,options,variant,series}){
    let command
    if(g.pending){
      const decisions=opts.filter(a=>!a.free)
-     command=pick(decisions).id
+     command=pick(interrupts&&free.length&&next()<.23?free:decisions).id
    }else if(free.length&&next()<.55)command=pick(free).id
    else if(g.main)command='end'
    else{
