@@ -38,7 +38,7 @@ for(const n of [2,3,4]){
 }
 test('Reject incompatible combinations',()=>{
  const parts=preset(0)
- for(const config of [{parts,track:'tree'},{parts,leaders:['Traveller','Explorer']},{parts:{...parts,items:4}},{parts,track:'owl'}]){
+ for(const config of [{parts,track:'tree'},{parts,leaders:['Traveller','Traveller']},{parts:{...parts,items:4}},{parts,track:'owl'}]){
   assert.throws(()=>setup(2,1,undefined,undefined,'bird',config))
  }
  assert.throws(()=>setup(2,1,undefined,undefined,'owl',{parts:preset(7),track:'tree'}))
