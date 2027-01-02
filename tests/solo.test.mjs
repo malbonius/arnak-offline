@@ -197,3 +197,12 @@ test('The named backs in rival.zip agree with every face at all eleven levels',(
  }
  assert.equal(seen.size,20)
 })
+
+test('Starting notebook follows purple actions even in low-level mixes and legacy saves',async()=>{
+ const {rivalNotebook}=await import('../engine/solo.mjs')
+ for(let level=0;level<=10;level++)assert.equal(rivalNotebook(solo(level)),level>5)
+ for(let red=0;red<=5;red++)for(let purple=0;purple<=5-red;purple++){
+   const options={...solo(red+purple*2),counts:[5-red-purple,red,purple],fixed:{}}
+   assert.equal(rivalNotebook(options),Object.values(lineUp(options,42)).includes('purple'))
+ }
+})
