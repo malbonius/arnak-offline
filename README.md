@@ -1,12 +1,33 @@
-# Arnak Offline · 1.23.0
+# Arnak Offline · 1.24.0
 
 Play two to four expeditions on the same device. The app runs locally after the first online visit.
 
-## Update from 1.22.0
+## Update from 1.23.0
 
-1. Extract **Arnak-Offline-1.23.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
-2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.23.0** and **Offline ready**. Existing games retain their original settings and components.
-3. If **Artwork → Twisted Paths** already shows **40 / 40 images**, your artwork is ready. Otherwise add **Arnak-Artwork-Twisted-Paths-v1.zip** or the original **Twisted Paths.zip** once on this device. The other packs are unchanged.
+1. Extract **Arnak-Offline-1.24.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
+2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.24.0** and **Offline ready**. Existing games retain their original settings and components.
+3. In **Artwork**, add your original **Surprise Shipment.zip** and **promo cards.zip** under their matching headings. Select each ZIP once without extracting it. Look for **53 / 53** and **4 / 4**. You can skip a set you do not use. All four earlier imports stay in place.
+
+## Changes in 1.24.0
+
+### Surprise Shipment and promo cards
+
+Open **New setup → Game content**. **Base + Shipment + promos** adds only the two new sets to the base game. **All expansions** includes Surprise Shipment and leaves the promos out. **All sets** includes both. To make your own mix, open **Customise components**. The second table has separate item, artefact and site choices. Leaders, island, track and staff stay independent. An existing game keeps the supply it started with.
+
+| Addition | Items | Artefacts | Sites |
+| --- | ---: | ---: | --- |
+| Surprise Shipment | 20 | 30 | Two extra level II sites and a revised level I crashed plane |
+| Promo cards | 2 | 2 | None |
+
+- The revised crashed plane replaces the original. Choose a coin and two compasses or gain an item. Both new level II sites let you recover an idol from a slot. You can use a newly collected idol before resolving this effect.
+- Tribute Altars show every affordable split of coins and compasses after discounts. Ominous artefacts score negative points. Exiling one yourself, including with Shovel, triggers its penalty. The moon staff clearing a card does not.
+- Crossbow gives a separate choice of exile or compass for each qualifying guardian, up to three. Soothsayer’s Runes can copy the parts of a starter that work on your own board. These are the agreed table rulings.
+- Confirm before looking at an opponent’s deck. Choose a card to put on top even if you decline to copy it. The rest stay in order. A copied instruction to exile the card exiles the Runes. Travel symbols do not transfer.
+- Rat returns an archaeologist from camp. Saxophone copies up to three different visible silver assistant effects. Alicorn costs a coin to overcome a guardian and leaves its boon spent.
+- Waystones swaps the site tiles. Workers, guardians and other pieces stay in their spaces. Fancy Tea Set wins a points tie if you still own it at scoring.
+- Additional main actions keep leftover travel and delay the market refill until the turn ends. You can decline the extra action without passing for the whole round.
+
+The supplied Surprise Shipment booklet, promo guide and card faces are the references for this release. The app update contains no private scans.
 
 ## Changes in 1.23.0
 
@@ -193,7 +214,7 @@ Bow and Arrows counts the temple guardian only after you defeat it. A spent Expl
 
 ## Private artwork packs
 
-Only publish the app update on GitHub. Keep the following four files private. Select each ZIP directly in the app, without extracting it. Import once per browser profile and device. Closing and reopening the app offline should show the same counts.
+Only publish the app update on GitHub. Keep the following six files private. Select each ZIP directly in the app, without extracting it. Import once per browser profile and device. Closing and reopening the app offline should show the same counts.
 
 | Artwork section | File | Complete |
 | --- | --- | ---: |
@@ -201,6 +222,8 @@ Only publish the app update on GitHub. Keep the following four files private. Se
 | Expedition Leaders | Arnak-Artwork-Expedition-Leaders-v1.zip | 123 images |
 | The Missing Expedition | Arnak-Artwork-Missing-Expedition-v2.zip | 162 images |
 | Twisted Paths | Arnak-Artwork-Twisted-Paths-v1.zip | 40 images |
+| Surprise Shipment | Surprise Shipment.zip | 53 images |
+| Promo cards | promo cards.zip | 4 images |
 
 These are image counts. A two-sided tile has two images. Identical repeated components can use the same picture. The Expedition Leaders pack includes the new day tents, the extra idol faces and the six portraits. No extra import is needed.
 
@@ -222,7 +245,9 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 ## Release checks
 
-Run `node --test` in the merged folder with Node 22 or later. The 2,151 tests include 552 combinations of content and settings with Twisted Paths off, the same 552 with it on and 84 games on each of Spider Temple and Owl Temple. The original combined review covers 1,364 five-round games including additional scenarios. The independent supply tests add 24 five-round games and 456 initial deals across eight tracks. It checks staged discoveries, undo limits and final saves. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
+Run `node --test` in the merged folder with Node 22 or later. The 2,319 tests include 552 combinations of content and settings with Twisted Paths off, the same 552 with it on and 84 games on each of Spider Temple and Owl Temple. The original combined review covers 1,364 five-round games including additional scenarios. The independent supply tests add 24 five-round games and 456 initial deals across eight tracks. It checks staged discoveries, undo limits and final saves. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
+
+The 1.24.0 checks add 96 five-round games across all eight tracks, plus 72 tests covering the supplied cards, site effects, setup, scoring and saves. The Runes checks exercise the other market cards and all eight leaders in controlled positions. These checks do not exhaust every possible combination of effects.
 
 The Twisted Paths tests cover component quantities, assistant faces, payments, discoveries, saves, hidden information, setup previews and offline files. The browser checks use Chromium with emulated touch and screen sizes. They do not cover physical devices.
 
@@ -230,7 +255,8 @@ The Twisted Paths tests cover component quantities, assistant faces, payments, d
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
-| 1.23.0 | Independent supplies and leaders, live board viewer, payment icons, research markers and combined review | Apply over 1.22.0 |
+| 1.24.0 | Surprise Shipment, four promo cards, mixed payments, original ZIP imports and independent setup | Apply over 1.23.0 |
+| 1.23.0 | Independent supplies and leaders, live board viewer, payment icons, research markers and combined review | Required baseline for 1.24.0 |
 | 1.22.0 | Owl Temple, secret passages, lanterns, tile purchases and scoring | Required baseline for 1.23.0 |
 | 1.21.0 | Spider Temple, dark tablet payments, five altars and bridge guide | Required baseline for 1.22.0 |
 | 1.20.0 | Shared Twisted Paths sites, guardians, assistants, idols and research bonuses | Required baseline for 1.21.0 |

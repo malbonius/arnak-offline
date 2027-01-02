@@ -15,6 +15,7 @@ export function headline({winners}){
 }
 function reasonText({contenders,ranked,reason,winners}){
  const best=ranked[0]
+ if(reason==='tea')return 'Tied on points. '+playerLabel(best)+' owns Fancy Tea Set and wins the tie.'
  if(reason==='points')return 'Winning margin · '+(best.total-ranked[1].total)+' VP'
  if(reason==='arrival')return 'Tied on points. '+playerLabel(best)+' reached the Lost Temple first among the tied expeditions.'
  const scores=contenders.map(s=>playerLabel(s)+' '+s.research).join(' · ')

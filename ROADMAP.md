@@ -1,6 +1,6 @@
 # Arnak Offline · Expansion roadmap
 
-**Current version — 1.23.0.** Both sides of Twisted Paths are playable. The combined review and independent component setup are complete. The shared Twisted Paths components also work on the six earlier tracks. Tree Temple, Waterfall Temple, Monkey Temple and Lizard Temple work on Bird and Snake with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist and Mechanic to the original six. It also has a standalone setup with the Prospector and Traveller for extra seats. The printed tracks and base-only setup remain available.
+**Current version — 1.24.0.** Surprise Shipment and the four supplied promos are playable. Both sides of Twisted Paths are playable. The combined review and independent component setup are complete. The shared Twisted Paths components also work on the six earlier tracks. Tree Temple, Waterfall Temple, Monkey Temple and Lizard Temple work on Bird and Snake with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist and Mechanic to the original six. It also has a standalone setup with the Prospector and Traveller for extra seats. The printed tracks and base-only setup remain available.
 
 **Expedition Leaders review — delivered.** All 72 expanded configurations completed five rounds. See the [release review](EXPEDITION-LEADERS.md#180--release-review) for test coverage, device limitations and two provisional Lizard Temple interpretations.
 
@@ -67,9 +67,15 @@ All 84 Owl Temple simulations reached final scoring. Focused tests cover bridge 
 
 The review covered 2,151 tests, including custom deals at two, three and four seats across all eight tracks, five-round play, reveal boundaries and saves. The offline upgrade from 1.22.0 preserved an unfinished round and all four private artwork packs. Browser checks used six emulated screen sizes in Chromium. Physical devices and every possible combination of independent switches remain untested.
 
+## Surprise Shipment and promos
+
+**1.24.0 delivered.** [New components and table rulings](README.md#changes-in-1240). The two original ZIPs import directly. Setup supports separate items and artefacts for both sets and a separate Surprise Shipment site option. The upgrade check retained the four earlier artwork packs and a game paused during round upkeep.
+
+The 96 new five-round games cover every track with two, three and four seats. Each combination runs with Surprise Shipment, promos, both and all sets. Focused checks cover the revised plane, idol recovery, Runes copies, paid and discounted purchases, the last turn and scoring.
+
 ### Next on the roadmap
 
-The next smaller modules are Surprise Shipment and the promo cards, subject to the supplied components. Campaign, solo play, the automated rival and strategy tools stay deferred until the remaining content is in place.
+Review mixed games with the complete supply, concentrating on chains of copied effects, reveal and cancellation boundaries, and differences between physical devices and browser emulation. Check for any other components still to add before starting strategy tools, solo play or the campaign.
 
 ## Expedition Leaders release history
 
@@ -106,7 +112,7 @@ The [1.8.0 report](EXPEDITION-LEADERS.md#180--release-review) records which chec
 
 ## After The Missing Expedition
 
-Continue with Twisted Paths and the smaller modules as artwork becomes available. Revisit solo play, the automated rival and the campaign after all other expansion content is complete. Strategy checkpoints, branching, replay and comparison tools are also deferred until then.
+Twisted Paths, Surprise Shipment and the four supplied promos are complete for competitive play. Revisit solo play, the automated rival and the campaign after all other expansion content is complete. Strategy checkpoints, branching, replay and comparison tools are also deferred until then.
 
 ## Base game history
 

@@ -10,7 +10,7 @@
 <title>Arnak Offline · Bird Temple</title>
 </head>
 <body>
-<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 1.23.0</small><h1>Bird Temple</h1></div></div><span id="network" role="status">Connecting…</span>
+<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 1.24.0</small><h1>Bird Temple</h1></div></div><span id="network" role="status">Connecting…</span>
 <button id="toolsToggle" aria-expanded="false" aria-controls="tools">Menu</button>
 <div class="tools" id="tools"><button id="saveMenu">Saves</button><button id="art">Artwork</button><button class="gold" id="new">New setup</button></div></header>
 <div id="saveNotice" role="alert" hidden></div>
@@ -40,7 +40,7 @@
 <div class="checkButtons"><button id="cancelReveal" autofocus>Cancel</button><button id="acceptReveal" class="gold">Reveal</button></div>
 </dialog>
 <dialog id="saves" aria-labelledby="saveTitle">
-<small>ARNAK OFFLINE &nbsp; / &nbsp; 1.23.0</small><h2 id="saveTitle">Saves</h2>
+<small>ARNAK OFFLINE &nbsp; / &nbsp; 1.24.0</small><h2 id="saveTitle">Saves</h2>
 <p id="updateHint" hidden>Update ready. Close all Arnak windows and reopen the app to finish updating.</p>
 <div class="saveBlock">
 <strong id="currentGame"></strong>
@@ -60,13 +60,17 @@
 <label>Supply preset<select id="poolChoice">
 <option value="base">Base only</option><option value="el">Base + Leaders</option><option value="me">Base + Missing Expedition</option><option value="tp">Base + Twisted Paths</option>
 <option value="both">Base + Leaders + Missing Expedition</option><option value="eltp">Base + Leaders + Twisted Paths</option><option value="metp">Base + Missing Expedition + Twisted Paths</option>
+<option value="trio">Base + Leaders + Missing Expedition + Twisted Paths</option>
+<option value="ss">Base + Surprise Shipment</option><option value="pr">Base + promos</option>
+<option value="extras">Base + Shipment + promos</option><option value="expansions">All expansions</option>
 <option value="all">All sets</option><option value="custom" disabled>Custom mix</option></select></label>
 <label>Player boards<select id="roleChoice"><option value="standard">Standard</option><option value="leaders">Choose from all leaders</option><option value="standalone">Missing Expedition line-up</option></select></label>
 </div>
 <details id="mix"><summary>Customise components</summary>
 <p class="sub">Start with the base game. Tick the extras to include. Items and artefacts form the market.</p>
 <table><thead><tr><th>Component</th><th>Exp.<br>Leaders</th><th>Missing<br>Exp.</th><th>Twisted<br>Paths</th></tr></thead><tbody id="partRows"></tbody></table>
-<p class="sub">Missing Expedition sites include five sites and their 48 encounter cards.</p>
+<table><thead><tr><th>Component</th><th>Surprise<br>Shipment</th><th>Promo<br>cards</th></tr></thead><tbody id="extraRows"></tbody></table>
+<p class="sub">Shipment sites replace the crashed plane and add two level II tiles. Missing Expedition sites include five sites and their 48 encounter cards.</p>
 </details><p class="sub" id="poolInfo"></p><p class="sub" id="meInfo" hidden></p>
 </fieldset>
 <fieldset class="setupSection"><legend>Board and expeditions</legend>

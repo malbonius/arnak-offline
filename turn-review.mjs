@@ -1,6 +1,7 @@
 // The engine already creates a fresh position for each command. Check that
 // private candidate before letting the UI render it or autosave it.
 const windows={
+ runePick:'the opponent’s deck',
  scoutPick:'two sites',trackPick:'two guardians',fromStack:'a site tile',
  hiddenSite:'the sites behind the waterfall',treeIdol:'the hidden idols',
  monkeyBonus:'the research bonuses',templeBonus:'the temple bonuses',
@@ -25,6 +26,7 @@ function reveal(before,after){
  if(old.deck.some(c=>!p.deck.some(d=>d.id===c.id)&&!(prior?.op==='netTop'&&prior.id===c.id)))return 'cards from your deck'
  if(q?.kind==='widget'&&prior?.kind!=='widget')return 'a pair of widgets'
  if(!q||!Object.hasOwn(windows,q.op))return ''
+ if(q.op==='runePick'&&prior?.op==='runeCopy'&&prior.seat===q.seat)return ''
  if(q.op==='rod'&&!after.items.length||q.op==='precision'&&!after.artefacts.length||
     q.op==='peekGuard'&&!after.guardians.length||q.op==='rescue'&&after.rescue.length<=1)return ''
  // Returning to a visible choice after an interrupt discloses nothing.

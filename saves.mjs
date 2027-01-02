@@ -85,6 +85,9 @@ export function validate({n,s,i,order,view,game:g}){
  if(g.options===undefined)g.options=standardOptions(g.board,n)
  check(validOptions(g.options,g.board,n))
  const base=start(n,s,order,g.board,g.options)
+ const parts=g.options.parts||{}
+ const runes=!!(parts.artefacts&16),shipment=!!(parts.artefacts&8)
+ if(g.additional!==undefined)check(shipment&&g.additional===true&&!g.main&&!g.done)
  check(list(g.players,n)&&int(g.active,n-1)&&int(g.first,n-1)&&int(g.round,5)&&g.round>0&&g.staff===g.round)
  check(list(g.passed)&&new Set(g.passed).size===g.passed.length&&g.passed.every(x=>int(x,n-1)))
  check(typeof g.done==='boolean'&&typeof g.main==='boolean'&&int(g.serial)&&int(g.fear,19))
@@ -94,7 +97,7 @@ export function validate({n,s,i,order,view,game:g}){
  if(g.pending!==null)pending(g.pending,n)
  for(const q of g.effects){
    check(typeof q.op==='string')
-   if(q.op==='collectMarker')check(g.options.me&&['jewel','tablet'].includes(q.key)&&int(q.amount)&&q.amount>0)
+   if(q.op==='collectMarker')check((g.options.me&&['jewel','tablet'].includes(q.key)||shipment&&q.key==='arrowhead')&&int(q.amount)&&q.amount>0)
    if(q.op==='afterIdol')check((g.options.me||g.options.tp)&&int(q.i,11)&&g.sites[q.i].worker===g.active&&!g.sites[q.i].face&&!g.sites[q.i].tile)
    if(q.op==='resume')pending(q.value,n)
  }
@@ -237,6 +240,26 @@ export function validate({n,s,i,order,view,game:g}){
  // Research moves the marker before the player takes a hidden tile. A free
  // action can temporarily suspend that choice, leaving it in the queue.
  const queue=[g.pending,...g.effects.map(e=>e.op==='resume'?e.value:e)].filter(Boolean)
+ for(const q of queue){
+   if(['runes','handRunes','runePick','runeCopy','runeTop','runeInterview'].includes(q.op))check(runes)
+   if(['runePick','runeCopy','runeTop'].includes(q.op)){
+     check(int(q.seat,n-1)&&g.active!==q.seat&&g.players[q.seat].deck.length)
+     if(q.op!=='runePick')check(g.players[q.seat].deck.some(c=>c.id===q.id)&&q.id!=='pr-artefact-1')
+     if(q.op!=='runeTop')check(typeof q.hand==='boolean')
+   }
+   if(q.op==='tribute'){
+     const card=catalogue[q.id],owner=g.players[g.active]
+     check(shipment&&card?.mixed&&int(q.cost,card.cost)&&q.cost>0&&q.cost<=owner.coin+owner.compass+(owner.suitcase?.compass||0))
+     check(q.top?g.artefacts[0]===q.id:q.archive?owner.archive?.includes(q.id):q.exiled?owner.spectacles&&g.exile.includes(q.id):g.market.includes(q.id))
+     check(q.destination==null||q.destination==='sunstone')
+   }
+   if(q.op==='sax')check(parts.items&16&&(!q.used||list(q.used)&&q.used.length<=2&&new Set(q.used).size===q.used.length))
+   if(q.op==='wayPair'||q.op==='wayUse'){
+     check(shipment&&int(q.i,7)&&g.sites[q.i].tile)
+     if(q.op==='wayUse')check(int(q.j,7)&&q.i!==q.j&&g.sites[q.j].tile)
+   }
+   if(q.op==='crossbow'&&q.left!==undefined)check(int(q.left,2)&&q.left>0)
+ }
  const claims=queue.filter(q=>['templeBonus','monkeyBonus'].includes(q.op))
  check(claims.length<=1)
  const claim=claims[0],player=g.players[g.active]
@@ -280,8 +303,8 @@ export function validate({n,s,i,order,view,game:g}){
    if(q.op==='treeCopy')check(g.tree&&current.glass===2)
    if(['machineIdol','goldGear','silverGear'].includes(q.op))check(current.role==='Mechanic')
    if(['interview','feature','pressItem','pressArtefact','pressIdol'].includes(q.op))check(current.role==='Journalist')
-   if(['ritual','ritualBuy','blindsight'].includes(q.op))check(current.role==='Mystic')
-   if(['scoutOffer','scoutPick','snackMap','snackHike'].includes(q.op)||q.op==='copyIdol'&&!g.owl)check(current.role==='Explorer')
+   if(['ritual','ritualBuy','blindsight'].includes(q.op))check(current.role==='Mystic'||runes&&q.op==='blindsight')
+   if(['scoutOffer','scoutPick','snackMap','snackHike'].includes(q.op)||q.op==='copyIdol'&&!g.owl)check(current.role==='Explorer'||runes&&['scoutOffer','scoutPick'].includes(q.op))
    if(['scoutOffer','scoutPick','blindsight'].includes(q.op)){
      const site=g.sites[q.i]
      check(site&&site.worker===g.active&&!site.tile&&!site.face)
@@ -289,11 +312,14 @@ export function validate({n,s,i,order,view,game:g}){
      else check(current.scouting&&g.siteDecks[site.level-1].length>=2)
    }
    if(q.op==='archiveSwap'||q.op==='rowSwap')check(current.role==='Professor'&&(q.op==='archiveSwap'||current.archive.includes(q.id)))
-   if(q.op==='connections')check(current.role==='Baroness')
+   if(q.op==='connections')check(current.role==='Baroness'||runes&&g.effects.some(e=>e.op==='runeTop'&&e.id==='el-starter-22'))
    if(q.op==='netTop')check(['hand','deck'].includes(q.zone)&&current[q.zone].some(c=>c.id===q.id&&c.type==='item'))
  }
  const owned=[...(g.pending?.drawn||[])],tiles=[]
  for(const [seat,p] of g.players.entries()){
+   if(p.wing!==undefined)check(shipment&&p.wing===true)
+   if(p.casting!==undefined)check(parts.items&8&&int(p.casting)&&p.casting>0)
+   if(p.bookArrows!==undefined)check(shipment&&int(p.bookArrows)&&p.bookArrows>0)
    if(p.name!==undefined)check(typeof p.name==='string'&&p.name.length<=24&&!/[\u0000-\u001f]/.test(p.name))
    check(p.seat===seat+1&&p.colour===order[seat]&&p.board===g.board)
    for(const flag of ['origin','helmet','spectacles','calendar'])if(p[flag]!==undefined)check(g.options.me&&p[flag]===true)
@@ -340,11 +366,11 @@ export function validate({n,s,i,order,view,game:g}){
        }
      }
      check(p.scouting===undefined||p.scouting===true&&seat===g.active)
-   }else check(p.snacks===undefined&&p.scouting===undefined)
+   }else check(p.snacks===undefined&&(p.scouting===undefined||runes&&p.scouting===true&&seat===g.active))
    if(p.role==='Mystic'){
      check(p.ritual&&int(p.ritual.cards,19)&&int(p.ritual.tiles))
      check(p.blindsight===undefined||p.blindsight===true&&seat===g.active)
-   }else check(p.ritual===undefined&&p.blindsight===undefined)
+   }else check(p.ritual===undefined&&(p.blindsight===undefined||runes&&p.blindsight===true&&seat===g.active))
    if(p.role==='Captain'){
      check(typeof p.specialist==='boolean')
      const occupied=[...g.sites.flatMap((s,i)=>occupants(s).includes(seat)?['site:'+i]:[]),
@@ -353,7 +379,7 @@ export function validate({n,s,i,order,view,game:g}){
      check(p.grey===null?p.archaeologists>0:occupied.includes(p.grey))
    }else check(!p.specialist&&!p.grey)
    if(p.role==='Falconer')check(int(p.eagle,4)&&(!p.tracking||p.tracking===true&&seat===g.active))
-   else check(p.eagle===undefined&&!p.tracking)
+   else check(p.eagle===undefined&&(!p.tracking||runes&&p.tracking===true&&seat===g.active))
    if(p.role==='Professor'){
      check(list(p.archive)&&p.archive.length<=3&&p.archive.every(id=>catalogue[id]?.type==='artefact'))
      check(typeof p.refilled==='boolean'&&(p.refilled||p.archive.length>0))

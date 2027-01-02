@@ -11,6 +11,8 @@ export const sets={
  base:{name:'Base game',parts:{},sources:{}},
  el:{name:'Expedition Leaders',parts:{},sources:{}},
  me:{name:'The Missing Expedition',parts:{},sources:{}},
+ ss:{name:'Surprise Shipment',parts:{},sources:{}},
+ pr:{name:'Promo cards',parts:{},sources:{}},
  tp:{name:'Twisted Paths',parts:{},sources:{}}
 }
 const range=n=>Array.from({length:n},(_,i)=>i)
@@ -103,3 +105,5 @@ for(const [i,label] of [[2,'Tablet × '+expansionIdols.tablet],[3,'Exile × '+ex
 
 registerMissing(sets.me,file)
 registerTwisted(sets.tp,file)
+import {registerShipment} from './engine/shipment.mjs'
+registerShipment(sets,file)
