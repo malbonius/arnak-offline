@@ -1,4 +1,5 @@
 import {allCards as cards} from './catalogue.mjs'
+import {copyItem} from './expedition.mjs'
 import {acquire} from './market.mjs'
 import {leaderCards,moveFigure,placed,exileCard} from './leaders.mjs'
 import {isFear} from './missing-effects.mjs'
@@ -99,25 +100,18 @@ function runeChoice(g,p,q,api,option,more){
  const c=owner.deck.find(c=>c.id===q.id),d=cards[q.id]
  const top={op:'runeTop',seat:q.seat,id:c.id}
  const face=api.artId(owner,c),name=api.cardName(c).split(' · ')[0]
- if(d){
+ if(d?.type==='item')copyItem(g,p,c.id,runes,api,option,more,()=>more(top))
+ else if(d){
    const use=(text,effect,exile=false)=>{
      if(exile&&!p.play.some(card=>card.id===runes))return
      option(text+(exile?' · exile the Runes':''),()=>{
        if(exile)exileCard(g,p,api.take(p.play,runes),api)
        more(top)
-       if(['calming','weapon','thermometer'].includes(effect))more({op:effect,source:runes})
-       else if(c.id==='el-item-7')more('compass',{op:'parachute',source:runes})
-       else if(effect==='toolbox')more({op:effect,source:runes})
-       else if(effect==='cape')more(p.play.some(card=>card.id!==runes)?'coin coin coin':'draw draw')
+       if(effect==='cape')more(p.play.some(card=>card.id!==runes)?'coin coin coin':'draw draw')
        else more(effect)
      },face)
    }
-   use('Copy '+d.name,d.effect,['exile','freeExile'].includes(d.mode))
-   if(['watch','chronometer'].includes(d.mode)){
-     const reward=d.mode==='watch'?'coin coin coin':'compass compass compass'
-     option('Pass for this round · '+api.describe(reward),()=>{g.forcePass=true;more(reward,top)},face)
-   }
-   if(c.id==='ss-item-10')use('Buy an artefact for two less','detector')
+   use('Copy '+d.name,d.effect)
    if(q.hand&&handVariants[c.id])use(handVariants[c.id][0],handVariants[c.id][1],true)
    if(q.hand&&['el-artefact-11','el-artefact-12'].includes(c.id))use('Use the exile effect',c.id.endsWith('11')?'jewel':'compass arrowhead',true)
  }else for(const effect of starterEffects(p,c)){

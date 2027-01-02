@@ -23,6 +23,31 @@ function removePlayed(g,p,id){
  const i=p.play.findIndex(c=>c.id===id)
  if(i!==-1)g.exile.push(p.play.splice(i,1)[0].id)
 }
+// The copying card is the source even through Runes → Tool Box → item.
+// The caller queues any follow-up below the copied effect.
+export function copyItem(g,p,id,source,api,option,more,follow){
+ const d=cards[id],exile=['exile','freeExile'].includes(d.mode)
+ if(exile&&!p.play.some(c=>c.id===source))return
+ if(d.effect==='gift'&&(!p.hand.length||!offers(g,{type:'item'}).length))return
+ const pass=d.mode==='watch'||d.mode==='chronometer'
+ const benefit=id==='ss-item-10'?' · gain 3 coins':pass?' · '+api.describe(d.effect):''
+ option('Copy '+d.name+benefit+(exile?' · exile '+cards[source].name:''),()=>{
+   if(exile)removePlayed(g,p,source)
+   follow?.()
+   if(['calming','weapon','thermometer','toolbox'].includes(d.effect))more({op:d.effect,source})
+   else if(id==='el-item-7')more('compass',{op:'parachute',source})
+   else more(d.effect)
+ },id)
+ if(pass){
+   const reward=d.mode==='watch'?'coin coin coin':'compass compass compass'
+   option(d.name+' · pass for this round · '+api.describe(reward),()=>{
+     g.forcePass=true;follow?.();more(reward)
+   },id)
+ }
+ if(id==='ss-item-10')option('Metal Detector · buy an artefact for 2 less',()=>{
+   follow?.();more('detector')
+ },id)
+}
 export function immediate(g,p,q,api,more){
  switch(q.op){
  case 'eruption':{
@@ -60,19 +85,7 @@ export function extraChoice(g,api,{option,cardOption,more,trade,activate}){
  switch(op){
  case 'toolbox':{
    const source=q.source||'el-item-0'
-   for(const {id} of offers(g,{type:'item'})){
-     const d=cards[id]
-     const exile=['exile','freeExile'].includes(d.mode)
-     if(d.effect==='gift'&&!p.hand.length)continue
-     if(exile&&!p.play.some(c=>c.id===source))continue
-     option('Copy '+d.name+(exile?' · exile '+cards[source].name:''),()=>{
-       if(exile)removePlayed(g,p,source)
-       if(d.effect==='thermometer')more({op:'thermometer',source})
-       else if(id==='el-item-7')more('compass',{op:'parachute',source})
-       else if(['calming','weapon'].includes(d.effect))more({op:d.effect,source})
-       else more(d.effect)
-     },id)
-   }
+   for(const {id} of offers(g,{type:'item'}))copyItem(g,p,id,source,api,option,more)
    break
  }
  case 'belt':case 'lens':{

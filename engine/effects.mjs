@@ -185,7 +185,7 @@ export function cardActions(g,api,add){
      if((power==='coinTrade'||power==='coinChoice')&&!p.coin)return
      if(['bootTrade','bootJewel','scholar'].includes(power)&&!api.payments(g,{cost:'boot'}).length)return
      if(power==='upgrade'&&!p.tablet&&!p.arrowhead)return
-     if(power==='exile'&&!p.hand.length&&!p.play.length&&!p.fearTiles)return
+     if(power==='exile'&&p.hand.length<=reservedCards(g)&&!p.play.length&&!p.fearTiles)return
      add('assist:'+a.id,(a.id===rusty?'Rusty · ':'')+(a.gold?'Gold':'Silver')+' assistant · '+assistantText(a.id,a.gold),()=>{
        if(!free)begin(g)
        a.used=true
@@ -245,8 +245,9 @@ function discountedTravel(g,api,op,option){
      if(op==='walking')reduced.note+=' · Then you may activate a neighbouring camp.'
      for(const pay of api.payments(g,reduced)){
        const label=[t.label,api.describe(pay.fixed.join(' ')),pay.ids.length||pay.snack!==undefined?pay.label:''].filter(Boolean).join(' · ')
-       if(offered.has(label))continue
-       offered.add(label)
+       const key=label+'|'+pay.ids.join(',')
+       if(offered.has(key))continue
+       offered.add(key)
        option(label,()=>api.commit(g,reduced,pay),t.image,false,{target:reduced,pay})
      }
    }
@@ -266,8 +267,13 @@ export function effectChoices(g,api,add){
  },image,false,goldFace,trip,meta)
  option.at=where=>(label,fn,image,gold=false)=>option(label,fn,image,gold,null,{where})
  const spend=(key,amount=1)=>api.change(g,key,-amount)
- const cardOption=(c,label,fn)=>option(label+api.cardName(c),fn,api.artId(p,c),false,null,
-   p.hand.includes(c)?{zone:'hand'}:p.play.includes(c)?{zone:'play'}:undefined)
+ const cardOption=(c,label,fn)=>{
+   // A free action can open its own choice while a compulsory discard waits.
+   const held=p.hand.includes(c)
+   if(held&&op!=='mustDiscard'&&p.hand.length<=reservedCards(g))return
+   option(label+api.cardName(c),fn,api.artId(p,c),false,null,
+     held?{zone:'hand'}:p.play.includes(c)?{zone:'play'}:undefined)
+ }
  const trade=(a,b)=>{if(p[a])option('Pay 1 '+a+' · gain '+api.describe(b),()=>{spend(a);put(g,b)})}
  const buy=settings=>{
    const opts=offers(g,settings)

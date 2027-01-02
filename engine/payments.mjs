@@ -74,7 +74,7 @@ function travelPayments(g,t){
  for(const w of p.won){
    const {boon}=guardian(w.id)
    const icons=boon.split(' ')
-   if(!w.used&&icons.every(icon=>transport.includes(icon)))sources.push({id:w.id,label:'Boon · '+describe(boon),icons})
+   if(!w.used&&icons.every(icon=>transport.includes(icon)))sources.push({id:w.id,identity:w.id,label:'Boon · '+describe(boon),icons})
  }
  p.travelPool.forEach((icon,i)=>sources.push({id:'pool'+i,label:'Travel · '+icon,icons:[icon]}))
  if(p.flight)for(const source of sources)source.icons.fill('plane')
@@ -85,5 +85,9 @@ function travelPayments(g,t){
    !reserve||p.hand.filter(c=>!o.ids.includes(c.id)).length>=reserve)
  if(!cost.includes('discard'))return options
  if(p.hand.length<=reserve)return []
- return p.hand.flatMap(c=>options.map(o=>({...o,discard:c.id,label:'Discard '+cardName(c)})))
+ return options.flatMap(o=>{
+   const remaining=p.hand.filter(c=>!o.ids.includes(c.id))
+   if(remaining.length<=reserve)return []
+   return remaining.map(c=>({...o,discard:c.id,label:'Discard '+cardName(c)}))
+ })
 }

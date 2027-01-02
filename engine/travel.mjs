@@ -16,7 +16,8 @@ export function travelOptions(sources,route,fixed,description){
  function emit(used,spares){
    const label=used.map(x=>x.label).join(' + ')||description
    for(const spare of spares){
-     const key=label+'|'+spare.join(' ')
+     // Boons with matching icons belong to different guardians.
+     const key=label+'|'+spare.join(' ')+'|'+used.map(x=>x.identity).join(',')
      if(seen.has(key))continue
      seen.add(key)
      options.push({ids:used.map(x=>x.id),fixed,spare,label:label+(spare.length?' · retain '+spare.join(' + '):'')})
@@ -54,7 +55,7 @@ export function discountedRoutes(cost,icons,compasses){
  const due=cost.split(' ')
  while(compasses-->0&&due.includes('compass'))due.splice(due.indexOf('compass'),1)
  let options=[due]
- for(const icon of icons.split(' ')){
+ for(const icon of icons.split(' ').filter(Boolean)){
    options=options.flatMap(route=>{
      const cuts=route.flatMap((need,i)=>transport.includes(need)&&covers(icon,need)?[remove(route,i)]:[])
      return cuts.length?cuts:[route]
