@@ -37,6 +37,8 @@ function orderAfter(g,command,h){
 function checkRankings(rows){
  const best=Math.max(...rows.map(s=>s.total))
  const top=rows.filter(s=>s.total===best)
+ const tea=top.find(s=>s.cards.some(c=>c.name==='Fancy Tea Set'))
+ if(tea)return [tea.seat]
  const arrival=Math.max(...top.map(s=>s.arrival))
  const metric=s=>arrival?s.arrival:s.points.glass+s.points.book+(s.points.lantern===undefined?0:s.points.lantern+s.points.temple)
  const tie=Math.max(...top.map(metric))
@@ -48,11 +50,11 @@ function verify(g){
  validate({n:g.players.length,s:g.seed,i:g.active,order:g.players.map(p=>p.colour),view:"Board",game:g})
  const parts=partsFor(g.options)
  const total=(key,base,el,me,tp=0)=>base+(parts[key]&1?el:0)+(parts[key]&2?me:0)+(parts[key]&4?tp:0)
- const cardCount=total('items',40,18,21)+total('artefacts',35,12,13)
+ const cardCount=total('items',40,18,21)+total('artefacts',35,12,13)+(parts.items&8?20:0)+(parts.items&16?2:0)+(parts.artefacts&8?30:0)+(parts.artefacts&16?2:0)
  for(const [key,total] of Object.entries({coin:27,compass:27,tablet:16,arrowhead:12,jewel:9})){
    const held=g.players.reduce((sum,p)=>sum+p[key]-(key==='tablet'?p.dark||0:0)+(key==='coin'?p.mine?.length||0:key==='tablet'?p.rubbing||0:0)+(p.suitcase?.[key]||0)+
      [2,3,4,5].filter(r=>r>g.round&&income(p,r)===key).length,0)
-      const reserved=g.players.reduce((sum,p)=>sum+(key==='jewel'?p.glassJewels||0:key==='tablet'?p.bookTablets||0:0),0)+
+      const reserved=g.players.reduce((sum,p)=>sum+(key==='arrowhead'?p.bookArrows||0:key==='jewel'?p.glassJewels||0:key==='tablet'?p.bookTablets||0:0),0)+
      g.effects.filter(q=>q.op==='collectMarker'&&q.key===key).reduce((sum,q)=>sum+q.amount,0)
    assert.equal(g.supply[key]+held+reserved,total)
  }

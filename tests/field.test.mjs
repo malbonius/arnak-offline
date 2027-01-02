@@ -79,7 +79,7 @@ test('Level II uses only the visible idol, even if the hidden one would exile',(
 })
 test('Every tile resolves, re-digging never charges discovery or awakens a second guardian',()=>{
  for(const [id,effects] of Object.entries(sites)){
-   const lvl=Number(id.replace(/^(el|me|tp)-/,'')[4]),i=lvl===1?0:8
+   const lvl=Number(id.replace(/^(el|me|tp|ss)-/,'')[4]),i=lvl===1?0:8
    let g=rich(id.startsWith('me-'))
    g.siteDecks[lvl-1][0]=id
    g.sites[i].face='idol5'
