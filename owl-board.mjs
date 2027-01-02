@@ -1,3 +1,4 @@
+import {rivalNotebook} from './engine/solo.mjs'
 import {passages,owlArt,owlLedge,prize,owlStack} from './engine/owl.mjs'
 import {spaceInfo} from './engine/research.mjs'
 import {playerLabel} from './engine/setup.mjs'
@@ -65,7 +66,7 @@ export function drawOwlResearch(g,piece,target,decoration){
  })
  g.players.forEach((p,i)=>{
    const x=790+45*i
-   const tokens=['book','glass','lantern'].filter(k=>p[k]===0&&!(p.rival&&k==='book'&&g.options.solo.level<=5))
+   const tokens=['book','glass','lantern'].filter(k=>p[k]===0&&!(p.rival&&k==='book'&&!rivalNotebook(g.options.solo)))
    tokens.forEach((k,j)=>decoration(piece(tokenArt(k,p.colour),'',x+j*18,1085,18)))
  })
 }

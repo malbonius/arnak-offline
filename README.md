@@ -1,12 +1,23 @@
-# Arnak Offline · 1.27.0
+# Arnak Offline · 1.28.0
 
 Play solo against an automated rival or control two to four local expeditions on one device. The app runs locally after the first online visit.
 
-## Update from 1.26.0
+## Update from 1.27.0
 
-1. Extract **Arnak-Offline-1.27.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
-2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.27.0** and **Offline ready**. Existing games retain their original settings and components.
+1. Extract **Arnak-Offline-1.28.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
+2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.28.0** and **Offline ready**. Existing games retain their original settings and components.
 3. Keep your existing artwork. If a pack is missing, the banner names it and takes you to the relevant import.
+
+## Changes in 1.28.0
+
+This release completes the current scope for competitive solo and local play. There are no new artwork imports or rule changes.
+
+- **New setup** groups mode, player boards, island, track, staff and player count under **Game**. Use **Jump to…** in the footer to reach Seats, Game content, Rival in solo mode, or Review. Wider windows show two columns. Review lists the seats by colour, shows the supply and any replacement overrides, and includes the seed controls.
+- Switching temporarily to solo preserves the local player count. Pressing Enter in a name or seed field leaves the current game untouched. A new deal using the open leader list retains that choice when reopening setup, even when the roles also match the restricted Missing Expedition line-up.
+- The active colour stays on the turn bar while inspecting another player. Tap the latest entry to open the full log. Use **Back to board views** below a long hand or a stacked player panel. Narrow research views put the key below the controls. The return button stays in reach when scrolling the final score breakdown.
+- The rival’s starting notebook follows the presence of purple actions, including low-level mixed games. Missing replacement artwork now triggers the list fallback. The save summary shows changes from the default replacements.
+
+See [the closing review](ROADMAP.md#closing-review) for coverage and device limitations.
 
 ## Changes in 1.27.0
 
@@ -64,7 +75,7 @@ The supplied Surprise Shipment booklet, promo guide and card faces are the refer
 1. Under **New setup → Game content**, start with **Base only**, a combination of sets or **All sets**. This changes the shared supply. Player boards, island, track and moon staff are separate choices.
 2. Open **Customise components** to add or remove a set’s items, artefacts, sites, guardians, assistants, idols or research bonuses. Items and artefacts form the market. A dash means that set has no additions in the category. The Missing Expedition sites include their encounter decks. Open **Replacements** to change individual versions.
 3. For a base market with leaders, keep **Base only**, choose **Player boards → Choose from all leaders** and assign a different leader to each seat. For example, the Captain and Journalist can play together with the original cards. The separate **Missing Expedition line-up** preserves the restricted extra seats.
-4. Bird and Snake support their own printed track or any of the four overlays. Spider and Owl use their own printed tracks. Keep the selected supply or use the Twisted Paths preset for the full expansion.
+4. Bird and Snake support their own printed track or any of the four overlays. Spider and Owl use their own printed tracks. Keep the selected supply or tick Twisted Paths for the full expansion.
 5. Check the summary before dealing. If the track needs more idols, setup names the extra set it will use. This only adds that set’s idols. Lizard needs 20, Tree needs 16 plus two per seat, Spider reserves one per seat beyond the first 16, and Owl needs 23, 24 or 25 for two, three or four seats. Owl excludes four incompatible Missing Expedition idols. You can tick a different combination that supplies enough idols. The saved position records the actual mix.
 
 ### Inspect a position
@@ -76,7 +87,7 @@ The supplied Surprise Shipment booklet, promo guide and card faces are the refer
 
 ## Owl Temple
 
-Choose **New setup → Board and expeditions → Island → Owl Temple**. This selects the printed track. You can use standard player boards or eligible leaders, either moon staff and optional encounters. Existing games keep their settings. Export your current game before dealing if you want to keep it.
+Choose **New setup → Game → Island → Owl Temple**. This selects the printed track. You can use standard player boards or eligible leaders, either moon staff and optional encounters. Existing games keep their settings. Export your current game before dealing if you want to keep it.
 
 
 - **Discover the middle sites.** Sites 5–8 are level I. Pay three compasses and two coins plus travel. Collect both idols and use only the face-up effect. Later digs cost just the printed travel. The first camp gives a coin and lets you use a face-up idol. The fourth gives Fear, a coin and an arrowhead.
@@ -97,7 +108,7 @@ At final scoring, the glass and lantern each score their own row. The notebook s
 
 ## Spider Temple
 
-Choose **New setup → Board and expeditions → Island → Spider Temple**. This selects the printed track. You can still choose either staff, encounter sites and eligible player boards. The expansion recommends leaders. Standard expeditions are also available. Dealing replaces the current game, so export it first if you want to keep it.
+Choose **New setup → Game → Island → Spider Temple**. This selects the printed track. You can still choose either staff, encounter sites and eligible player boards. The expansion recommends leaders. Standard expeditions are also available. Dealing replaces the current game, so export it first if you want to keep it.
 
 - **Read the bridges.** In **Research**, select **View routes** to see where each token can go, including costs you cannot currently afford. Tap a ledge and expand **Next bridge from here** or **Next bridges from here** to plan a later move. Pay only the bridge you cross.
 - **Collect dark tablets.** Four spaces offer an extra effect after digging, relocating or discovering with an archaeologist. On discovery, settle it before revealing the guardian. Copying a site without moving an archaeologist gives only its usual benefit. Some research spaces also award dark tablets.
@@ -124,7 +135,7 @@ Either token unlocks 2-point tiles at row 6 and 6-point tiles at row 7. This inc
 
 ## Shared Twisted Paths components
 
-Choose **New setup → Game content → Supply preset → Base + Twisted Paths** or select individual additions in **Customise components**. Select your other supply, player boards and encounter sites independently. Check the summary, then select **Deal**. Export a backup first if you want to keep your current game. Existing saves keep their original supply.
+Choose **New setup → Game content → Twisted Paths** or select individual additions in **Customise components**. Select your other supply, player boards and encounter sites independently. Check the summary, then select **Deal**. Export a backup first if you want to keep your current game. Existing saves keep their original supply.
 
 - **Four sites.** Take the printed resources and choose a visible supply assistant. The site specifies silver or gold. Copying an effect leaves the assistant on its stack. On discovery, finish the effect before revealing the guardian.
 - **Eight assistants.** Use a ready assistant from the player board. Tap the image to inspect the other side. The travel choices, bottom draw, upgrades, trades and exile use the regular payment and reveal controls.
@@ -180,7 +191,7 @@ Select **New setup → Research track → Waterfall Temple**. Choose either isla
 
 ## Choose a leader game
 
-In **New setup → Game content**, set **Player boards** independently of the shared supply. Assign each seat or select **Randomise**. Export a save before dealing if you want to keep your current game.
+In **New setup → Game**, set **Player boards** independently of the shared supply. Assign each seat or select **Randomise**. Export a save before dealing if you want to keep your current game.
 
 | Player boards | Available leaders |
 | --- | --- |
@@ -216,7 +227,7 @@ Open **New setup**, open **Customise components**, tick **Sites** under **Missin
 - Four level I sites and one level II site join the shuffled stacks. Their appearance depends on the deal. Each has a separate deck. The number on a revealed site shows how many cards remain.
 - Tap the encounter picture to inspect it. Choose **Left · Now** to take the immediate effect or **Right · Keep** to save only the right-hand effect. A lightning symbol means a free action, available immediately if its cost can be paid. Other kept encounters take a later main action.
 - Tap a kept card on the player board or open **Actions** or **Free actions**. Kept encounters stay outside the hand, survive round changes and score no points. The game discards each resolved card once. Empty decks stay empty.
-- See the [standard play roadmap](MISSING-EXPEDITION.md) for the corrected inventory, card rulings and future releases. The combined release and interface reviews are complete. See the [solo guide](SOLO.md) for competitive solo play. Campaign and strategy tools remain deferred.
+- See the [standard play roadmap](MISSING-EXPEDITION.md) for the corrected inventory, card rulings and future releases. The combined release and interface reviews are complete. See the [solo guide](SOLO.md) for competitive solo play. Campaign play is unscheduled. Strategy analysis is outside the scope of the app.
 
 ### Lizard Temple reference
 
@@ -267,7 +278,7 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 ## Release checks
 
-Run `node --test` in the merged folder with Node 22 or later. The 2,793 tests include 552 combinations of content and settings with Twisted Paths off, the same 552 with it on and 84 games on each of Spider Temple and Owl Temple. The original combined review covers 1,364 five-round games including additional scenarios. The independent supply tests add 24 five-round games and 456 initial deals across eight tracks. It checks staged discoveries, undo limits and final saves. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
+Run `node --test` in the merged folder with Node 22 or later. The 2,794 tests include 552 combinations of content and settings with Twisted Paths off, the same 552 with it on and 84 games on each of Spider Temple and Owl Temple. The original combined review covers 1,364 five-round games including additional scenarios. The independent supply tests add 24 five-round games and 456 initial deals across eight tracks. It checks staged discoveries, undo limits and final saves. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
 
 The 1.24.0 checks add 96 five-round games across all eight tracks, plus 72 tests covering the supplied cards, site effects, setup, scoring and saves. The Runes checks exercise the other market cards and all eight leaders in controlled positions. These checks do not exhaust every possible combination of effects.
 
@@ -279,7 +290,8 @@ The Twisted Paths tests cover component quantities, assistant faces, payments, d
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
-| 1.27.0 | Whole sets, three independent replacements, simple leaders at every count, confirmed temple arrows and mixed rival actions | Apply over 1.26.0 |
+| 1.28.0 | Final interface review, responsive setup, navigation, mixed rival notebook and artwork fallback fixes | Apply over 1.27.0 |
+| 1.27.0 | Whole sets, three independent replacements, simple leaders at every count, confirmed temple arrows and mixed rival actions | Required baseline for 1.28.0 |
 | 1.26.0 | Solo rival on eight tracks, Purple Actions, Rival Objectives, mirrored decision arrows and rival history | Required baseline for 1.27.0 |
 | 1.25.0 | Cross-expansion review, copied effects, editable travel payments, discard protection and Shipping Crate undo | Required baseline for 1.26.0 |
 | 1.24.0 | Surprise Shipment, four promo cards, mixed payments, original ZIP imports and independent setup | Required baseline for 1.25.0 |

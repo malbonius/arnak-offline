@@ -1,6 +1,6 @@
 # Arnak Offline · Expansion roadmap
 
-**Current version — 1.27.0.** [Solo play](SOLO.md) is available on all eight tracks. Surprise Shipment and the four supplied promos are playable. Both sides of Twisted Paths are playable. The combined review and independent component setup are complete. The shared Twisted Paths components also work on the six earlier tracks. Tree Temple, Waterfall Temple, Monkey Temple and Lizard Temple work on Bird and Snake with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist and Mechanic to the original six. It also has a standalone setup with the Prospector and Traveller for extra seats. The printed tracks and base-only setup remain available.
+**Current version — 1.28.0.** The current release plan is complete. [Solo play](SOLO.md) is available on all eight tracks. Surprise Shipment and the four supplied promos are playable. Both sides of Twisted Paths are playable. The combined review and independent component setup are complete. The shared Twisted Paths components also work on the six earlier tracks. Tree Temple, Waterfall Temple, Monkey Temple and Lizard Temple work on Bird and Snake with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist and Mechanic to the original six. It also has a standalone setup with the Prospector and Traveller for extra seats. The printed tracks and base-only setup remain available.
 
 **Expedition Leaders review — delivered.** All 72 expanded configurations completed five rounds. See the [release review](EXPEDITION-LEADERS.md#180--release-review) for test coverage, device limitations and two provisional Lizard Temple interpretations.
 
@@ -81,11 +81,19 @@ The 96 new five-round games cover every track with two, three and four seats. Ea
 
 **1.27.0 delivered.** Whole-set checkboxes, replacement controls, simple leaders at any seat count and mixed solo colours with individual action choices. Confirmed Owl right and Spider left. The standalone preview has been retired.
 
-### Next on the roadmap
+## Closing review
 
-1. Check installed play on physical Android and Windows devices.
-2. Plan The Missing Expedition campaign separately for solo and two-player co-operative games, including chapter progress and saves.
-3. Revisit strategy tools after expansion work. The proposed first feature is a named position that can be replayed with different decisions while preserving the original game.
+**1.28.0 delivered.** The current scope covers local games for two to four expeditions and competitive solo against the rival. There is no scheduled follow-up release. The Missing Expedition campaign can be reconsidered separately. Strategy analysis stays with the player.
+
+| Area | Release checks |
+| --- | --- |
+| Rules and saves | All 2,794 Node tests passed across 21 batches with no failures or skips. This includes 132 complete solo games and checks for all 21 colour splits. Run `node --test` in the merged repository to repeat the suite. |
+| Setup | Changed between four local players and solo, checked long names, leader choices, fixed and random actions, section navigation and Enter in a name field. Tested independent replacements with artwork missing. |
+| Layout | Compared phone portrait and landscape, tablet and desktop layouts in Chromium. Checked overflow at 320, 360, 412, 540, 610, 667, 768, 800, 915, 970, 1024 and 1366 CSS pixels wide. Reviewed research, hand, player boards, log, action panels and results. |
+| Offline upgrade | Updated a 1.27.0 game during round upkeep with all seven artwork groups installed. Reopened offline, exported, changed the position and restored it. A second window detected a newer save. |
+| Touch and solo | Tested board pinch and pan without changing page scale, player aids, hidden guardian information, the low-level purple notebook and a five-round solo game through scoring with an offline reload. |
+
+These are automated and emulated browser checks. Physical Android Brave, tablet and Windows Firefox installations were not tested. No artwork is distributed with the update.
 
 ## Expedition Leaders release history
 
@@ -122,7 +130,7 @@ The [1.8.0 report](EXPEDITION-LEADERS.md#180--release-review) records which chec
 
 ## After The Missing Expedition
 
-Twisted Paths, Surprise Shipment and the four supplied promos are complete for competitive play. The competitive solo rival is available. Campaign play and strategy tools remain on the roadmap.
+Twisted Paths, Surprise Shipment and the four supplied promos are complete for competitive play. The competitive solo rival is available. Campaign play is unscheduled. Strategy analysis stays outside the app.
 
 ## Base game history
 
@@ -162,6 +170,6 @@ Keep normalised hit areas in versioned layout files. Tap the printed site, resea
 
 ## Engine and updates
 
-Use independent modules for setup, actions, effect resolution, scoring, persistence and display. The rules engine validates each command before committing. Save pending choices, hidden deck order, random stream states and the active seat after every committed step. After expansion work, record the seed, rules version, selected modules and parent checkpoint for comparisons. A different draw sequence may change later outcomes.
+Use independent modules for setup, actions, effect resolution, scoring, persistence and display. The rules engine validates each command before committing. Save pending choices, hidden deck order, random stream states and the active seat after every committed step.
 
 Use relative URLs and local dependencies. Cache the complete application shell with a service worker. Offer updates between decisions after saving. Version engine, saves and artwork independently. Migrate a copy and retain the original if validation fails. Export saves without images. Test offline reloads, interrupted imports and upgrades on Android Brave, tablet portrait and landscape, and Windows browsers. Check standalone installation separately from browser play.

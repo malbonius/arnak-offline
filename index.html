@@ -10,7 +10,7 @@
 <title>Arnak Offline · Bird Temple</title>
 </head>
 <body>
-<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 1.27.0</small><h1>Bird Temple</h1></div></div><span id="network" role="status">Connecting…</span>
+<header><div class="brand"><img src="icon192.png" width="44" height="44" alt=""><div><small>ARNAK OFFLINE &nbsp; / &nbsp; 1.28.0</small><h1>Bird Temple</h1></div></div><span id="network" role="status">Connecting…</span>
 <button id="toolsToggle" aria-expanded="false" aria-controls="tools">Menu</button>
 <div class="tools" id="tools"><button id="saveMenu">Saves</button><button id="art">Artwork</button><button class="gold" id="new">New setup</button></div></header>
 <div id="saveNotice" role="alert" hidden></div>
@@ -18,7 +18,7 @@
 <div class="bar"><div class="turnLabel"><span id="active"></span><span id="meta"></span></div>
 <div id="stock" role="group"></div>
 <button id="quickFree" aria-label="Free actions" hidden>Free<span> actions</span></button><button id="turn" class="gold">Actions</button><button id="finish" class="gold" hidden>End turn</button><button id="log">Log</button></div>
-<div class="recent"><div id="latest" role="status"></div><button id="undoStep" hidden>Undo</button></div><main>
+<div class="recent"><div class="newsLine"><div id="latest" role="status"></div><button id="readLatest" aria-label="Read the latest entry in the game log" hidden></button></div><button id="undoStep" hidden>Undo</button></div><main>
 <div class="table">
 <nav id="views" aria-label="Board view"></nav>
 <div id="surface"></div>
@@ -27,6 +27,7 @@
 <aside>
 <nav id="players" aria-label="Inspect expedition"></nav>
 <div id="expedition"></div>
+<button type="button" class="wide" id="toViews">Back to board views</button>
 </aside>
 </main>
 <footer id="modules">Base game &nbsp; · &nbsp; Bird and Snake Temples &nbsp; · &nbsp; Five rounds and final scoring</footer>
@@ -40,7 +41,7 @@
 <div class="checkButtons"><button id="cancelReveal" autofocus>Cancel</button><button id="acceptReveal" class="gold">Reveal</button></div>
 </dialog>
 <dialog id="saves" aria-labelledby="saveTitle">
-<small>ARNAK OFFLINE &nbsp; / &nbsp; 1.27.0</small><h2 id="saveTitle">Saves</h2>
+<small>ARNAK OFFLINE &nbsp; / &nbsp; 1.28.0</small><h2 id="saveTitle">Saves</h2>
 <p id="updateHint" hidden>Update ready. Close all Arnak windows and reopen the app to finish updating.</p>
 <div class="saveBlock">
 <strong id="currentGame"></strong>
@@ -52,10 +53,20 @@
 <p id="preview" role="status">Select a save to check it before replacing your current game.</p>
 <div class="row"><button id="restoreGame" class="gold" disabled>Restore game</button><button data-close>Close</button></div>
 </dialog>
-<dialog id="settings">
+<dialog id="settings" aria-labelledby="setupTitle">
 <form id="options">
-<small>ARNAK OFFLINE</small><h2>New setup</h2>
-<label>Play mode<select id="playMode"><option value="local">Local · 2–4 expeditions</option><option value="solo">Solo · Rival expedition</option></select></label>
+<div class="setupTitle"><h2 id="setupTitle">New setup</h2><span class="sub">Dealing replaces the current game.</span></div>
+<div class="setupColumns"><div class="setupLeft"><fieldset class="setupSection" id="gameSetup"><legend>Game</legend>
+<div class="setupGrid"><label>Play mode<select id="playMode"><option value="local">Local · 2–4 expeditions</option><option value="solo">Solo · Rival expedition</option></select></label>
+<label>Expeditions<select id="count"><option>2</option><option>3</option><option>4</option></select></label>
+<label>Player boards<select id="roleChoice"><option value="standard">Standard</option><option value="leaders">Choose from all leaders</option><option value="standalone">Missing Expedition line-up</option></select></label>
+
+<label>Island<select id="boardChoice"><option value="bird">Bird Temple</option><option value="snake">Snake Temple</option><option value="spider">Spider Temple</option><option value="owl">Owl Temple</option></select></label>
+<label>Research track<select id="trackChoice"><option value="printed">Printed on island</option><option value="monkey">Monkey Temple</option><option value="lizard">Lizard Temple</option><option value="waterfall">Waterfall Temple</option><option value="tree">Tree Temple</option></select></label>
+
+<label>Moon staff<select id="staffChoice"><option value="standard">Standard</option><option value="red">Red</option></select></label>
+</div><p class="sub" id="boardInfo"></p><p id="minimum" class="flag" role="status" hidden></p><p class="sub" id="staffInfo"></p>
+</fieldset>
 <fieldset id="soloOptions" class="setupSection" hidden><legend>Rival expedition</legend>
 <div class="setupHeading"><strong id="levelDisplay" aria-live="polite"></strong><button type="button" id="resetMix">Reset</button></div>
 <div id="colourCounts"></div>
@@ -75,13 +86,18 @@
 <p class="sub">The next tile’s back breaks ties. For the last tile, use the back of the first tile played.</p>
 </details>
 </fieldset>
-<fieldset class="setupSection"><legend>Game content</legend>
-<div class="setupHeading"><strong>Base game +</strong><button id="noSets" type="button">Base only</button><button id="allSets" type="button">All sets</button></div>
-<div id="wholeSets" class="checkGrid"></div>
-<div class="setupGrid">
-
-<label>Player boards<select id="roleChoice"><option value="standard">Standard</option><option value="leaders">Choose from all leaders</option><option value="standalone">Missing Expedition line-up</option></select></label>
+<fieldset id="seatSetup" class="setupSection"><legend>Seats</legend>
+<p id="seatHint">Choose colours in clockwise order. Leave names blank to use the colours.</p>
+<div id="order"></div>
+<div id="roles" hidden>
+<div class="roleTitle"><strong>Leader assignments</strong><button type="button" id="randomRoles">Randomise</button></div>
+<div id="assignments"></div>
 </div>
+</fieldset>
+</div><div class="setupRight"><fieldset class="setupSection" id="contentSetup"><legend>Game content</legend>
+<div class="setupHeading"><strong>Add sets</strong><button id="noSets" type="button">Base only</button><button id="allSets" type="button">All sets</button></div>
+<div id="wholeSets" class="checkGrid"></div>
+
 <details id="mix"><summary>Customise components</summary>
 <p class="sub">Start with the base game. Tick the extras to include. Items and artefacts form the market.</p>
 <table><thead><tr><th>Component</th><th>Exp.<br>Leaders</th><th>Missing<br>Exp.</th><th>Twisted<br>Paths</th></tr></thead><tbody id="partRows"></tbody></table>
@@ -92,26 +108,13 @@
 <p class="sub">Tick to use the revised component. Untick for the original. Selecting a set resets its replacements.</p>
 <div class="checkGrid" id="replacementRows"></div></details><p class="sub" id="poolInfo"></p><p class="sub" id="meInfo" hidden></p>
 </fieldset>
-<fieldset class="setupSection"><legend>Board and expeditions</legend>
-<div class="setupGrid">
-<label>Island<select id="boardChoice"><option value="bird">Bird Temple</option><option value="snake">Snake Temple</option><option value="spider">Spider Temple</option><option value="owl">Owl Temple</option></select></label>
-<label>Research track<select id="trackChoice"><option value="printed">Printed on island</option><option value="monkey">Monkey Temple</option><option value="lizard">Lizard Temple</option><option value="waterfall">Waterfall Temple</option><option value="tree">Tree Temple</option></select></label>
-
-<label>Expeditions<select id="count"><option>2</option><option>3</option><option>4</option></select></label>
-<label>Moon staff<select id="staffChoice"><option value="standard">Standard</option><option value="red">Red</option></select></label>
-</div><p class="sub" id="boardInfo"></p><p id="minimum" class="flag" role="status" hidden></p><p class="sub" id="staffInfo"></p>
-</fieldset>
-<fieldset class="setupSection"><legend>Seats</legend>
-<p id="seatHint">Choose colours in clockwise order. Leave names blank to use the colours. Dealing replaces the current game.</p>
-<div id="order"></div>
-<div id="roles" hidden>
-<div class="roleTitle"><strong>Leader assignments</strong><button type="button" id="randomRoles">Randomise</button></div>
-<div id="assignments"></div>
-</div>
-</fieldset>
-<label>Deal seed<input id="seed" required type="number" min="0" max="4294967295"></label>
+<fieldset class="setupSection" id="reviewSetup"><legend>Review</legend><div class="seedRow"><label>Deal seed<input id="seed" required type="number" min="0" max="4294967295"></label><button type="button" id="random">Random seed</button></div>
 <output id="dealPreview" aria-label="Deal summary"></output>
-<div class="row setupActions"><button type="button" id="random">Random seed</button><button type="button" data-close>Cancel</button><button class="gold">Deal</button></div>
+</fieldset></div></div>
+<div class="row setupActions">
+<select id="setupJump" aria-label="Jump to setup section">
+<option value="">Jump to…</option><option value="gameSetup">Game</option><option value="soloOptions" hidden>Rival</option><option value="seatSetup">Seats</option><option value="contentSetup">Game content</option><option value="reviewSetup">Review</option>
+</select><button type="button" data-close>Cancel</button><button class="gold">Deal</button></div>
 </form>
 </dialog>
 <dialog id="import" aria-labelledby="importTitle">
