@@ -16,6 +16,8 @@ export const goals=['item','artefact','discover','research','workers']
 export const defaultLeft=Object.freeze(['compass','arrowhead','discover','guardian','artefact'])
 export const coloursOfTiles=['green','red','purple']
 export const countsForLevel=n=>[Math.max(0,5-n),Math.min(n,10-n),Math.max(0,n-5)]
+// A mixed deck can contain a purple tile even at level two.
+export const rivalNotebook=s=>(s.counts??countsForLevel(s.level))[2]>0
 function validMix(s){
  if(s.counts===undefined)return s.fixed===undefined
  const {counts,fixed}=s
