@@ -881,3 +881,39 @@ button.owlPair{border-color:#e4c384;color:#ffe1a0}
 .payPicked .paySource .payTravel{font-weight:600}
 #moves .travelAvailable{color:#ffda9a}
 @media(max-height:520px){.payPicked .payPicture{display:none}}
+
+/* Solo rival */
+#soloOptions[hidden],#priorityRow[hidden],#extraArrowRow[hidden],.setupGrid label[hidden]{display:none}
+#soloOptions summary,.rivalHistory summary{cursor:pointer;color:var(--gold);padding:10px 0}
+#options #priorityRow:not([hidden]){display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px}
+#soloOptions input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--gold);flex-shrink:0}
+.soloSeat{align-self:center;color:#abc6bc}
+.rivalTurn,.rivalEntry{display:grid;grid-template-columns:clamp(78px,26vw,112px) minmax(0,1fr);align-items:center;gap:16px;margin:12px 0}
+.rivalTurn p{margin:8px 0}
+.rivalFace{display:grid;align-content:center;justify-items:center;gap:6px;aspect-ratio:2/3;width:100%;border-radius:8px;background:#193e37;overflow:hidden;text-align:center;border:1px solid #708e78}
+.rivalFace img:only-child{width:100%;height:auto;display:block}
+.rivalFace img:not(:only-child){max-width:52%;height:34px;object-fit:contain}
+.rivalFace strong{font:40px Georgia,serif;color:var(--gold)}
+.rivalFace b{font-size:13px;font-weight:600;line-height:1.18}
+.rivalFace.purple{background:#412856;border-color:#b78adc}
+.rivalFace.red{border-block-color:#de735a}
+.rivalType{text-transform:capitalize;color:var(--gold)}
+.rivalType.purple{color:#e1b4ff}
+.rivalType.green{color:#b4db82}
+.rivalType.red{color:#ff997e}
+.rivalGoals,.rivalStash{background:#132f2b;border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;font-size:14px}
+.rivalGoals>strong,.rivalStash>strong{color:var(--gold);display:block}
+.rivalGoals>div{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-top:6px}
+.rivalGoals b{white-space:nowrap}
+.rivalGoals .claimed{color:#a1bcb2}
+.rivalPics{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.rivalPics .tile{width:68px;min-width:0;display:grid;place-items:center}
+.rivalPics .tile img{max-height:100px;object-fit:contain}
+.rivalPics .tile.fallback{width:auto;padding:6px}
+.rivalEntry{grid-template-columns:46px minmax(0,1fr);width:100%;text-align:left;margin:6px 0;font-size:14px}
+.rivalEntry .sub{display:block;font-size:13px}
+.rivalEntry .rivalFace b{display:none}
+.rivalEntry .rivalFace img:not(:only-child){max-width:80%;height:28px}
+.rivalGoals img{width:26px;height:auto;flex-shrink:0;border-radius:3px}
+.rivalGoals div span{flex:1}
+.rivalGoals .claimed img{opacity:.5}

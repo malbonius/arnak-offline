@@ -107,3 +107,51 @@ registerMissing(sets.me,file)
 registerTwisted(sets.tp,file)
 import {registerShipment} from './engine/shipment.mjs'
 registerShipment(sets,file)
+
+
+// Original filenames in rival.zip identify the back as well as the face.
+sets.solo={name:'Solo rival',parts:{},sources:{}}
+file(sets.solo,'Left1.png',[528,790])('solo-guardian-red','Guardian · red','Base game')
+file(sets.solo,'Left2.jpg',[530,787])('solo-artefact-red','Artefact · red','Base game')
+file(sets.solo,'Left3.jpg',[530,787])('solo-discover-red','Discover · red','Base game')
+file(sets.solo,'Left4.png',[527,790])('solo-compass','Compass','Base game')
+file(sets.solo,'Left5.png',[528,790])('solo-arrowhead','Arrowhead','Base game')
+file(sets.solo,'Left6.jpg',[530,787])('solo-artefact-green','Artefact · green','Base game')
+file(sets.solo,'Left7.png',[528,790])('solo-guardian-green','Guardian · green','Base game')
+file(sets.solo,'Left8.jpg',[530,787])('solo-discover-green','Discover · green','Base game')
+file(sets.solo,'LeftBack.png',[528,788])('solo-back','Decision arrow','Base game')
+file(sets.solo,'Right1.jpg',[532,787])('solo-coin','Coin','Base game')
+file(sets.solo,'Right2.jpg',[530,787])('solo-item-green','Item · green','Base game')
+file(sets.solo,'Right3.png',[528,790])('solo-research-red','Research · red','Base game')
+file(sets.solo,'Right4.jpg',[530,787])('solo-item-red','Item · red','Base game')
+file(sets.solo,'Right5.jpg',[532,787])('solo-tablet','Tablet','Base game')
+file(sets.solo,'Right6.jpg',[530,787])('solo-jewel','Jewel','Base game')
+file(sets.solo,'Right7.jpg',[530,787])('solo-research-green','Research · green','Base game')
+file(sets.solo,'LeftPurple1.png',[527,789])('solo-artefact-purple','Artefact · purple','Purple actions')
+file(sets.solo,'LeftPurple2.png',[528,789])('solo-discover-purple','Discover · purple','Purple actions')
+file(sets.solo,'LeftPurple3.png',[528,791])('solo-guardian-purple','Guardian · purple','Purple actions')
+file(sets.solo,'RightPurple1.jpg',[530,787])('solo-item-purple','Item · purple','Purple actions')
+file(sets.solo,'RightPurple2.png',[528,791])('solo-research-purple','Research · purple','Purple actions')
+file(sets.solo,'ObjectiveBack.png',[530,790])('solo-goal-back','Objective back','Rival objectives')
+const objectives=file(sets.solo,'Objectives.jpg',[1590,1580])
+for(const [i,id] of ['artefact','discover','research','workers','item'].entries()){
+ objectives('solo-goal-'+id,'Objective · '+id,'Rival objectives',[530,790],[i%3*530,Math.floor(i/3)*790,530,790])
+}
+file(sets.solo,'httpssteamusercontentaakamaihdnetugc12447371219011620919A8EA38364B86197E5604F034FC5869A398DFB043.png',[1004,1569])('solo-spider','Spider Temple','Twisted Paths')
+file(sets.solo,'httpssteamusercontentaakamaihdnetugc17705355663893808903A2D85F65ED98F9A256D3AD833495790900A659BC.png',[1004,1569])('solo-owl','Owl Temple','Twisted Paths')
+sets.solo.sources[sets.solo.parts['solo-tablet'].source.toLowerCase()].alias='httpssteamusercontentaakamaihdnetugc1036866634213407487388557E0964F70EA1175FE2FD2B902E37A93F856B.jpg'
+sets.solo.sources[sets.solo.parts['solo-artefact-red'].source.toLowerCase()].alias='httpssteamusercontentaakamaihdnetugc1041642404144943537997DA1EDD58427385D9357258F03F1AEA230F50F1.jpg'
+sets.solo.sources[sets.solo.parts['solo-discover-green'].source.toLowerCase()].alias='httpssteamusercontentaakamaihdnetugc1065229209060542197832E66A8C29F3557C2D69449537BA3CF2A80A9948.jpg'
+sets.solo.sources[sets.solo.parts['solo-research-red'].source.toLowerCase()].alias='httpssteamusercontentaakamaihdnetugc12629583847167008346FBBCD3796468F24386CA423185EF83D50AE4D86C.png'
+sets.solo.sources[sets.solo.parts['solo-discover-red'].source.toLowerCase()].alias='httpssteamusercontentaakamaihdnetugc1303692420456319399243CF8D0F406E2DDF41497BACC082A6BB5EACB89B.jpg'
+sets.solo.sources[sets.solo.parts['solo-jewel'].source.toLowerCase()].alias='httpssteamusercontentaakamaihdnetugc14716263591539530334C4DAB67C720390C2B511FE694031777A6C5FB6D2.jpg'
+sets.solo.sources[sets.solo.parts['solo-guardian-green'].source.toLowerCase()].alias='httpssteamusercontentaakamaihdnetugc148433043783827195878AB8D56563BE244DCF6AAC158B47B97F77F211AB.png'
+sets.solo.sources[sets.solo.parts['solo-item-green'].source.toLowerCase()].alias='httpssteamusercontentaakamaihdnetugc151450280381560564404C288E2A717F573B98D60738359071A1AC2D75EA.jpg'
+sets.solo.sources[sets.solo.parts['solo-item-red'].source.toLowerCase()].alias='httpssteamusercontentaakamaihdnetugc164935566311843532727B12F189D50940EDC5A8AEA4FB738D096F77382C.jpg'
+sets.solo.sources[sets.solo.parts['solo-guardian-red'].source.toLowerCase()].alias='httpssteamusercontentaakamaihdnetugc169155496826844094642E9C4757EB9CA9C3C1660F9E824A2906CFA61C8A.png'
+sets.solo.sources[sets.solo.parts['solo-arrowhead'].source.toLowerCase()].alias='httpssteamusercontentaakamaihdnetugc175686222417962731971E5561AD0365889DD07D72D01833A811AF4F280F.png'
+sets.solo.sources[sets.solo.parts['solo-back'].source.toLowerCase()].alias='httpssteamusercontentaakamaihdnetugc17629000332763449941D767A9A68080C40F851D505175201EECC70D359F.png'
+sets.solo.sources[sets.solo.parts['solo-research-green'].source.toLowerCase()].alias='httpssteamusercontentaakamaihdnetugc17891985207437593071FD58C2D90EE2A571F5A4A9573057959C49300D12.jpg'
+sets.solo.sources[sets.solo.parts['solo-artefact-green'].source.toLowerCase()].alias='httpssteamusercontentaakamaihdnetugc1825713502156197254149D7F84212A43416AF1B87399A8CEFF04A5CF2BE.jpg'
+sets.solo.sources[sets.solo.parts['solo-compass'].source.toLowerCase()].alias='httpssteamusercontentaakamaihdnetugc95661921752232545157EF4567C46FD111CFB67C9DAC15F8AF32C79B2B1.png'
+sets.solo.sources[sets.solo.parts['solo-coin'].source.toLowerCase()].alias='httpssteamusercontentaakamaihdnetugc98227001692470796153E2048468BAFF9E43170F61199A9AEC703B9BEE3.jpg'

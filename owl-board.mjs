@@ -48,6 +48,11 @@ export function drawOwlResearch(g,piece,target,decoration){
    if(!count)return
    const info=owlStack(g,i)
    const tile=piece(owlArt(points),info.label,...owlBoard.tiles[i],points?55:33,'',count>1?count:'')
+   if(g.solo?.marks.includes(i)){
+     const [x,y]=owlBoard.tiles[i]
+     decoration(piece('compass','Marked by rival',x+16,y,23))
+     info.label+=' · Marked by rival'
+   }
    target(tile,info)
  })
  passages.forEach(([row,col,cost,points,min=2],i)=>{
@@ -60,7 +65,7 @@ export function drawOwlResearch(g,piece,target,decoration){
  })
  g.players.forEach((p,i)=>{
    const x=790+45*i
-   const tokens=['book','glass','lantern'].filter(k=>p[k]===0)
+   const tokens=['book','glass','lantern'].filter(k=>p[k]===0&&!(p.rival&&k==='book'&&g.options.solo.level<=5))
    tokens.forEach((k,j)=>decoration(piece(tokenArt(k,p.colour),'',x+j*18,1085,18)))
  })
 }

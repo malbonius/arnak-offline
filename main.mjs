@@ -1,3 +1,5 @@
+import {jobs,names as soloNames,direction,defaultLeft,lineUp,tileId} from './engine/solo.mjs'
+import {scoreExpedition} from './engine/scoring.mjs'
 import {siteText} from './engine/missing-effects.mjs'
 import {pedestalIndices,pedestals,gateNames} from './engine/tree.mjs'
 import {cataract,cataractRows,shortcut} from './engine/waterfall.mjs'
@@ -184,7 +186,7 @@ function seats(players){
 function summary(g){
   const turn=g.done?'Final scores':g.pending?.kind==='returnFear'?'Allocate Fear':playerLabel(g.players[g.active])+
     (g.pending?' · '+(g.pending.title||choiceTitle[g.pending.kind]||'Resolve choice'):g.main?' · Finish turn':' · Main action')
-  return [templeName(g),poolName(g,true),staffName(g),g.players.length+' expeditions','Seed '+g.seed].join(' · ')+
+  return [templeName(g),poolName(g,true),staffName(g),g.solo?'Solo level '+g.options.solo.level:g.players.length+' expeditions','Seed '+g.seed].join(' · ')+
     '\n'+seats(g.players)+'\nRound '+roman[g.round]+' · '+turn
 }
 let candidate,selection=0
@@ -300,7 +302,7 @@ $('#quickFree').onclick=()=>menu('free')
 function stockBar(){
   const p=active(game),stock=$('#stock')
   stock.replaceChildren()
-  stock.hidden=game.done||game.pending?.kind==='returnFear'||!art.board
+  stock.hidden=!!p.rival||game.done||game.pending?.kind==='returnFear'||!art.board
   if(!stock.hidden){
     stock.setAttribute('aria-label',playerLabel(p)+' resources')
     for(const k of [...stockIds(p),'idols']){
@@ -349,7 +351,11 @@ function render(replace=false){
   $('#active').textContent='Round '+roman[game.round]+' · '+(game.done?'Finished':game.pending?.kind==='returnFear'?'Returns':playerLabel(active(game)))
   $('#meta').textContent=game.done?headline(finalResults(game)):['keep','returnFear'].includes(game.pending?.kind)?'Round upkeep':game.pending?'Resolve effect':game.forcePass?'Passing this round':game.main?'Free actions':game.additional?'Additional main action':'Main action available'
   $('#turn').textContent=game.done?'Results':game.pending?'Resolve':game.main?'Finish turn':'Actions'
-  $('#latest').textContent=game.done?'All archaeologists have returned. Open Results to check the final scores.':game.log.at(-1)||'Tap a camp or idol on the island, or choose Actions.'
+  if(game.solo&&!game.done&&active(game).rival){
+    $('#turn').textContent='Rival'
+    $('#meta').textContent=game.solo.used.length+' of '+(game.solo.used.length+game.solo.stack.length)+' tiles played'
+  }
+  $('#latest').textContent=game.done?'All archaeologists have returned. Open Results to check the final scores.':game.log.at(-1)||(game.solo?'Open Rival to reveal the first tile.':'Tap a camp or idol on the island, or choose Actions.')
   $('#latest').title=$('#latest').textContent
   stockBar()
   for(const b of $('#views').children)b.setAttribute('aria-pressed',b.textContent===state.view)
@@ -417,6 +423,11 @@ function renderPlayer(){
   const inspecting=state.i!==game.active&&!game.done
   heading.append(make('h3','',playerLabel(p)+(p.role?' · '+p.role:' expedition')),make('span','sub',p.seat===game.first+1?'Starting player':'Seat '+p.seat))
   if(inspecting)heading.append(button('Back to '+(active(game).name||active(game).colour),()=>$('#players').children[game.active].click(),'backSeat'))
+  if(p.rival){
+    e.replaceChildren(heading)
+    rivalBoard(e,p)
+    return
+  }
   const stats=make('div','stats')
   for(const id of stockIds(p)){
     const label=id==='dark'?'dark tablet':id
@@ -427,6 +438,11 @@ function renderPlayer(){
   }
   stats.append(make('span','','·  '+p.archaeologists+' in camp'))
   e.replaceChildren(heading,stats)
+  if(game.solo){
+    const stack=game.solo.stack
+    if(!game.done&&stack.length)e.append(make('p','sub','Rival · '+stack.length+' left · visible arrow '+direction(game,stack[0])))
+    soloGoals(e)
+  }
   stats.hidden=!!art.board&&state.i===game.active&&!$('#stock').hidden
   const mine=state.i===game.active&&!game.done&&!['keep','returnFear'].includes(game.pending?.kind)
   const canSlot=mine&&p.idols>0&&p.slots.filter(Boolean).length<slotValues(p).length&&actions(game).some(a=>a.id.startsWith('slot:'))
@@ -811,6 +827,10 @@ function renderSurface(view=state.view,surface=$('#surface'),hint=$('#hint')){
       if(stack.length)piece(stack[0],'Assistant stack '+(i+1),475+i*74,75,56,'',stack.length).onclick=()=>supplyAssistant(stack[0])
     })
     game.players.forEach(({colour},i)=>{
+      if(game.players[i].rival&&game.options.solo.level<=5){
+        if(!game.spider&&!game.players[i].glass)piece('glass'+colour,'Rival magnifying glass',473+i*50,18,24,'Starting position')
+        return
+      }
       if(game.players[i].book)return
       const x=473+i*50
       const b=piece('book'+colour,playerLabel(game.players[i])+' research tokens',x,18,29,'Starting position')
@@ -931,6 +951,39 @@ const staffRule=value=>value==='red'?'Exile the two nearest cards on each side b
 let mixDraft=preset(0),includeEncounters=false
 const selectedTrack=()=>$('#trackChoice').value==='printed'?$('#boardChoice').value:$('#trackChoice').value
 const dealParts=()=>ensureParts(mixDraft,selectedTrack(),+$('#count').value)
+const isSolo=()=>$('#playMode').value==='solo'
+const soloConfig=()=>({level:+$('#rivalLevel').value,goals:+$('#rivalGoals').value,
+  priority:$('#priorityGoal').checked,left:[...defaultLeft],extra:$('#extraArrow').value})
+for(let i=0;i<=10;i++)$('#rivalLevel').add(new Option(i+' · '+(i===0?'All green':i===5?'All red':i===10?'All purple':i<5?i+' red':(i-5)+' purple'),i))
+function prepareSolo(opt){
+  $('#playMode').value=opt?'solo':'local'
+  $('#rivalLevel').value=opt?.level??0
+  $('#rivalGoals').value=opt?.goals??0
+  $('#priorityGoal').checked=!!opt?.priority
+  $('#extraArrow').value=opt?.extra||'left'
+}
+function modeFields(){
+  const solo=isSolo()
+  $('#soloOptions').hidden=!solo
+  $('#count').parentElement.hidden=solo
+  $('#count').disabled=solo
+  if(solo)$('#count').value='2'
+  $('#roleChoice').querySelector('[value=standalone]').disabled=solo
+  if(solo&&standalone())$('#roleChoice').value='leaders'
+  $('#seatHint').textContent=solo?'The rival opens every round. You start with one coin and one compass. Dealing replaces the current game.':'Choose colours in clockwise order. Leave names blank to use the colours. Dealing replaces the current game.'
+  orderFields()
+}
+function soloPreview(){
+  const o=soloConfig()
+  if(!isSolo())return
+  $('#priorityRow').hidden=!o.goals
+  $('#extraArrowRow').hidden=!['spider','owl'].includes($('#boardChoice').value)
+  const mix=lineUp(o,+$('#seed').value)
+  const lines=['green','red','purple'].map(c=>jobs.filter(j=>mix[j]===c).map(j=>soloNames[j]).join(', ')).map((s,i)=>s?['Green · ','Red · ','Purple · '][i]+s:'').filter(Boolean)
+  $('#rivalPlan').textContent=lines.join(' / ')+'. '+(o.level<5?'Green discovery, research and guardian tiles skip round V.':'All special actions work in round V.')+(o.goals?' Race the rival to the objectives after its opening move.':'')
+}
+$('#playMode').onchange=modeFields
+for(const id of ['rivalLevel','rivalGoals','priorityGoal','extraArrow','seed'])$('#'+id).oninput=dealPreview
 const playingLeaders=()=>$('#roleChoice').value!=='standard'
 const standalone=()=>$('#roleChoice').value==='standalone'
 const rosterOptions=()=>standalone()?missingRoles.slice(0,+$('#count').value===2?2:4):availableRoles(true)
@@ -978,17 +1031,19 @@ function fitMissing(seat,requested){
 let roster=[...rosterOptions()]
 
 function dealPreview(){
+  soloPreview()
   const island=$('#boardChoice').value==='owl'?'Owl':$('#boardChoice').value==='spider'?'Spider':$('#boardChoice').value==='snake'?'Snake':'Bird'
   const track=$('#trackChoice').value
   const players=draft.slice(0,+$('#count').value).map((colour,i)=>{
     const name=draftNames[i]?.trim().replace(/\s+/g,' ')
+    if(isSolo()&&!i)return {colour,name:'Rival',role:null}
     return {colour,name:name===colour?'':name,role:playingLeaders()?roster[i]:null}
   })
   const temple=track==='printed'?island+' Temple':(track==='tree'?'Tree':track==='waterfall'?'Waterfall':track==='monkey'?'Monkey':'Lizard')+' Temple · '+island+' island'
   moduleInfo()
   const content=presetLabel(dealParts(),includeEncounters,true)
   const staff=$('#staffChoice').selectedOptions[0].text+' moon staff'
-  $('#dealPreview').textContent=[content,temple,staff].join(' · ')+'\n'+seats(players)
+  $('#dealPreview').textContent=[...(isSolo()?['Solo · level '+soloConfig().level]:[]),content,temple,staff].join(' · ')+'\n'+seats(players)
 }
 function roleFields(){
   const allowed=rosterOptions()
@@ -1001,6 +1056,7 @@ function roleFields(){
   $('#roles').hidden=!playingLeaders()
   if(!playingLeaders())return
   $('#assignments').replaceChildren(...roster.slice(0,+$('#count').value).map((role,i)=>{
+    if(isSolo()&&!i)return document.createDocumentFragment()
     const label=make('label'),select=make('select')
     label.append(make('span','',draftNames[i]?.trim()||draft[i]))
     if(!simple(role)&&art[roleArt({role})])label.firstChild.prepend(img(roleArt({role}),''))
@@ -1091,7 +1147,7 @@ $('#boardChoice').onchange=()=>{boardInfo();dealPreview()}
 function orderFields(){
   const n=+$('#count').value
   $('#order').replaceChildren(...draft.slice(0,n).map((colour,i)=>{
-    const l=make('label','',i?'Seat '+(i+1):'First player')
+    const l=make('label','',isSolo()?(i?'Your colour':'Rival colour'):i?'Seat '+(i+1):'First player')
     const select=make('select')
     colours.forEach(c=>select.add(new Option(c,c,false,c===colour)))
     select.onchange=()=>{
@@ -1105,43 +1161,45 @@ function orderFields(){
     input.setAttribute('aria-label','Seat '+(i+1)+' name')
     input.oninput=()=>{draftNames[i]=input.value;roleFields()}
     field.append(input)
-    return [l,field]
+    return isSolo()&&!i?[l,make('span','soloSeat','Automated')]:[l,field]
   }).flat())
   roleFields()
 }
 $('#new').onclick=()=>{
-  draftNames=game.players.map(p=>p.name||'')
+  prepareSolo(game.options.solo)
+  draftNames=game.players.map(p=>p.rival?'':p.name||'')
   draft=[...state.order,...colours.filter(c=>!state.order.includes(c))]
   mixDraft={...partsFor(game.options)}
   includeEncounters=!!game.options.encounters
   drawMix()
   $('#mix').open=presetKey(mixDraft,includeEncounters)==='custom'
-  $('#roleChoice').value=game.options.leaders.some(simple)?'standalone':game.options.leaders[0]?'leaders':'standard'
+  $('#roleChoice').value=game.options.leaders.some(simple)?'standalone':game.options.leaders.some(Boolean)?'leaders':'standard'
   $('#count').value=state.n
-  roster=game.options.leaders[0]?[...game.options.leaders]:[...rosterOptions()]
+  roster=game.options.leaders.some(Boolean)?[...game.options.leaders]:[...rosterOptions()]
   $('#staffChoice').value=game.options.staff
   $('#trackChoice').value=overlayArt(game)?game.options.track:'printed'
   $('#boardChoice').value=game.board
   boardInfo()
   $('#count').value=state.n
   $('#seed').value=state.s
-  orderFields()
+  modeFields()
   $('#settings').showModal()
   $('#settings').scrollTop=0
 }
 $('#count').onchange=orderFields
-$('#random').onclick=()=>$('#seed').value=crypto.getRandomValues(new Uint32Array(1))[0]
+$('#random').onclick=()=>{$('#seed').value=crypto.getRandomValues(new Uint32Array(1))[0];dealPreview()}
 $('#options').onsubmit=e=>{
   e.preventDefault()
   const n=+$('#count').value,s=+$('#seed').value,order=draft.slice(0,n)
   const config={parts:dealParts()}
-  if(playingLeaders())config.leaders=roster.slice(0,n)
+  if(playingLeaders())config.leaders=isSolo()?[null,roster[1]]:roster.slice(0,n)
+  if(isSolo())config.solo=soloConfig()
   if(includeEncounters)config.encounters=true
   if($('#trackChoice').value!=='printed')config.track=$('#trackChoice').value
   game=start(n,s,order,$('#boardChoice').value,{...config,staff:$('#staffChoice').value})
   game.players.forEach((p,i)=>{
     const name=draftNames[i]?.trim().replace(/\s+/g,' ')
-    if(name&&name!==p.colour)p.name=name
+    if(name&&!p.rival&&name!==p.colour)p.name=name
   })
   state={n,s,order,i:game.active,view:'Board'}
   resetViewport()
@@ -1150,7 +1208,7 @@ $('#options').onsubmit=e=>{
   $('aside').scrollTop=0
   $('#surface').scrollTo(0,0)
   window.scrollTo(0,0)
-  if(game.pending?.kind==='widget')menu()
+  if(game.solo||game.pending?.kind==='widget')menu()
 }
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close())
 $('#art').onclick=$('#load').onclick=e=>{
@@ -1164,7 +1222,8 @@ initArt(key,()=>{render();focusView()})
 initTwisted({make,button,img,inspect,draft:()=>{
   const n=+$('#count').value
   const config={parts:mixDraft,staff:$('#staffChoice').value,encounters:includeEncounters}
-  if(playingLeaders())config.leaders=roster.slice(0,n)
+  if(playingLeaders())config.leaders=isSolo()?[null,roster[1]]:roster.slice(0,n)
+  if(isSolo())config.solo=soloConfig()
   return {n,seed:+$('#seed').value,order:draft.slice(0,n),config}
 }})
 if('serviceWorker' in navigator){
@@ -1207,7 +1266,7 @@ function panel(title,subtitle=''){
     bar.append(v)
   }
   bar.append(make('span','',p.archaeologists+' in camp'))
-  if(!game.done&&game.pending?.kind!=='returnFear'){
+  if(!p.rival&&!game.done&&game.pending?.kind!=='returnFear'){
     box.append(bar)
     if(p.travelPool.length)box.append(effectText('p','caseText travelAvailable','Travel left this turn · '+describe(p.travelPool.join(' '))))
     if(p.rubbing)box.append(make('p','caseText','Rushing Water · '+p.rubbing+' tablets for playing artefacts'))
@@ -1506,7 +1565,7 @@ function guardianPanel(){
   if(!revealed){
     const p=active(game)
     const risk=p.book===4?(p.mask?' War Mask protects you this round.':' Your notebook risks 1 Fear at round end, even while the guardian is face down. Once any glass arrives, your notebook lets you challenge it.'):''
-    box.append(make('p','flag','The first glass here reveals the guardian. It blocks both tokens from advancing beyond row 4.'+risk))
+    box.append(make('p','flag',(game.solo?'Your magnifying glass reveals the guardian. The rival can advance past it or defeat it while it is hidden.':'The first glass here reveals the guardian. It blocks both tokens from advancing beyond row 4.')+risk))
     return
   }
   const t=templeTarget(),p=active(game)
@@ -1899,7 +1958,7 @@ function applyStep(before,next,cmd,back){
   surface.scrollTo(x,y)
   if(game.done||game.pending)return menu()
   if(back&&!(!before.main&&game.main))return back()
-  if(cmd==='pass'||cmd==='end'||before.pending?.kind==='keep'){
+  if(cmd==='pass'||cmd==='end'||cmd==='rival:next'||before.pending?.kind==='keep'){
     move.close()
     if(old!==game.active||game.round!==before.round){
       $('aside').scrollTop=0
@@ -2016,6 +2075,7 @@ function menu(mode){
     showResults(game,hues,inspect)
     return
   }
+  if(q?.kind==='rival'||q?.kind==='rivalResult')return rivalTurn(q)
   if(q?.kind==='discovery')return discoveryPanel(q)
   if(q?.kind==='widget'||['silverGear','goldGear'].includes(q?.op))return leaderMenu(p)
   if(q?.kind==='returnFear'){
@@ -2074,7 +2134,7 @@ function menu(mode){
     if(['first','fixedArtefact'].includes(q.op)&&q.id==='me-artefact-12')box.append(make('p','flag','Peculiar Egg has no effect on purchase. Its exile ability requires playing it from hand.'))
     if(q.op==='invoke')box.append(make('p','flag','The tablet and artefact stay on this altar even if you skip the effect.'))
     if(['invoke','first','fixedArtefact','rowSwap','tribute'].includes(q.op))showPiece(q.id,labels[q.id])
-    if(q.op==='runePick')box.append(make('p','flag',playerLabel(game.players[q.seat])+' · top to bottom. Only the chosen card moves.'))
+    if(q.op==='runePick')box.append(make('p','flag',game.solo?'Random sample from the rival’s purchases. Changing your choice keeps the same cards.':playerLabel(game.players[q.seat])+' · top to bottom. Only the chosen card moves.'))
     if(q.op==='runeCopy'){
       const owner=game.players[q.seat],c=owner.deck.find(c=>c.id===q.id)
       showPiece(artId(owner,c),cardName(c))
@@ -2634,4 +2694,122 @@ $('#log').onclick=()=>{
   panel('Game log','Seed '+game.seed+' · Most recent first')
   if(!game.log.length)box.append(make('p','','No actions yet.'))
   for(const line of game.log.slice().reverse())box.append(make('div','event',line))
+}
+
+// Only the current back and already resolved actions are public.
+function soloGoals(container){
+  const s=game.solo
+  if(!s.objectives.length)return
+  const grid=make('div','rivalGoals')
+  grid.append(make('strong','','Round objectives'))
+  for(const a of s.objectives){
+    const row=make('div',a.seat===null?'open':'claimed')
+    const who=a.seat===null?a.points+' VP':a.seat?'Denied':'Rival +'+a.points
+    const icon=a.seat!==null&&art['solo-goal-back']?'solo-goal-back':'solo-goal-'+a.job
+    if(art[icon])row.append(img(icon,''))
+    row.append(make('span','',a.job==='workers'?'Workers · you 2 / rival 3':a.job==='research'?'Glass or lantern':soloNames[a.job]),make('b','',who))
+    grid.append(row)
+  }
+  container.append(grid)
+}
+function rivalFace(last){
+  const face=make('div','rivalFace '+(last?.level||''))
+  const id=last?tileId(game,last.job):'solo-back'
+  if(art[id]){
+    const picture=img(id,last?soloNames[last.job]:'Decision arrow')
+    if(!last&&direction(game,game.solo.stack[0])==='right')picture.style.transform='scaleX(-1)'
+    face.append(picture)
+  }else if(last){
+    const icon=({research:'glass'+game.players[0].colour,guardian:'guardianBack',item:'coin',artefact:'compass',discover:'idolTokenBack',spider:'tp-tablet',owl:'tp-tile-5'})[last.job]||last.job
+    if(art[icon])face.append(img(icon))
+    face.append(make('b','',soloNames[last.job]))
+  }else face.append(make('strong','',direction(game,game.solo.stack[0])==='left'?'←':'→'))
+  return face
+}
+function rivalBoard(container,p){
+  const s=game.solo,r=scoreExpedition(p)
+  const stats=make('div','stats')
+  stats.append(make('span','','Level '+game.options.solo.level),make('span','',p.archaeologists+' in camp'),
+    make('span','',s.stack.length+' tiles left'),make('span','','Row '+p.glass+(p.lantern!=null?' · lantern '+p.lantern:'')))
+  container.append(stats)
+  if(!game.done&&game.active===0)container.append(button(game.pending.kind==='rival'?'Reveal rival tile':'Review rival action',()=>menu(),'gold wide'))
+  soloGoals(container)
+  const line=make('div','rivalStash')
+  line.append(make('strong','','Idols · '+r.points.idols+' VP'),make('span','sub',p.rival.unique.length+' unique · '+(p.idols-p.rival.unique.length)+' face down'))
+  const bag=make('div','rivalPics')
+  for(const id of p.rival.unique)bag.append(tile(id,idolNames[idolIndex(id)],(3+p.rival.bonus)+' VP'))
+  if(p.idols>p.rival.unique.length)bag.append(tile('idolTokenBack','Face-down idols',(p.idols-p.rival.unique.length)+' × '+(2+p.rival.bonus)+' VP'))
+  line.append(bag)
+  for(const [label,ids] of [['Guardians',p.won.map(w=>w.id)],['Purchased cards',p.deck.map(c=>c.id).sort()]]){
+    line.append(make('strong','',label+' · '+ids.length))
+    const row=make('div','rivalPics')
+    for(const id of ids)row.append(tile(id,catalogue[id]?.name||'Guardian',(catalogue[id]?.points??5)+' VP'))
+    line.append(row)
+  }
+  if(p.templeTiles.length)line.append(make('p','sub','Temple tiles · '+p.templeTiles.join(' + ')))
+  if(game.options.solo.goals)line.append(make('p','sub','Objectives so far · '+p.rival.points+' VP'))
+  container.append(line)
+  s.rounds.forEach((round,i)=>{
+    const history=make('details','rivalHistory')
+    history.open=i===s.rounds.length-1
+    history.append(make('summary','','Round '+roman[i+1]+' · '+round.length+' actions'))
+    for(const action of [...round].reverse()){
+      const b=button('',()=>inspect(tileId(game,action.job),soloNames[action.job],action.notes.join(' · ')),'rivalEntry')
+      const desc=make('span','',soloNames[action.job])
+      desc.append(make('span','sub',action.notes.join(' · ')))
+      b.append(rivalFace(action),desc)
+      history.append(b)
+    }
+    container.append(history)
+  })
+}
+function rivalTurn(q){
+  const s=game.solo,last=q.kind==='rivalResult'?s.last:null
+  const n=s.used.length+s.stack.length
+  const arrow=last?.arrow||direction(game,s.stack[0])
+  panel(last?soloNames[last.job]:'Rival expedition','Level '+game.options.solo.level+' · Tile '+(s.used.length+Number(!last))+' of '+n)
+  const row=make('div','rivalTurn')
+  const description=make('div')
+  if(last){
+    description.append(make('b','rivalType '+last.level,(last.level||'Action')+' · Tie-break '+(arrow==='left'?'← Left':'Right →')))
+    if(!s.stack.length)description.append(make('div','sub','Tie-break from the first tile played'))
+    for(const note of last.notes)description.append(make('p','',note))
+  }else{
+    description.append(make('strong','','Visible back · '+arrow),make('p','sub',s.used.length?'This tile stays hidden until you reveal it.':'The rival goes first. Reveal its tile, then review the move before your turn.'))
+  }
+  row.append(rivalFace(last),description)
+  box.append(row)
+  const a=actions(game)[0]
+  const next=button(a.label,()=>dispatch(a.id),'gold wide')
+  next.id='rivalGo'
+  box.append(next)
+  if(game.passed.includes(1)&&s.stack.length>1){
+    const finish=button('Resolve remaining tiles · '+s.stack.length,()=>{
+      const before=game
+      let g=before
+      // The human has already passed. Stop at the last result, before upkeep.
+      while(g.solo.stack.length){
+        if(g.pending.kind==='rivalResult')g=step(g,'rival:next')
+        g=step(g,'rival:flip')
+      }
+      historySteps.reset()
+      applyStep(before,g,'rival:flip')
+    },'wide')
+    finish.id='rivalRest'
+    box.append(finish)
+  }
+  if(last?.images.length){
+    const images=make('div','rivalPics')
+    for(const id of last.images)if(art[id])images.append(tile(id,catalogue[id]?.name||labels[id]||'Rival action',last.notes.join(' · ')))
+    if(images.childElementCount)box.append(images)
+  }
+  soloGoals(box)
+  if(last&&!s.stack.length)box.append(make('p','sub','All rival tiles played. You can review each action on the rival board.'))
+  if(!last&&!s.used.length){
+    if(!art['solo-back'])box.append(make('p','sub','Optional artwork · Add rival.zip in Artwork → Solo rival.'))
+    const details=make('details','rivalHistory')
+    details.append(make('summary','','Special actions this game'))
+    for(const [job,colour] of Object.entries(lineUp(game.options.solo,game.seed)))details.append(make('p','',soloNames[job]+' · '+colour))
+    box.append(details)
+  }
 }

@@ -163,7 +163,9 @@ export function initArt(key,render){
     const total=Object.keys(set.parts).length,have=Object.keys(urls).length
     const groups=missingSheets(k,urls)
     count.textContent=(total===have?'Complete · ':have?'Partial · ':'')+have+' / '+total+' images'
-    count.classList.toggle('installed',total===have)
+    const templesOnly=k==='solo'&&groups.length&&groups.every(a=>a.ids.every(id=>['solo-owl','solo-spider'].includes(id)))
+    if(templesOnly)count.textContent='Base and mini-expansions complete · '+have+' / '+total
+    count.classList.toggle('installed',total===have||templesOnly)
     meter.max=total
     meter.value=have
     browse.hidden=!have
@@ -172,8 +174,8 @@ export function initArt(key,render){
     if(!groups.length)list.open=false
     list.hidden=!groups.length
     if(!groups.length)return
-    list.append(el('summary','',have?'Missing artwork · '+(total-have)+' images':'Which files do I need?'))
-    list.append(el('p','sub',k==='ss'?'Choose Surprise Shipment.zip.':k==='pr'?'Choose promo cards.zip.':k==='tp'?'Use Arnak-Artwork-Twisted-Paths-v1.zip or the original Twisted Paths.zip. The solo sheets are kept separate.':k==='me'?'Choose Arnak-Artwork-Missing-Expedition-v2.zip or select all five source ZIPs together. To repair v1, add encounters6.png or source ZIP 04 of 05.':k==='base'?'Choose Arnak-Artwork-Base-v3.zip, or add the missing originals below.':'Choose Arnak-Artwork-Expedition-Leaders-v1.zip, or add the missing originals below. The extra idols come from the original base sheet.'))
+    list.append(el('summary','',templesOnly?'Optional temple artwork':have?'Missing artwork · '+(total-have)+' images':'Which files do I need?'))
+    list.append(el('p','sub',k==='solo'?'Choose rival.zip. For the two extra temple actions, include the original Twisted Paths.zip.':k==='ss'?'Choose Surprise Shipment.zip.':k==='pr'?'Choose promo cards.zip.':k==='tp'?'Use Arnak-Artwork-Twisted-Paths-v1.zip or the original Twisted Paths.zip. The original ZIP also supplies the solo temple tiles.':k==='me'?'Choose Arnak-Artwork-Missing-Expedition-v2.zip or select all five source ZIPs together. To repair v1, add encounters6.png or source ZIP 04 of 05.':k==='base'?'Choose Arnak-Artwork-Base-v3.zip, or add the missing originals below.':'Choose Arnak-Artwork-Expedition-Leaders-v1.zip, or add the missing originals below. The extra idols come from the original base sheet.'))
     for(const group of groups){
       const row=el('div','missingRow')
       const text=el('div')
@@ -210,8 +212,15 @@ export function initArt(key,render){
       const images=await storage(await db,k,data)
       await update(k,images)
       report(k)
+      if(['base','tp'].includes(k)&&files.some(f=>/\.zip$/i.test(f.name))){
+        const extra=await readArtwork('solo',files).catch(()=>null)
+        if(extra){
+          await update('solo',await storage(await db,'solo',extra))
+          report('solo')
+        }
+      }
       const n=Object.keys(data).length
-      status.textContent='Saved '+n+(n===1?' image':' images')+' on this device.'+(list.hidden?'':' Open the missing artwork list to finish.')
+      status.textContent='Saved '+n+(n===1?' image':' images')+' on this device.'+(list.hidden?'':k==='solo'&&Object.keys(images).length>=27&&missingSheets(k,images).every(a=>a.ids.every(id=>['solo-owl','solo-spider'].includes(id)))?' The extra temple tiles are optional.':' Open the missing artwork list to finish.')
       render()
     }catch(error){
       status.classList.add('problem')
@@ -226,7 +235,7 @@ export function initArt(key,render){
     title.append(el('h3','',set.name),count)
     const row=el('div','artActions'),input=el('input')
     input.hidden=true
-    input.id={base:'basePack',el:'leaderPack',me:'missingPack',tp:'twistedPack',ss:'shipmentPack',pr:'promoPack'}[k]
+    input.id={base:'basePack',el:'leaderPack',me:'missingPack',tp:'twistedPack',ss:'shipmentPack',pr:'promoPack',solo:'soloPack'}[k]
     input.type='file'
     input.multiple=true
     input.accept='.zip,.json,.png,.jpg,.jpeg,.webp,application/zip,application/json,image/jpeg,image/png,image/webp'
@@ -238,7 +247,7 @@ export function initArt(key,render){
     const choose=button('Import pack',()=>input.click(),'gold'),browse=button('Browse',()=>gallery(k))
     const status=el('p','artStatus'),list=el('details','artMissing')
     status.setAttribute('role','status')
-    status.id={base:'status',el:'leaderStatus',me:'missingStatus',tp:'twistedStatus',ss:'shipmentStatus',pr:'promoStatus'}[k]
+    status.id={base:'status',el:'leaderStatus',me:'missingStatus',tp:'twistedStatus',ss:'shipmentStatus',pr:'promoStatus',solo:'soloStatus'}[k]
     choose.setAttribute('aria-label','Import '+set.name+' artwork')
     browse.setAttribute('aria-label','Browse '+set.name+' artwork')
     row.append(choose,browse,input)
@@ -247,6 +256,7 @@ export function initArt(key,render){
     if(k==='me')card.append(el('p','sub','Enable the shared components and encounter sites separately in New setup. All eight full leaders work with any supply. Select Waterfall Temple or Tree Temple on either island.'))
     if(k==='tp')card.append(el('p','sub','Preview Spider Temple and Owl Temple in New setup.'))
     if(k==='ss'||k==='pr')card.append(el('p','sub',k==='ss'?'Import Surprise Shipment.zip for 50 cards and three sites.':'Import promo cards.zip for Rat, Saxophone, Alicorn and Soothsayer’s Runes.'))
+    if(k==='solo')card.append(el('p','sub','Select rival.zip for all 27 base and mini-expansion images. You can include Twisted Paths.zip for both temple actions. Play also works without these scans.'))
     card.append(row,status,list)
     $('#artSets').append(card)
     controls[k]={key:k,count,meter,status,list,browse,choose}

@@ -1,3 +1,4 @@
+import {checkSolo} from './engine/solo.mjs'
 import {passages,owlTrack} from './engine/owl.mjs'
 import {owlSlot} from './engine/paths.mjs'
 import {altarRows,darkLeft,spiderTrack} from './engine/spider.mjs'
@@ -27,6 +28,7 @@ const sameBag=(a,b)=>a.length===b.length&&JSON.stringify([...a].sort())===JSON.s
 const bonus=x=>typeof x==='string'&&/^(bonus[0-5]|tp-bonus-[0-2])$/.test(x)
 const resource=['coin','compass','jewel','tablet','arrowhead']
 function pending(q,n){
+ if(['rival','rivalResult'].includes(q.kind))return
  check(['discovery','effect','widget','keep','returnFear','draw','choice','exile','upgrade','idolRefresh','discard'].includes(q.kind))
  if(q.kind==='discovery')check(int(q.i,11)&&['idol','site','guardian'].includes(q.stage))
  else if(q.kind==='returnFear')check(list(q.needs,n)&&q.needs.every(x=>int(x,5)))
@@ -94,6 +96,7 @@ export function validate({n,s,i,order,view,game:g}){
  check(list(g.log)&&g.log.every(x=>typeof x==='string')&&list(g.effects))
  check(resource.every(k=>Number.isSafeInteger(g.supply[k])))
  check(!g.effects.length||g.pending)
+ checkSolo(g,base,check)
  if(g.pending!==null)pending(g.pending,n)
  for(const q of g.effects){
    check(typeof q.op==='string')
@@ -117,7 +120,7 @@ export function validate({n,s,i,order,view,game:g}){
    check(sp&&list(sp.altars,5)&&list(sp.eruptions)&&sp.eruptions.length<=n)
    check(list(sp.spares)&&sameBag(sp.spares,base.spider.spares.slice(sp.eruptions.length))&&sp.spares.every((id,i)=>id===base.spider.spares[i+sp.eruptions.length]))
    sp.altars.forEach(({id,counts},i)=>{
-     check(list(counts,n)&&counts.every((v,j)=>int(v,3)&&(!v||Math.max(g.players[j].glass,g.players[j].book)>=altarRows[i])))
+     check(list(counts,n)&&counts.every((v,j)=>int(v,3)&&(!v||g.players[j].rival||Math.max(g.players[j].glass,g.players[j].book)>=altarRows[i])))
      if(counts.some(Boolean)){check(catalogue[id]?.type==='artefact');altarCards.push(id)}
      else check(id===null)
    })
@@ -138,10 +141,10 @@ export function validate({n,s,i,order,view,game:g}){
    const l=g.lizard
    check(l&&list(l.eruptions)&&l.eruptions.length<=n&&list(l.spares,4-l.eruptions.length))
    check(l.spares.every((id,i)=>id===base.lizard.spares[i+l.eruptions.length]))
-   check(l.revealed===g.players.some(p=>p.glass>=4))
+   if(l.guardian||!g.solo)check(l.revealed===g.players.some(p=>!p.rival&&p.glass>=4))
    if(l.guardian!==null){
-     check(l.guardian===base.lizard.guardian&&g.players.every(p=>p.glass<=4))
-   }else check(l.revealed&&g.players.some(p=>p.won.some(w=>w.id===base.lizard.guardian)))
+     check(l.guardian===base.lizard.guardian&&g.players.every(p=>p.rival||p.glass<=4))
+   }else check((l.revealed||g.solo)&&g.players.some(p=>p.won.some(w=>w.id===base.lizard.guardian)))
    locations.push(l)
    for(const [i,t] of l.eruptions.entries()){
      check(int(t.i,7)&&typeof t.tile==='string'&&(t.guardian===null||typeof t.guardian==='string'))
@@ -217,7 +220,7 @@ export function validate({n,s,i,order,view,game:g}){
    const expected=[...base.siteDecks[k]]
    if(level===1){
      expected.push(...(base.waterfall?.hidden||[]))
-     inPlay.push(...removed,...(g.waterfall?.hidden||[]))
+     inPlay.push(...removed,...(g.waterfall?.hidden||[]),...(g.solo?.discard||[]))
      inUse.push(...g.effects.filter(q=>q.op==='returnHidden').map(q=>q.tile))
    }
    check(list(deck)&&sameBag([...deck,...inPlay,...inUse],expected))
@@ -244,7 +247,7 @@ export function validate({n,s,i,order,view,game:g}){
    if(['runes','handRunes','runePick','runeCopy','runeTop','runeInterview'].includes(q.op))check(runes)
    if(['runePick','runeCopy','runeTop'].includes(q.op)){
      check(int(q.seat,n-1)&&g.active!==q.seat&&g.players[q.seat].deck.length)
-     if(q.op!=='runePick')check(g.players[q.seat].deck.some(c=>c.id===q.id)&&q.id!=='pr-artefact-1')
+     if(q.op!=='runePick')check(g.players[q.seat].deck.slice(0,g.solo?3:undefined).some(c=>c.id===q.id)&&q.id!=='pr-artefact-1')
      if(q.op!=='runeTop')check(typeof q.hand==='boolean')
    }
    if(q.op==='tribute'){
@@ -397,7 +400,7 @@ export function validate({n,s,i,order,view,game:g}){
  }
  check(idols===(g.owl?20+owlIdols:16+removed.length+treeTaken))
  check(sameBag(tiles,[...passageTiles,...g.temple.flatMap((t,j)=>t.points?Array(base.temple[j].count-t.count).fill(t.points):[])]))
- check(sameBag([...g.assistants.flat(),...g.rescue,...g.players.flatMap(p=>p.assistants.map(a=>a.id).filter(id=>id!==rusty))],[...base.assistants.flat(),...base.rescue]))
+ check(sameBag([...g.assistants.flat(),...g.rescue,...(g.solo?.removed||[]),...g.players.flatMap(p=>p.assistants.map(a=>a.id).filter(id=>id!==rusty))],[...base.assistants.flat(),...base.rescue]))
  check(sameBag([...g.guardians,...locations.map(l=>l.guardian).filter(Boolean),...g.players.flatMap(p=>p.won.map(w=>w.id))],[...base.guardians,...(base.lizard?[base.lizard.guardian]:[])]))
  check(list(g.market,6)&&list(g.exile)&&list(g.items)&&list(g.artefacts))
  check(g.items.every(id=>catalogue[id]?.type==='item')&&g.artefacts.every(id=>catalogue[id]?.type==='artefact'))

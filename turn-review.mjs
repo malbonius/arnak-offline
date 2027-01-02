@@ -36,6 +36,7 @@ function reveal(before,after,history){
  return windows[q.op]
 }
 export function reviewStep(before,after,command,history){
+ if(before.solo&&['rival:flip','rival:next'].includes(command))return {lock:true,ask:''}
  const boundary=command==='pass'||command==='end'||before.active!==after.active||
    before.round!==after.round||after.done||before.pending?.kind==='returnFear'||
    before.pending?.kind==='widget'&&before.pending.pair!==3&&after.pending?.kind!=='widget'

@@ -46,7 +46,10 @@ export async function boardFace(part,blob){
 }
 export async function readArtwork(key,files,onProgress=()=>{}){
   const set=sets[key],out={},sources=new Map(),parts=new Map()
-  for(const src of Object.values(set.sources))sources.set(stem(src.name),src)
+  for(const src of Object.values(set.sources)){
+    sources.set(stem(src.name),src)
+    if(src.alias)sources.set(stem(src.alias),src)
+  }
   for(const part of Object.values(set.parts))parts.set(part.id.toLowerCase(),part)
   const put=(id,blob)=>{
     if(out[id])fail('Duplicate '+set.parts[id].label+'. Select one copy.')
@@ -93,6 +96,7 @@ export async function readArtwork(key,files,onProgress=()=>{}){
     const list=zip?await zipEntries(file):[{name:file.name,size:file.size,get:()=>file}]
     for(const entry of list){
       const {name}=entry,s=stem(name),src=sources.get(s),part=parts.get(s)
+      if(key==='solo'&&src?.ids.every(id=>out[id]))continue
       const isJson=/\.json$/i.test(name)
       if(!isJson&&(!/\.(webp|jpe?g|png)$/i.test(name)||(!src&&!part)))continue
       total+=entry.size

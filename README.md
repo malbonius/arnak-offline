@@ -1,12 +1,20 @@
-# Arnak Offline · 1.25.0
+# Arnak Offline · 1.26.0
 
-Play two to four expeditions on the same device. The app runs locally after the first online visit.
+Play solo against an automated rival or control two to four local expeditions on one device. The app runs locally after the first online visit.
 
-## Update from 1.24.0
+## Update from 1.25.0
 
-1. Extract **Arnak-Offline-1.25.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
-2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.25.0** and **Offline ready**. Existing games retain their original settings and components.
+1. Extract **Arnak-Offline-1.26.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
+2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.26.0** and **Offline ready**. Existing games retain their original settings and components.
 3. Keep your existing artwork. If a pack is missing, the banner names it and takes you to the relevant import.
+
+## Changes in 1.26.0
+
+- **New setup → Play mode → Solo · Rival expedition** adds a five-round opponent on all eight research tracks. Play with a standard expedition or a full leader, choose difficulty 0–10 and optionally race for Rival Objectives.
+- Reveal one action at a time and inspect the result before taking your turn. After passing, resolve the rest individually or together. The rival board keeps a round-by-round history.
+- **Artwork → Solo rival** accepts **rival.zip** for 27 images. Select the original **Twisted Paths.zip** alongside it for 29 including both temple actions. The app mirrors the left back for right arrows. The ten standard directions follow the supplied filenames. The extra Spider or Owl action defaults to left and can be changed in setup.
+
+See the [solo guide](SOLO.md) for difficulty, arrow assignments, scoring, rule interpretations and checks.
 
 ## Changes in 1.25.0
 
@@ -208,7 +216,7 @@ Open **New setup**, open **Customise components**, tick **Sites** under **Missin
 - Four level I sites and one level II site join the shuffled stacks. Their appearance depends on the deal. Each has a separate deck. The number on a revealed site shows how many cards remain.
 - Tap the encounter picture to inspect it. Choose **Left · Now** to take the immediate effect or **Right · Keep** to save only the right-hand effect. A lightning symbol means a free action, available immediately if its cost can be paid. Other kept encounters take a later main action.
 - Tap a kept card on the player board or open **Actions** or **Free actions**. Kept encounters stay outside the hand, survive round changes and score no points. The game discards each resolved card once. Empty decks stay empty.
-- See the [standard play roadmap](MISSING-EXPEDITION.md) for the corrected inventory, card rulings and future releases. The combined release review is complete. The interface review comes next. Campaign, solo play and strategy tools remain deferred.
+- See the [standard play roadmap](MISSING-EXPEDITION.md) for the corrected inventory, card rulings and future releases. The combined release and interface reviews are complete. See the [solo guide](SOLO.md) for competitive solo play. Campaign and strategy tools remain deferred.
 
 ### Lizard Temple reference
 
@@ -227,7 +235,7 @@ Bow and Arrows counts the temple guardian only after you defeat it. A spent Expl
 
 ## Private artwork packs
 
-Only publish the app update on GitHub. Keep the following six files private. Select each ZIP directly in the app, without extracting it. Import once per browser profile and device. Closing and reopening the app offline should show the same counts.
+Only publish the app update on GitHub. Keep all artwork files private. Select each ZIP directly in the app, without extracting it. Import once per browser profile and device. Closing and reopening the app offline should show the same counts.
 
 | Artwork section | File | Complete |
 | --- | --- | ---: |
@@ -237,6 +245,7 @@ Only publish the app update on GitHub. Keep the following six files private. Sel
 | Twisted Paths | Arnak-Artwork-Twisted-Paths-v1.zip | 40 images |
 | Surprise Shipment | Surprise Shipment.zip | 53 images |
 | Promo cards | promo cards.zip | 4 images |
+| Solo rival | rival.zip and optionally the original Twisted Paths.zip | 27 or 29 images |
 
 These are image counts. A two-sided tile has two images. Identical repeated components can use the same picture. The Expedition Leaders pack includes the new day tents, the extra idol faces and the six portraits. No extra import is needed.
 
@@ -245,7 +254,7 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 - Choose **Add files** to merge a pack, an artwork JSON or several named images. Open **Missing artwork** to see the outstanding source files. The **Add** button beside a source accepts it even if it has been renamed. Use the complete sheet when the entry covers multiple tiles. A recognised damaged file cancels that import before artwork is written.
 - The original **Arnak-Artwork-Base-v2.json** still supplies the 177 shared images. The remaining files are **snake temple.jpg**, **researchTokenBack.jpg** and **assistantsGold.webp**. The token back and gold sheet accept JPEG and WebP. The original **base.zip** includes the Snake board and the shared sheets. Existing artwork can also be completed by selecting the full v3 ZIP.
 - For manual reconstruction of Expedition Leaders, select **Expedition Leaders.zip**, **missing EL art.zip** and the original **idols.png** from the base scans together in the Expedition Leaders section. The prepared expansion pack avoids decoding the very large leader sheet on a phone.
-- Under **Twisted Paths**, you can also select the original **Twisted Paths.zip**. The importer takes 38 standard scans, splits the idol sheet into three faces and skips the solo files. Five other idol faces reuse base artwork. A question mark on a preview indicates a missing image. Check the base pack and any other packs selected for the setup as well.
+- Under **Twisted Paths**, you can also select the original **Twisted Paths.zip**. The importer takes 38 standard scans, splits the idol sheet into three faces and adds the two extra solo actions to Solo rival. Five other idol faces reuse base artwork. A question mark on a preview indicates a missing image. Check the base pack and any other packs selected for the setup as well.
 - The app reads standard unencrypted ZIPs with stored or deflated entries, recognised artwork JSON files and named component images. Add the source files directly or in folders within a ZIP. A game backup belongs under **Saves**. Clearing site data removes local artwork.
 
 ## Back up and restore
@@ -258,11 +267,11 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 ## Release checks
 
-Run `node --test` in the merged folder with Node 22 or later. The 2,615 tests include 552 combinations of content and settings with Twisted Paths off, the same 552 with it on and 84 games on each of Spider Temple and Owl Temple. The original combined review covers 1,364 five-round games including additional scenarios. The independent supply tests add 24 five-round games and 456 initial deals across eight tracks. It checks staged discoveries, undo limits and final saves. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
+Run `node --test` in the merged folder with Node 22 or later. The 2,762 tests include 552 combinations of content and settings with Twisted Paths off, the same 552 with it on and 84 games on each of Spider Temple and Owl Temple. The original combined review covers 1,364 five-round games including additional scenarios. The independent supply tests add 24 five-round games and 456 initial deals across eight tracks. It checks staged discoveries, undo limits and final saves. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
 
 The 1.24.0 checks add 96 five-round games across all eight tracks, plus 72 tests covering the supplied cards, site effects, setup, scoring and saves. The Runes checks exercise the other market cards and all eight leaders in controlled positions. These checks do not exhaust every possible combination of effects.
 
-The 1.25.0 checks add 288 mixed five-round games and eight focused tests. See [the review](REVIEW-1.25.0.md) for reproduction steps.
+The 1.25.0 checks add 288 mixed five-round games and eight focused tests. See [the review](REVIEW-1.25.0.md) for reproduction steps. The [solo checks](SOLO.md#checks) add 132 complete games and 15 focused tests in 1.26.0.
 
 The Twisted Paths tests cover component quantities, assistant faces, payments, discoveries, saves, hidden information, setup previews and offline files. The browser checks use Chromium with emulated touch and screen sizes. They do not cover physical devices.
 
@@ -270,7 +279,8 @@ The Twisted Paths tests cover component quantities, assistant faces, payments, d
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
-| 1.25.0 | Cross-expansion review, copied effects, editable travel payments, discard protection and Shipping Crate undo | Apply over 1.24.0 |
+| 1.26.0 | Solo rival on eight tracks, Purple Actions, Rival Objectives, mirrored decision arrows and rival history | Apply over 1.25.0 |
+| 1.25.0 | Cross-expansion review, copied effects, editable travel payments, discard protection and Shipping Crate undo | Required baseline for 1.26.0 |
 | 1.24.0 | Surprise Shipment, four promo cards, mixed payments, original ZIP imports and independent setup | Required baseline for 1.25.0 |
 | 1.23.0 | Independent supplies and leaders, live board viewer, payment icons, research markers and combined review | Required baseline for 1.24.0 |
 | 1.22.0 | Owl Temple, secret passages, lanterns, tile purchases and scoring | Required baseline for 1.23.0 |
