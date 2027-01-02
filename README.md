@@ -1,12 +1,25 @@
-# Arnak Offline · 1.24.0
+# Arnak Offline · 1.25.0
 
 Play two to four expeditions on the same device. The app runs locally after the first online visit.
 
-## Update from 1.23.0
+## Update from 1.24.0
 
-1. Extract **Arnak-Offline-1.24.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
-2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.24.0** and **Offline ready**. Existing games retain their original settings and components.
-3. In **Artwork**, add your original **Surprise Shipment.zip** and **promo cards.zip** under their matching headings. Select each ZIP once without extracting it. Look for **53 / 53** and **4 / 4**. You can skip a set you do not use. All four earlier imports stay in place.
+1. Extract **Arnak-Offline-1.25.0-update.zip** over the existing GitHub Pages folder. Replace matching files, add new files and keep everything else. Publish at the same HTTPS address. Keep all private artwork and backups outside the repository.
+2. Open the game online in the same browser profile. Allow the files to download, close all Arnak tabs and installed app windows, then reopen. Check for **1.25.0** and **Offline ready**. Existing games retain their original settings and components.
+3. Keep your existing artwork. If a pack is missing, the banner names it and takes you to the relevant import.
+
+## Changes in 1.25.0
+
+- **Payment choices.** Tap one selected source to remove it. Your other selections stay in place. Hand cards and other sources have separate headings when both are available. You can choose between guardians with the same travel icons.
+- **Turn controls.** Spare travel appears above the choices. During an additional main action, **End turn** hands over to the next seat and keeps you in the round.
+- **Shipping Crate.** Undo is available when you immediately draw the item you just bought from the visible row. A hidden bottom draw still needs confirmation. Reloading clears undo history.
+- **Rules fixes.** Surveyor’s Set leaves every travel icon in the cost. Tool Box now offers the alternative effects on Metal Detector, Watch and Chronometer. A free exile cannot use the last hand card owed to a compulsory discard.
+
+The [review report](REVIEW-1.25.0.md) covers the test games, card interactions, device checks and remaining limitations.
+
+### Optional artwork for the two recent additions
+
+In **Artwork**, add your original **Surprise Shipment.zip** and **promo cards.zip** under their matching headings. Select each ZIP once without extracting it. Look for **53 / 53** and **4 / 4**. You can skip a set you do not use. All four earlier imports stay in place.
 
 ## Changes in 1.24.0
 
@@ -245,9 +258,11 @@ These are image counts. A two-sided tile has two images. Identical repeated comp
 
 ## Release checks
 
-Run `node --test` in the merged folder with Node 22 or later. The 2,319 tests include 552 combinations of content and settings with Twisted Paths off, the same 552 with it on and 84 games on each of Spider Temple and Owl Temple. The original combined review covers 1,364 five-round games including additional scenarios. The independent supply tests add 24 five-round games and 456 initial deals across eight tracks. It checks staged discoveries, undo limits and final saves. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
+Run `node --test` in the merged folder with Node 22 or later. The 2,615 tests include 552 combinations of content and settings with Twisted Paths off, the same 552 with it on and 84 games on each of Spider Temple and Owl Temple. The original combined review covers 1,364 five-round games including additional scenarios. The independent supply tests add 24 five-round games and 456 initial deals across eight tracks. It checks staged discoveries, undo limits and final saves. Separate setup checks cover 2,620 legal leader orders. See the [combined review](MISSING-EXPEDITION.md#combined-review) for coverage and limitations.
 
 The 1.24.0 checks add 96 five-round games across all eight tracks, plus 72 tests covering the supplied cards, site effects, setup, scoring and saves. The Runes checks exercise the other market cards and all eight leaders in controlled positions. These checks do not exhaust every possible combination of effects.
+
+The 1.25.0 checks add 288 mixed five-round games and eight focused tests. See [the review](REVIEW-1.25.0.md) for reproduction steps.
 
 The Twisted Paths tests cover component quantities, assistant faces, payments, discoveries, saves, hidden information, setup previews and offline files. The browser checks use Chromium with emulated touch and screen sizes. They do not cover physical devices.
 
@@ -255,7 +270,8 @@ The Twisted Paths tests cover component quantities, assistant faces, payments, d
 
 | Version | Summary | Compatibility |
 | --- | --- | --- |
-| 1.24.0 | Surprise Shipment, four promo cards, mixed payments, original ZIP imports and independent setup | Apply over 1.23.0 |
+| 1.25.0 | Cross-expansion review, copied effects, editable travel payments, discard protection and Shipping Crate undo | Apply over 1.24.0 |
+| 1.24.0 | Surprise Shipment, four promo cards, mixed payments, original ZIP imports and independent setup | Required baseline for 1.25.0 |
 | 1.23.0 | Independent supplies and leaders, live board viewer, payment icons, research markers and combined review | Required baseline for 1.24.0 |
 | 1.22.0 | Owl Temple, secret passages, lanterns, tile purchases and scoring | Required baseline for 1.23.0 |
 | 1.21.0 | Spider Temple, dark tablet payments, five altars and bridge guide | Required baseline for 1.22.0 |

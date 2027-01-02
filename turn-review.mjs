@@ -10,7 +10,7 @@ const windows={
  aidPick:'cards from your deck',encPick:'cards from your deck',
  darkPick:'cards from your deck',keepOne:'cards from your deck'
 }
-function reveal(before,after){
+function reveal(before,after,history){
  const prior=before.pending,q=after.pending
  if(!before.lizard?.revealed&&after.lizard?.revealed)return 'the temple guardian'
  if(after.spider&&after.spider.eruptions.length>before.spider.eruptions.length)return 'a replacement idol'
@@ -23,7 +23,8 @@ function reveal(before,after){
  if(after.artefacts.length<before.artefacts.length&&prior?.op!=='precision')return 'new artefacts'
  if(after.items.length<before.items.length&&prior?.op!=='rod')return 'new items'
  const old=before.players[before.active],p=after.players[after.active]
- if(old.deck.some(c=>!p.deck.some(d=>d.id===c.id)&&!(prior?.op==='netTop'&&prior.id===c.id)))return 'cards from your deck'
+ const known=prior?.op==='netTop'?prior.id:prior?.op==='bottom'?history?.knownBottom(before):undefined
+ if(old.deck.some(c=>!p.deck.some(d=>d.id===c.id)&&c.id!==known))return 'cards from your deck'
  if(q?.kind==='widget'&&prior?.kind!=='widget')return 'a pair of widgets'
  if(!q||!Object.hasOwn(windows,q.op))return ''
  if(q.op==='runePick'&&prior?.op==='runeCopy'&&prior.seat===q.seat)return ''
@@ -34,7 +35,7 @@ function reveal(before,after){
     prev?.op===q.op&&prev.id===q.id&&prev.row===q.row&&prev.stack===q.stack&&prev.tile===q.tile))return ''
  return windows[q.op]
 }
-export function reviewStep(before,after,command){
+export function reviewStep(before,after,command,history){
  const boundary=command==='pass'||command==='end'||before.active!==after.active||
    before.round!==after.round||after.done||before.pending?.kind==='returnFear'||
    before.pending?.kind==='widget'&&before.pending.pair!==3&&after.pending?.kind!=='widget'
@@ -43,7 +44,7 @@ export function reviewStep(before,after,command){
    const newRound=before.round!==after.round&&!after.done&&command!=='pass'
    return {lock:true,ask:refill?'new market cards':newRound?'the next round’s hands':''}
  }
- const hidden=reveal(before,after)
+ const hidden=reveal(before,after,history)
  // These two buttons already explicitly name the reveal. Keep their single tap.
  return {lock:!!hidden,ask:command==='reveal:idol'||command==='reveal:site'?'':hidden}
 }
@@ -68,5 +69,16 @@ export function turnHistory(){
    if(whole)steps.length-=span-1
    return steps.pop()
  }
- return {reset,record,options,undo}
+ // Only waive a Shipping Crate warning if this session witnessed the
+ // public purchase. A skipped buy, an intervening action or a reload
+ // cannot establish which card was put on the bottom.
+ function knownBottom(before){
+   let prev=steps.at(-1)
+   const id=before.players[before.active].deck.at(-1)?.id
+   if(prev?.pending?.op==='netTop'&&prev.pending.id===id)prev=steps.at(-2)
+   if(id&&prev?.pending?.op==='crate'&&prev.active===before.active&&
+      prev.market.includes(id)&&!before.market.includes(id)&&
+      !prev.players[prev.active].deck.some(c=>c.id===id))return id
+ }
+ return {reset,record,options,undo,knownBottom}
 }

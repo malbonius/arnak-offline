@@ -1,6 +1,6 @@
 # Arnak Offline · Expansion roadmap
 
-**Current version — 1.24.0.** Surprise Shipment and the four supplied promos are playable. Both sides of Twisted Paths are playable. The combined review and independent component setup are complete. The shared Twisted Paths components also work on the six earlier tracks. Tree Temple, Waterfall Temple, Monkey Temple and Lizard Temple work on Bird and Snake with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist and Mechanic to the original six. It also has a standalone setup with the Prospector and Traveller for extra seats. The printed tracks and base-only setup remain available.
+**Current version — 1.25.0.** Surprise Shipment and the four supplied promos are playable. Both sides of Twisted Paths are playable. The combined review and independent component setup are complete. The shared Twisted Paths components also work on the six earlier tracks. Tree Temple, Waterfall Temple, Monkey Temple and Lizard Temple work on Bird and Snake with either staff. Play with ordinary expeditions or choose two to four leaders. The Missing Expedition adds the Journalist and Mechanic to the original six. It also has a standalone setup with the Prospector and Traveller for extra seats. The printed tracks and base-only setup remain available.
 
 **Expedition Leaders review — delivered.** All 72 expanded configurations completed five rounds. See the [release review](EXPEDITION-LEADERS.md#180--release-review) for test coverage, device limitations and two provisional Lizard Temple interpretations.
 
@@ -73,9 +73,11 @@ The review covered 2,151 tests, including custom deals at two, three and four se
 
 The 96 new five-round games cover every track with two, three and four seats. Each combination runs with Surprise Shipment, promos, both and all sets. Focused checks cover the revised plane, idol recovery, Runes copies, paid and discounted purchases, the last turn and scoring.
 
+**1.25.0 delivered.** The [mixed-game and interface review](REVIEW-1.25.0.md) adds 288 full games. The update covers copied effects, travel discounts, editable payments, compulsory discards, reveal boundaries and the offline upgrade with six packs.
+
 ### Next on the roadmap
 
-Review mixed games with the complete supply, concentrating on chains of copied effects, reveal and cancellation boundaries, and differences between physical devices and browser emulation. Check for any other components still to add before starting strategy tools, solo play or the campaign.
+Check installed play on physical Android and Windows devices. Confirm whether any more expansion components are due before starting strategy tools. The suggested first strategy feature is a named position that can be replayed with different decisions while preserving the original game. Solo and campaign play remain deferred.
 
 ## Expedition Leaders release history
 

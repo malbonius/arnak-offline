@@ -872,3 +872,12 @@ button.owlPair{border-color:#e4c384;color:#ffe1a0}
 #moves .transportIcon{border-radius:50%;box-shadow:0 1px 3px #0009}
 #moves .payPicture>.effectIcon{width:min(87%,78px);height:auto;aspect-ratio:1;margin:0}
 #moves .payTravel .effectIcon{width:2em;height:2em}
+
+/* Compact the choices already made so the next source stays in view. */
+.payGrid.payPicked{grid-template-columns:repeat(auto-fit,minmax(min(28%,100px),1fr))}
+.payPicked .paySource{position:relative;padding:6px;gap:2px}
+.payPicked .paySource::after{content:'×';position:absolute;top:3px;right:3px;background:#102e2a;color:#fff4d9;border-radius:50%;width:21px;height:21px;font:18px/20px system-ui}
+.payPicked .payPicture{width:clamp(36px,9dvh,68px)}
+.payPicked .paySource .payTravel{font-weight:600}
+#moves .travelAvailable{color:#ffda9a}
+@media(max-height:520px){.payPicked .payPicture{display:none}}

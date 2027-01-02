@@ -10,7 +10,7 @@ import {unlocked,articleArt,articleCosts,paperArt} from './engine/journalist.mjs
 import {pressPanel,reportingText} from './press-ui.mjs'
 import {availableRoles,boardArt,leaderCards,roleArt,blueBenefit,placed,hiddenFear,delivery,canDeliver,income} from './engine/leaders.mjs'
 import {leaderBoard,roleLabel,caseText} from './leader-board.mjs'
-import {paymentStep} from './payment-picker.mjs'
+import {paymentStep,unpickPayment} from './payment-picker.mjs'
 import {spiderStarts} from './engine/twisted-setup.mjs'
 import {enablePinch} from './pinch.mjs'
 import {trackFor,tokenRow,bookLimit,bookPosition} from './engine/temples.mjs'
@@ -315,11 +315,12 @@ function stockBar(){
   const opts=actions(game),free=opts.some(a=>a.free)
   const passOnly=!game.done&&!game.pending&&!game.main&&opts.every(a=>a.id==='pass')&&
     !targets(game).some(t=>!t.reason&&payments(game,t).length)
-  $('#finish').hidden=game.done||!!game.pending||!game.main&&!passOnly
-  $('#finish').textContent=game.main?(game.forcePass?'End & pass':'End turn'):'Pass'
-  $('#finish').title=game.main?(game.forcePass?'End turn and pass for this round':'End this turn'):'Pass for the rest of the round'
-  $('#finish').onclick=game.main?()=>dispatch('end'):confirmPass
-  $('#quickFree').hidden=game.done||!!game.pending||!free||game.main
+  const canEnd=game.main||game.additional
+  $('#finish').hidden=game.done||!!game.pending||!canEnd&&!passOnly
+  $('#finish').textContent=canEnd?(game.forcePass?'End & pass':'End turn'):'Pass'
+  $('#finish').title=canEnd?(game.forcePass?'End turn and pass for this round':'End this turn'):'Pass for the rest of the round'
+  $('#finish').onclick=canEnd?()=>dispatch('end'):confirmPass
+  $('#quickFree').hidden=game.done||!!game.pending||!free||canEnd
   if(game.main&&!game.done&&!game.pending)$('#turn').textContent=free?'Free':'Review'
   if(game.main&&!game.done&&!game.pending&&!free&&!game.forcePass)$('#meta').textContent='Main action complete'
 }
@@ -334,11 +335,17 @@ function render(replace=false){
   $('h1').textContent=name
   const incompleteME=game.tree&&!art['me-tree']||game.waterfall&&(!art['me-waterfall']||!art['me-cataract'])||game.players.some(p=>p.machine&&Object.keys(sets.me.parts).some(id=>/^me-(starter-[4-7]$|widget-|wheel|rusty|.*-mechanic)/.test(id)&&!art[id]))||game.players.some(p=>p.press&&(!art[boardArt(p)]||!art[roleArt(p)]||p.press.papers.some(id=>!art[paperArt(id)])||Object.keys(sets.me.parts).some(id=>/^me-(starter-[0-3]$|article-|aid-journalist)/.test(id)&&!art[id])))||game.options.me&&missingME()||game.options.encounters&&missingEvents()
   const incompleteTP=game.options.tp&&missingTP()||game.owl&&(!art['tp-owl']||game.players.some(p=>!art[tokenArt('lantern',p.colour)]))||game.spider&&(!art['tp-spider']||!art['tp-tablet'])
-  const incomplete=missingPieces('ss',8)||missingPieces('pr',16)||incompleteTP||incompleteME||overlayArt(game)&&!art[overlayArt(game)]||game.players.some(p=>p.role&&!simple(p.role)&&(!art[boardArt(p)]||!art[roleArt(p)]||
+  const incompleteEL=overlayArt(game)?.startsWith('el-')&&!art[overlayArt(game)]||game.players.some(p=>availableRoles(false).includes(p.role)&&(!art[boardArt(p)]||!art[roleArt(p)]||
     availableRoles(false).includes(p.role)&&(!art['el-day-'+p.colour]||!art['el-night-'+p.colour])||p.role==='Falconer'&&!art['el-eagle']||p.suitcase&&!art['el-suitcase']||p.snacks&&snacks.some(i=>!art[snackArt(i)])||Object.keys(leaderCards).some(id=>leaderCards[id].role===p.role&&!art[id])))||game.options.pool==='el'&&missingCommon()||game.options.staff==='red'&&!art['el-staff']
   $('#modules').textContent=(overlayArt(game)?islandName(game)+' · ':'')+poolName(game)+' · '+staffName(game)+' · Five rounds'
-  $('#banner').hidden=!!(art.board&&(!snake||art.snake)&&!incomplete)
-  $('#missingArt').textContent=!art.board?'Choose the base artwork pack to see the board and cards.':incompleteTP?'Add the Twisted Paths artwork or play using the lists.':incompleteME?'Add The Missing Expedition artwork or play using the lists.':incomplete?'Add the missing Expedition Leaders artwork. You can play using the lists.':'Add the Snake Temple board from Artwork. List controls are available now.'
+  const missing=[
+    ...(!art.board||snake&&!art.snake?['base']:[]),
+    ...(incompleteEL?['el']:[]),...(incompleteME?['me']:[]),...(incompleteTP?['tp']:[]),
+    ...(missingPieces('ss',8)?['ss']:[]),...(missingPieces('pr',16)?['pr']:[])
+  ]
+  $('#banner').hidden=!missing.length
+  $('#load').dataset.pack=missing[0]||''
+  $('#missingArt').textContent=missing.length?'Missing artwork · '+missing.map(k=>sets[k].name).join(' · ')+'. List controls are available.':''
   $('#active').textContent='Round '+roman[game.round]+' · '+(game.done?'Finished':game.pending?.kind==='returnFear'?'Returns':playerLabel(active(game)))
   $('#meta').textContent=game.done?headline(finalResults(game)):['keep','returnFear'].includes(game.pending?.kind)?'Round upkeep':game.pending?'Resolve effect':game.forcePass?'Passing this round':game.main?'Free actions':game.additional?'Additional main action':'Main action available'
   $('#turn').textContent=game.done?'Results':game.pending?'Resolve':game.main?'Finish turn':'Actions'
@@ -1037,7 +1044,7 @@ function moduleInfo(){
   const notes=[]
   if(missingPieces('ss',8,parts))notes.push('Add Surprise Shipment.zip in Artwork.')
   if(missingPieces('pr',16,parts))notes.push('Add promo cards.zip in Artwork.')
-  if(tp&&missingTP(parts))notes.push('Add the Twisted Paths artwork for all pictures.')
+  if((tp&&missingTP(parts))||['owl','spider'].includes(track)&&!art['tp-'+track])notes.push('Add the Twisted Paths artwork for all pictures.')
   if(me&&missingME(parts))notes.push('Add The Missing Expedition artwork for all pictures.')
   if(includeEncounters&&missingEvents())notes.push('Encounter art needs The Missing Expedition v2 or the missing sheet.')
   $('#meInfo').textContent=notes.join(' ')
@@ -1146,9 +1153,11 @@ $('#options').onsubmit=e=>{
   if(game.pending?.kind==='widget')menu()
 }
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close())
-$('#art').onclick=$('#load').onclick=()=>{
+$('#art').onclick=$('#load').onclick=e=>{
   $('#import').showModal()
   $('#import').scrollTop=0
+  const pack=e.currentTarget.dataset.pack
+  if(pack&&pack!=='base')$('#artSets [data-pack="'+pack+'"]')?.scrollIntoView({block:'center'})
 }
 render()
 initArt(key,()=>{render();focusView()})
@@ -1200,6 +1209,7 @@ function panel(title,subtitle=''){
   bar.append(make('span','',p.archaeologists+' in camp'))
   if(!game.done&&game.pending?.kind!=='returnFear'){
     box.append(bar)
+    if(p.travelPool.length)box.append(effectText('p','caseText travelAvailable','Travel left this turn · '+describe(p.travelPool.join(' '))))
     if(p.rubbing)box.append(make('p','caseText','Rushing Water · '+p.rubbing+' tablets for playing artefacts'))
     if(p.suitcase)box.append(make('p','caseText',caseText(p)))
     if(p.ritual)box.append(make('p','caseText','Ritual pile · '+fearCount(p.ritual.cards,p.ritual.tiles)))
@@ -1858,7 +1868,7 @@ function dispatch(cmd,back,dark){
     box.append(button('Cancel',()=>back?back():menu(),'wide'))
     return
   }
-  const review=reviewStep(before,next,cmd)
+  const review=reviewStep(before,next,cmd,historySteps)
   const commit=()=>{
     if(before!==game)return
     historySteps.record(before,review)
@@ -2145,7 +2155,9 @@ function menu(mode){
     return
   }
   if(game.main)return result()
-  panel('Choose an action','Play free effects now or choose a destination to review payment.')
+  panel(game.additional?'Additional main action':'Choose an action',game.additional?
+    'You can act again before the market refills. Ending this turn leaves you in the round.':
+    'Play free effects now or choose a destination to review payment.')
   const opts=actions(game)
   const shortcuts=make('div','shortcuts')
   if(opts.some(a=>a.free))shortcuts.append(button('Free actions',()=>menu('free'),'gold wide'))
@@ -2349,7 +2361,8 @@ function paymentSource(id,choose,discard=false){
     caption=p.flight?'plane':p.travelPool[Number(id.slice(4))]
   }else{
     face=id
-    name='Guardian boon'
+    const ordinal=p.won.findIndex(w=>w.id===id)+1
+    name='Guardian boon'+(p.won.length>1&&ordinal?' '+ordinal:'')
     caption=guardian(id).boon.split(' ').map(icon=>p.flight?'plane':icon).join(' + ')
   }
   const b=button('',choose,'paySource')
@@ -2434,17 +2447,36 @@ function paymentPicker(t,rows,back,chosen=[],snack=null){
   }
   if(snack!==null)box.append(button(snackLabel[snack]+' · change',back,'wide'))
   if(!chosen.length&&!review)box.append(make('p','payPrompt',discard?'Choose a card to discard.':'Choose how to travel.'))
-  if(chosen.length)box.append(make('p','payPrompt',review?'Review payment · tap a selection to change it':'Choose the rest of your travel.'))
+  if(chosen.length)box.append(make('p','payPrompt',review?'Review payment · tap a selection to remove it':'Choose the rest of your travel. Tap a selection to remove it.'))
   const grid=make('div','payGrid')
   for(const id of chosen){
-    const b=paymentSource(id,back,discard)
+    const b=paymentSource(id,()=>{
+      const kept=unpickPayment(chosen,id)
+      if(!kept.length){
+        if(snack===null)return back()
+        panel(t.label,t.note)
+      }
+      draw(kept)
+    },discard)
     b.setAttribute('aria-pressed','true')
+    b.setAttribute('aria-label','Remove '+b.getAttribute('aria-label'))
     grid.append(b)
   }
   const hand=active(game).hand.map(c=>c.id)
-  const order=id=>hand.includes(id)?hand.indexOf(id):id.startsWith('pilot')?hand.length+1:hand.length
-  for(const id of next.sort((a,b)=>order(a)-order(b)))grid.append(paymentSource(id,()=>draw([...chosen,id]),discard))
-  if(grid.childElementCount)box.append(grid)
+  if(chosen.length){
+    grid.classList.add('payPicked')
+    box.append(grid)
+  }
+  const sources=[
+    ['In hand',hand.filter(id=>next.includes(id))],
+    ['Spare travel, boons and pilots',next.filter(id=>!hand.includes(id))]
+  ].filter(([,ids])=>ids.length)
+  for(const [name,ids] of sources){
+    const choices=make('div','payGrid')
+    if(sources.length>1)box.append(make('h3','zoneTitle',name))
+    for(const id of ids)choices.append(paymentSource(id,()=>draw([...chosen,id]),discard))
+    box.append(choices)
+  }
   if(review){
     if(t.type==='site'&&!game.sites[t.i].tile)box.append(make('p','sub','Collect the idols first. The site stays hidden until you reveal it.'))
     const pay=ready[0].pay,spent=[...pay.fixed,...(t.cost?.split(' ').includes('idol')&&!pay.fixed.includes('idol')?['idol']:[]),...pay.ids.filter(id=>id.startsWith('pilot')).flatMap(()=>active(game).wing?['coin']:['coin','coin'])]

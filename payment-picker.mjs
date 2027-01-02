@@ -14,3 +14,10 @@ export function paymentStep(rows,chosen=[]){
   }
   return {next:[...next],ready}
 }
+
+// Pilots are interchangeable. Retain the other sources and keep the remaining
+// pilots consecutive so the subset still matches a legal route.
+export function unpickPayment(chosen,id){
+ let pilots=0
+ return chosen.filter(x=>x!==id).map(x=>x.startsWith('pilot')?'pilot'+pilots++:x)
+}

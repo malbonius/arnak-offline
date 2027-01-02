@@ -220,6 +220,7 @@ export function initArt(key,render){
   }
   for(const [k,set] of Object.entries(sets)){
     const card=el('section','artSet'),title=el('div','artHeading')
+    card.dataset.pack=k
     const count=el('span','sub','Checking storage…'),meter=el('progress')
     meter.setAttribute('aria-label',set.name+' artwork')
     title.append(el('h3','',set.name),count)
