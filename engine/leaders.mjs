@@ -1,3 +1,4 @@
+import {onExile} from './shipment.mjs'
 import {mechanicCard} from './mechanic.mjs'
 import {journalistCard} from './journalist.mjs'
 import {slotValues,pileSize,availableSnacks} from './paths.mjs'
@@ -94,6 +95,7 @@ export function moveFigure(p,from,to=null){
 export function exileCard(g,p,c,api){
  if(c.type==='fear'){if(p.ritual)p.ritual.cards++;else g.fear++;return}
  g.exile.push(c.id)
+ onExile(g,p,c.id,api)
  if(c.id===hiddenFear){
    api.fear(g,p)
    api.change(g,'compass')

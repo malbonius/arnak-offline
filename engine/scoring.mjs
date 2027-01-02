@@ -36,8 +36,9 @@ export function scoreExpedition(p){
 }
 // A higher footprint is an earlier arrival. Only compare the tied expeditions.
 // Never use seat order to break a tie or add temple tiles a second time.
+const tea=row=>Number(row.cards.some(c=>c.id==='ss-item-4'))
 function compare(a,b){
- return b.total-a.total||b.arrival-a.arrival||b.research-a.research
+ return b.total-a.total||tea(b)-tea(a)||b.arrival-a.arrival||b.research-a.research
 }
 export function finalResults(g){
  if(!g.done||g.pending||g.round!==5)throw new Error('Finish round V before scoring.')
@@ -55,7 +56,7 @@ export function finalResults(g){
  ranked.forEach((s,i)=>s.rank=i&&compare(s,ranked[i-1])===0?ranked[i-1].rank:i+1)
  const best=ranked[0],contenders=ranked.filter(s=>s.total===best.total)
  const winners=ranked.filter(s=>s.rank===1)
- const reason=contenders.length===1?'points':best.arrival?'arrival':
+ const reason=contenders.length===1?'points':tea(best)?'tea':best.arrival?'arrival':
    contenders.some(s=>s.research!==best.research)?'research':'shared'
  return {ranked,winners,contenders,reason}
 }

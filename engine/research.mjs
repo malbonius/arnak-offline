@@ -8,7 +8,7 @@ import {payments,guardian,cardName,reservedCards} from './payments.mjs'
 import {trackFor,bookLimit} from './temples.mjs'
 const bonus=['exile','compass','draw','upgrade','coin','tablet']
 function discounted(cost,op){
- const remove=op==='mineResearch'?['tablet tablet']:op==='blade'?['arrowhead','tablet tablet']:op==='idolResearch'?['jewel']:['']
+ const remove=op==='turquoise'?['arrowhead']:['alabaster','mineResearch'].includes(op)?['tablet tablet']:op==='blade'?['arrowhead','tablet tablet']:op==='idolResearch'?['jewel']:['']
  if(op==='journal')return [[]]
  return [...new Set(remove.map(pattern=>{
    const due=cost.split(' ')
@@ -149,6 +149,11 @@ export function researchChoices(g,op,api,option,enqueue){
        else for(const k of r.due){
          if(k==='idol'){p.idols--;p.sacrificed=(p.sacrificed||0)+1}
          else api.change(g,k,-1)
+       }
+       if(['alabaster','turquoise'].includes(op))enqueue(r.token==='glass'?'exile':'draw')
+       if(r.token==='book'&&p.bookArrows){
+         enqueue({op:'collectMarker',key:'arrowhead',amount:p.bookArrows})
+         delete p.bookArrows
        }
        // Reserve the tokens already on this piece. A later placement waits for its next move.
        const marker=r.token==='glass'?'glassJewels':'bookTablets'

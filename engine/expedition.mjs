@@ -40,7 +40,11 @@ export function immediate(g,p,q,api,more){
  case 'boot':p.travelPool.push('boot');break
  case 'net':case 'riders':p[q.op]=true;break
  case 'cape':more(p.play.some(c=>c.id!=='el-artefact-0')?'coin coin coin':'draw draw');break
- case 'afterShovel':removePlayed(g,p,q.id);break
+ case 'afterShovel':{
+   const i=p.play.findIndex(c=>c.id===q.id)
+   if(i>=0)exileCard(g,p,p.play.splice(i,1)[0],api)
+   break
+ }
  case 'aid':
    if(p.deck.length)more({op:'aidPick',drawn:p.deck.splice(0,4),removed:0})
    else api.log(g,'Deck empty')
@@ -54,20 +58,23 @@ export function immediate(g,p,q,api,more){
 export function extraChoice(g,api,{option,cardOption,more,trade,activate}){
  const p=api.active(g),q=g.pending,op=q.op
  switch(op){
- case 'toolbox':
+ case 'toolbox':{
+   const source=q.source||'el-item-0'
    for(const {id} of offers(g,{type:'item'})){
      const d=cards[id]
      const exile=['exile','freeExile'].includes(d.mode)
      if(d.effect==='gift'&&!p.hand.length)continue
-     if(exile&&!p.play.some(c=>c.id==='el-item-0'))continue
-     option('Copy '+d.name+(exile?' · exile Tool Box':''),()=>{
-       if(exile)removePlayed(g,p,'el-item-0')
-       if(id==='el-item-7')more('compass',{op:'parachute',source:'el-item-0'})
-       else if(['calming','weapon'].includes(d.effect))more({op:d.effect,source:'el-item-0'})
+     if(exile&&!p.play.some(c=>c.id===source))continue
+     option('Copy '+d.name+(exile?' · exile '+cards[source].name:''),()=>{
+       if(exile)removePlayed(g,p,source)
+       if(d.effect==='thermometer')more({op:'thermometer',source})
+       else if(id==='el-item-7')more('compass',{op:'parachute',source})
+       else if(['calming','weapon'].includes(d.effect))more({op:d.effect,source})
        else more(d.effect)
      },id)
    }
    break
+ }
  case 'belt':case 'lens':{
    const left=q.left??(op==='belt'?2:[2,4,7].filter(n=>p.glass>=n).length)
    const used=q.used||[]
@@ -130,7 +137,7 @@ export function extraChoice(g,api,{option,cardOption,more,trade,activate}){
    g.market.forEach((id,i)=>{
      if(!id||op==='little'&&cards[id].type!=='item')return
      option('Exile '+cards[id].name+' and refill',()=>{
-       g.exile.push(id);g.market[i]=null;refill(g)
+       exileCard(g,p,{id,type:cards[id].type},api);g.market[i]=null;refill(g)
        if(op==='crowbar')more('discount2')
      },id)
    })

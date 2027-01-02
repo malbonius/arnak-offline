@@ -34,6 +34,8 @@ export const travel=c=>leaderCards[c.id]?.travel||catalogue[c.id]?.icons||baseTr
 const baseTravel=c=>c.type==='artefact'?(c.id==='artefact-1-8'?'plane plane':'plane'):c.type==='item'?itemTravel[c.id.slice(5)]:c.type==='fear'?'boot':Number(c.id.split('-')[1])%2?'ship':'car'
 export const cardName=c=>(leaderCards[c.id]?.name||catalogue[c.id]?.name||({funding:'Funding',exploration:'Exploration',fear:'Fear'})[c.type])+' · '+travel(c)
 export function describe(text){
+ if(text==='wreck')return '1 coin and 2 compasses or gain an item'
+ if(text.endsWith(' key'))return describe(text.slice(0,-4))+' + recover a slotted idol'
  if(text==='choice')return '2 compasses or a free item'
  if(text==='discard')return 'Discard a card for a jewel (optional)'
  const words=text.split(' ')
@@ -77,7 +79,7 @@ function travelPayments(g,t){
  p.travelPool.forEach((icon,i)=>sources.push({id:'pool'+i,label:'Travel · '+icon,icons:[icon]}))
  if(p.flight)for(const source of sources)source.icons.fill('plane')
  const coins=p.coin-fixed.filter(k=>k==='coin').length
- for(let j=0;j<Math.min(route.length,Math.floor(coins/2));j++)sources.push({id:'pilot'+j,label:'Pilot · 2 coins',icons:['plane']})
+ for(let j=0;j<Math.min(route.length,Math.floor(coins/(p.wing?1:2)));j++)sources.push({id:'pilot'+j,label:p.wing?'Pilot · 1 coin':'Pilot · 2 coins',icons:['plane']})
  const reserve=reservedCards(g)
  const options=travelOptions(sources,route,fixed,describe(t.cost)).filter(o=>
    !reserve||p.hand.filter(c=>!o.ids.includes(c.id)).length>=reserve)

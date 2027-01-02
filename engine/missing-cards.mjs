@@ -17,6 +17,7 @@ const artefacts=[
  [4,1,'statuette'],[3,1,'draw tablet feather'],[3,1,'lantern calendar'],[1,1,'egg']
 ]
 export const handVariants={
+ 'ss-artefact-18':['draw and use a gold supply assistant','draw wine'],
  'me-artefact-3':['gain an artefact','freeArtefact'],
  'me-artefact-4':['refresh up to three guardian boons','gong'],
  'me-artefact-12':['gain a coin and overcome a guardian at your location','coin club']

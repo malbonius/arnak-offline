@@ -1,6 +1,7 @@
 import {encounterId,encounters,siteChapters} from '../missing-art.mjs'
 import {shuffled} from './setup.mjs'
 import {allCards} from './catalogue.mjs'
+import {exileCard} from './leaders.mjs'
 import {receiveItem,refill} from './market.mjs'
 import {reservedCards} from './payments.mjs'
 import {occupants} from './paths.mjs'
@@ -256,7 +257,7 @@ export function encounterChoice(g,api,{more,option,cardOption,activate}){
    g.market.forEach((id,i)=>{
      if(!id)return
      if(q.op==='convoy')option('Exile '+allCards[id].name,()=>{
-       g.exile.push(id);g.market[i]=null;refill(g)
+       exileCard(g,p,{id,type:allCards[id].type},api);g.market[i]=null;refill(g)
      },id)
      else if(allCards[id].type==='artefact')option('Take '+allCards[id].name,()=>{
        g.market[i]=null;p.hand.push({id,type:'artefact'})

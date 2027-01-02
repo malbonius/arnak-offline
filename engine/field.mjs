@@ -1,3 +1,4 @@
+import {shipmentSites} from './shipment.mjs'
 import {owlTravel,owlCamps} from './owl.mjs'
 import {beginPayment,payTablets,campTravel,darkArrival,altarActions} from './spider.mjs'
 import {removeArchive} from './market.mjs'
@@ -16,7 +17,7 @@ import {cardActions,effectChoices,runEffects,migrate,interrupt} from './effects.
 // Image IDs stay stable when decks are shuffled.
 import {siteText} from './missing-effects.mjs'
 import {setup,idolNames,idolIndex,idolEffects,playerLabel} from './setup.mjs'
-export const sites={...encounterSites,...tpSites,
+export const sites={...shipmentSites,...encounterSites,...tpSites,
  'el-site1-0':'fear coin tablet arrowhead','el-site1-1':'fear draw jewel','el-site1-2':'arrowhead upgrade',
  'el-site1-3':'compass compass tablet','el-site1-4':'tablet tablet upgrade',
  'el-site2-0':'fear compass arrowhead jewel','el-site2-1':'coin tablet tablet lantern','el-site2-2':'coin arrowhead upgrade draw',
@@ -121,7 +122,7 @@ function revealSite(g,i,discover){
  revealDeck(g,s.tile)
  const text=siteText(active(g),sites[s.tile])
  log(g,'Site '+(i+1)+' · '+describe(text))
- if(/^(el|me|tp)-/.test(s.tile)){
+ if(/^(el|me|tp|ss)-/.test(s.tile)){
    // Finish the reward (including camp choices) before revealing the guardian.
    g.effects.unshift(...text.split(' ').map(op=>({op})),{op:'siteEnd',i,discover})
    return
@@ -205,6 +206,7 @@ function cleanup(g){
 }
 function advance(g,pass){
  const n=g.players.length
+ delete g.additional
  active(g).travelPool=[]
  delete active(g).tracking
  delete active(g).scouting
@@ -254,6 +256,8 @@ function settleReturns(g,needs){
  g.pending=null
  for(const i of needs.keys())while(needs[i])takeReturnFear(g,needs,i)
  for(const p of g.players){
+   delete p.casting
+   delete p.wing
    delete p.origin
    delete p.helmet
    delete p.spectacles
@@ -340,7 +344,7 @@ function payCost(g,pay){
  for(const k of pay.fixed)change(g,k,-1)
  for(const id of pay.ids){
    if(pay.gate==='exileArtefact')exileCard(g,p,take(p[pay.zone],id),api)
-   else if(id.startsWith('pilot'))change(g,'coin',-2)
+   else if(id.startsWith('pilot'))change(g,'coin',p.wing?-1:-2)
    else if(id.startsWith('pool'))p.travelPool[Number(id.slice(4))]=null
    else if(/^((el|me|tp)-)?guardian/.test(id))p.won.find(w=>w.id===id).used=true
    else p.play.push(take(p.hand,id))
@@ -358,6 +362,7 @@ function commit(g,t,pay){
  log(g,t.label+' · '+describe(t.cost)+(pay.label===describe(t.cost)?'':' · '+pay.label))
  if(t.type==='guard'||t.type==='campGuard'||t.type==='templeGuard'){
    p.won.push({id:s.guardian,used:false})
+   if(p.casting)change(g,'tablet',p.casting)
    s.guardian=null
    return
  }
@@ -448,7 +453,7 @@ function choices(g){
  }
  if(q?.kind==='effect'){
    effectChoices(g,api,add)
-   if(['goldGear','silverGear','encPick','encPay','doubleBoon','exhaustAssistant','treasureBoon','darkPick','keepOne','putBack','aidPick','aidReturn','netTop'].includes(q.op))return list
+   if(['tribute','runePick','runeCopy','goldGear','silverGear','encPick','encPay','doubleBoon','exhaustAssistant','treasureBoon','darkPick','keepOne','putBack','aidPick','aidReturn','netTop'].includes(q.op))return list
  }else if(q){
    if(q.kind==='idolRefresh')for(const a of p.assistants)if(a.used)add('refresh:'+a.id,'Refresh assistant',()=>{a.used=false;finish()},a.id,false,a.gold)
    if(q.kind==='exile')exile('exile:',finish,false)
@@ -467,7 +472,7 @@ function choices(g){
        },id)
      })
    }else add('skip','Skip optional effect',finish)
- }else if(g.main)add('end','End turn',()=>{
+ }else if(g.main||g.additional)add('end','End turn',()=>{
    refill(g)
    advance(g,false)
  })
@@ -567,6 +572,7 @@ export function step(previous,command,{staged=false,dark=0}={}){
    commit(g,t,pay)
  }
  runEffects(g,api)
+ if(g.main)delete g.additional
  return g
 }
 

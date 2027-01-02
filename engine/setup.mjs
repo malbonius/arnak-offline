@@ -83,10 +83,12 @@ export function setup(n,seed,order=colours.slice(0,n),counts=distribution,board=
   if(journalist)journalist.press=preparePress(n,mix)
   const tp=(n,key)=>enabled(key,4)?range(n).map(i=>'tp-'+key+i):[]
   const extra=(n,key)=>enabled(key,1)?range(n).map(i=>'el-'+key+i):[]
-  const stack=(n,key,id,added)=>mix([...range(n).map(i=>key+i),...extra(added,key==='guardian'?'guardian-':key),
+  const stack=(n,key,id,added)=>mix([...range(n).map(i=>parts.sites&8&&key==='site1-'&&i===3?'ss-site1-0':key+i),...(parts.sites&8&&key==='site2-'?['ss-site2-0','ss-site2-1']:[]),...extra(added,key==='guardian'?'guardian-':key),
     ...tp(2,key),...(options.encounters?range(key==='site1-'?4:1).map(i=>'me-'+key+i):[])],id)
-  const items=mix([...(plan?.items??baseItems),...extra(18,'item-'),...more(21,'item-')],10)
-  let artefacts=mix([...Object.keys(cards.artefact).filter(id=>!(parts.artefacts&1)||id!=='artefact-1-4'),...extra(13,'artefact-'),...more(13,'artefact-')],11)
+  const newCards=(kind,count)=>[...((parts[kind+'s']&8)?range(count).map(i=>'ss-'+kind+'-'+i):[]),
+    ...((parts[kind+'s']&16)?range(2).map(i=>'pr-'+kind+'-'+i):[])]
+  const items=mix([...(plan?.items??baseItems),...extra(18,'item-'),...more(21,'item-'),...newCards('item',20)],10)
+  let artefacts=mix([...Object.keys(cards.artefact).filter(id=>!(parts.artefacts&1)||id!=='artefact-1-4'),...extra(13,'artefact-'),...more(13,'artefact-'),...newCards('artefact',30)],11)
   const overlay=options.encounters?{encounters:{decks:{},discard:[]}}:{}
   if(monkey){
     const fixed=artefacts.findIndex(id=>allCards[id].cost===3)

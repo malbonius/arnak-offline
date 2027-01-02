@@ -1,3 +1,4 @@
+import {shipmentNow,shipmentChoice,shipmentTitles} from './shipment-effects.mjs'
 import {owlCamps,owlTravel} from './owl.mjs'
 import {gainDark,darkArrival,darkLeft,campTravel} from './spider.mjs'
 import {reservedCards} from './payments.mjs'
@@ -18,8 +19,9 @@ import {idolIndex,idolArt,idolEffects} from './setup.mjs'
 import {extraTitles,immediate,extraChoice} from './expedition.mjs'
 import {acquire,offers,receiveItem,payArtefact} from './market.mjs'
 import {researchChoices,assistantPower,assistantText,bonusEffect,rewardName} from './research.mjs'
-const trips={leather:['car',0],walking:['boot',0],confused:['boot boot',0],canopy:['plane plane',0],goat:['boot',0],aeroplane:['plane',2],balloon:['plane',3],boots:['boot boot',0],turtle:['ship',0],ostrich:['car',0]}
+const trips={survey:['',2],leather:['car',0],walking:['boot',0],confused:['boot boot',0],canopy:['plane plane',0],goat:['boot',0],aeroplane:['plane',2],balloon:['plane',3],boots:['boot boot',0],turtle:['ship',0],ostrich:['car',0]}
 const shopping={
+ detector:{type:'artefact',discount:2},crate:{type:'item',discount:2},sunstone:{type:'artefact',discount:2,destination:'sunstone'},
  pressItem:{type:'item',discount:1},pressArtefact:{type:'artefact',discount:1},
  caveBuy:{type:'item',discount:1,destination:'hand'},convoyItem:{type:'item',gain:true},
  templeBuy:{type:'artefact',discount:2},
@@ -29,7 +31,7 @@ const shopping={
  monkey:{type:'item',gain:true,destination:'top'},discount:{discount:1},discount2:{discount:2},
  throneBuy:{type:'artefact',discount:3},ritualBuy:{type:'artefact',discount:3},freeArtefact:{type:'artefact',gain:true}
 }
-const titles={...encounterTitles,
+const titles={...shipmentTitles,...encounterTitles,
  machineIdol:'Use a face-up idol',interview:'Interview · move a supply assistant to the bottom?',feature:'Investigation · write a feature article?',pressIdol:'Use a face-up idol',...extraTitles,...missingTitles,
  ritual:'Choose a ritual',scoutPick:'Scouting · choose a site',snackHike:'Hike · choose a snack',
  snackMap:'Cartography · choose a snack',copyIdol:'Activate a face-up idol',trackPick:'Tracking · put the other guardian at the bottom',
@@ -80,6 +82,7 @@ export function runEffects(g,api){
  const p=api.active(g)
  while(!g.pending&&g.effects.length){
    const q=g.effects.shift(),op=q.op
+   if(shipmentNow(g,p,q,api,(...ops)=>push(g,...ops)))continue
    if(g.encounters&&encounterNow(g,p,q,api,(...ops)=>push(g,...ops))||missingNow(g,p,q,api,(...ops)=>push(g,...ops))||immediate(g,p,q,api,(...ops)=>push(g,...ops)))continue
    if(op==='dark')gainDark(g,p,api)
    else if(op==='afterDark')api.complete(g,q.i,q.discover,true)
@@ -151,7 +154,7 @@ export function cardActions(g,api,add){
      if(remove)g.exile.push(c.id)
      else p.play.push(c)
      if(pass)g.forcePass=true
-     interrupt(g,effect)
+     interrupt(g,effect==='runes'?'handRunes':effect)
    }
    const label=exile?(free?'Free · exile to use ':'Exile to use '):d.type==='artefact'?(p.rubbing?'Pay 1 Rushing Water tablet · ':p.suitcase?.tablet?'Pay 1 suitcase tablet · ':'Pay 1 tablet · '):free?'Free · ':'Play '
    add('use:'+c.id,label+d.name+(free?' · '+api.describe(d.effect):''),()=>use(d.effect),c.id,free)
@@ -165,6 +168,9 @@ export function cardActions(g,api,add){
        begin(g);payArtefact(g,p,'tablet',1,api);api.take(p.hand,c.id);g.exile.push(c.id);put(g,benefit)
      },c.id)
    }
+   if(main&&c.id==='ss-item-10')add('variant:'+c.id,'Metal Detector · buy an artefact for 2 less',()=>{
+     begin(g);p.play.push(api.take(p.hand,c.id));put(g,'detector')
+   },c.id)
    if(main&&['chronometer','watch'].includes(d.mode)){
      const key=d.mode==='watch'?'coin':'compass'
      add('passCard:'+c.id,d.name+' · Pass for '+api.describe([key,key,key].join(' ')),()=>use([key,key,key].join(' '),true),c.id)
@@ -229,7 +235,7 @@ function discountedTravel(g,api,op,option){
    const campOnly=op==='walking'||op==='confused'
    if(campOnly&&t.type!=='camp')continue
    const offered=new Set()
-   if(op==='leather'&&(t.type!=='site'||g.sites[t.i].tile))continue
+   if(['survey','leather'].includes(op)&&(t.type!=='site'||g.sites[t.i].tile))continue
    const routes=discountedRoutes(t.cost,icons,discount)
    if(op==='leather')routes.push(...discountedRoutes(t.cost,'ship',0))
    for(const cost of new Set(routes)){
@@ -267,7 +273,9 @@ export function effectChoices(g,api,add){
    const opts=offers(g,settings)
    for(const o of opts)if(o.afford)option(o.label,()=>acquire(g,o,settings.destination,api),o.id)
  }
- if(op==='darkSite'){
+ const shipment=shipmentChoice(g,p,q,api,{option,cardOption,more,guarded,workers,activate})
+ if(shipment!==undefined)required=shipment
+ else if(op==='darkSite'){
    const label=darkLeft(g)?'dark tablet':'regular tablet · dark supply empty'
    if(q.cost==='discard'){
      if(p.hand.length>reservedCards(g))for(const c of p.hand)cardOption(c,'Gain a '+label+' · discard ',()=>{
@@ -420,6 +428,7 @@ export function effectChoices(g,api,add){
      option.at(s===g.lizard?'templeGuard:4':s.workers?'camp:'+g.camps.indexOf(s):'site:'+g.sites.indexOf(s))('Overcome at '+name,()=>{
        if(op==='revolver')spend('compass')
        p.won.push({id:s.guardian,used:false});s.guardian=null
+       if(p.casting)api.change(g,'tablet',p.casting)
      },s.guardian)
    })
  }else if(['stone','skull'].includes(op)){
@@ -495,7 +504,7 @@ export function effectChoices(g,api,add){
      }
    }
    required=op==='starSecond'
- }else if(['mineResearch','journal','blade','idolResearch'].includes(op)){
+ }else if(['alabaster','turquoise','mineResearch','journal','blade','idolResearch'].includes(op)){
    researchChoices(g,op,api,option,more)
  }else if(op==='rescue'){
    g.rescue.forEach((id,i)=>option('Rescue · '+assistantText(id,false)+' · Gold · '+assistantText(id,true),()=>{

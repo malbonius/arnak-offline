@@ -35,9 +35,9 @@ export function offers(g,{type,discount=0,peek=false,gain=false}={}){
    const packed=d.type==='artefact'?p.suitcase?.compass||0:0
    const archive=!!p.archive?.includes(id)
    const exiled=fromExile.includes(id)
-   return {id,cost,archive,exiled,top:id===top,afford:p[d.currency]+packed>=cost,
+   return {id,cost,archive,exiled,top:id===top,afford:p[d.currency]+packed+(d.mixed?p.coin:0)>=cost,
      label:(exiled?'Exile · ':archive?'Archive · ':id===top?'Deck · ':'')+d.name+' · '+price(d,cost)+
-       (packed&&cost?' · '+Math.min(packed,cost)+' from suitcase':'')}
+       (!d.mixed&&packed&&cost?' · '+Math.min(packed,cost)+' from suitcase':'')}
  })
 }
 // Spend restricted tokens first. Ordinary costs elsewhere never see these tokens.
@@ -63,14 +63,21 @@ export function removeArchive(g,p,id,api){
 }
 export function acquire(g,offer,destination,api){
  const {id,cost,top}=offer,d=catalogue[id],p=api.active(g)
- if(d.type==='artefact')payArtefact(g,p,'compass',cost,api)
+ if(d.mixed&&cost&&offer.coins===undefined){
+   g.effects.unshift({op:'tribute',title:d.name+' · choose payment',id,cost,top,archive:offer.archive,exiled:offer.exiled,destination})
+   return
+ }
+ const coins=offer.coins||0
+ if(coins)api.change(g,'coin',-coins)
+ if(d.type==='artefact')payArtefact(g,p,'compass',cost-coins,api)
  else api.change(g,d.currency,-cost)
  if(offer.exiled)g.exile.splice(g.exile.indexOf(id),1)
  else if(offer.archive)removeArchive(g,p,id,api)
  else if(top)(d.type==='item'?g.items:g.artefacts).shift()
  else g.market[g.market.indexOf(id)]=null
  const c={id,type:d.type}
- if(d.type==='artefact'){
+ if(destination==='sunstone')p.hand.push(c)
+ else if(d.type==='artefact'){
    p.play.push(c)
    g.effects.unshift({op:'first',id})
  }else receiveItem(g,p,c,destination)
